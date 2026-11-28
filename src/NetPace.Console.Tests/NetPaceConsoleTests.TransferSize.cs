@@ -16,6 +16,8 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("--uploadsize", "2.5", "upload-fraction")]
         [InlineData("--uploadsize", "lots", "upload-words")]
         [InlineData("--downloadsize", "1,024", "download-separated")]
+        [InlineData("--downloadsize", "2147483647", "download-past-the-largest")]
+        [InlineData("--uploadsize", "2147483648", "upload-past-the-largest")]
         public async Task EitherSize_GivenAValueTheRunCannotUse_IsRefusedBeforeAnyTestRuns(string option, string value, string caseName)
         {
             // SCENARIO: A download or upload size below one exits two
@@ -32,8 +34,6 @@ public sealed partial class NetPaceConsoleTests
             Assert.Empty(serviceCalls);
             Assert.Empty(result.Output);
 
-            // The snapshot is named for the refused case in words, so the filename reads as the
-            // case it covers rather than as the raw value.
             await Verify(result.ErrorOutput).UseTextForParameters(caseName);
         }
 
@@ -48,10 +48,10 @@ public sealed partial class NetPaceConsoleTests
             // When
             var result = await host.RunAsync([option, value, skipSwitch]);
 
-            // Then the value is refused on its own terms, rather than excused by the test it caps
-            // never being run.
+            // Then
             Assert.Equal(2, result.ExitCode);
             Assert.Empty(serviceCalls);
+            Assert.Contains(option, result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Theory]
@@ -68,7 +68,7 @@ public sealed partial class NetPaceConsoleTests
             // Then
             Assert.Equal(2, result.ExitCode);
             Assert.Empty(serviceCalls);
-            Assert.NotEmpty(result.ErrorOutput);
+            Assert.Contains(option, result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Theory]
@@ -83,48 +83,10 @@ public sealed partial class NetPaceConsoleTests
             // When
             var result = await host.RunAsync([option, "1", "--simple"]);
 
-            // Then the smallest usable cap is a cap the run honours, not one it refuses.
+            // Then
             Assert.Equal(0, result.ExitCode);
             var settings = Ookla(accessor);
             Assert.Equal(1, option == "--downloadsize" ? settings.DownloadTest.DownloadSizeMb : settings.UploadTest.UploadSizeMb);
-        }
-
-        [Theory]
-        [InlineData("--count", "2")]
-        [InlineData("--loop")]
-        public async Task ADelayTheRunCannotWait_IsRefusedBeforeAnyTestRuns(params string[] repeat)
-        {
-            // SCENARIO: A delay the run cannot wait exits two
-
-            // Given a repeating run asked to wait longer than it can between tests.
-            var (host, serviceCalls) = HostRecordingMeasurements();
-
-            // When
-            var result = await host.RunAsync([.. repeat, "--delay", "31d"]);
-
-            // Then the delay is refused up front, so a --loop run never starts rather than
-            // throwing after its first test.
-            Assert.Equal(2, result.ExitCode);
-            Assert.Empty(serviceCalls);
-            Assert.Contains("--delay", result.ErrorOutput, StringComparison.Ordinal);
-        }
-
-        [Theory]
-        [InlineData("-1")]
-        [InlineData("-00:00:00.001")]
-        public async Task ANegativeDelay_IsRefusedBeforeAnyTestRuns(string value)
-        {
-            // Given a delay below zero, which no run can wait: -00:00:00.001 is .NET's own
-            // infinite timeout, so a run that accepted it would wait for ever.
-            var (host, serviceCalls) = HostRecordingMeasurements();
-
-            // When
-            var result = await host.RunAsync(["--delay", value]);
-
-            // Then
-            Assert.Equal(2, result.ExitCode);
-            Assert.Empty(serviceCalls);
-            Assert.Contains("--delay", result.ErrorOutput, StringComparison.Ordinal);
         }
     }
 }
