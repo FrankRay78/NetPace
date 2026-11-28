@@ -42,8 +42,8 @@ OPTIONS:
                                          Each entry gives a 'url' and an optional 'name', shown as the server's sponsor.                                 
                                          Not with --server-url, which names one server outright.                                                         
         --profile             medium     Profile bundle of payload settings. <tiny, small, medium, large, mega>                                          
-        --downloadsize                   Stop the download test after this many megabytes (IEC MiB).                                                     
-        --uploadsize                     Stop the upload test after this many megabytes (IEC MiB).                                                       
+        --downloadsize                   Stop the download test after this many megabytes (IEC MiB, 1 or more).                                          
+        --uploadsize                     Stop the upload test after this many megabytes (IEC MiB, 1 or more).                                            
         --connections                    Maximum transfers the download and upload tests each run at once (1-32).                                        
                                          Overrides the --profile connection count; the profile's data caps still apply.                                  
                                          A maximum, so a profile with fewer transfers to run than this will not reach it.                                
