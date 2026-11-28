@@ -16,6 +16,8 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("--uploadsize", "2.5", "upload-fraction")]
         [InlineData("--uploadsize", "lots", "upload-words")]
         [InlineData("--downloadsize", "1,024", "download-separated")]
+        [InlineData("--downloadsize", "+1", "download-signed")]
+        [InlineData("--uploadsize", " 1", "upload-padded")]
         [InlineData("--downloadsize", "2147483647", "download-past-the-largest")]
         [InlineData("--uploadsize", "2147483648", "upload-past-the-largest")]
         public async Task EitherSize_GivenAValueTheRunCannotUse_IsRefusedBeforeAnyTestRuns(string option, string value, string caseName)
@@ -72,21 +74,24 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Theory]
-        [InlineData("--downloadsize")]
-        [InlineData("--uploadsize")]
-        public async Task EitherSize_GivenOneMegabyte_IsAccepted(string option)
+        [InlineData("--downloadsize", "1", 1)]
+        [InlineData("--uploadsize", "1", 1)]
+        [InlineData("--downloadsize", "2147483646", 2147483646)]
+        [InlineData("--uploadsize", "2147483646", 2147483646)]
+        public async Task EitherSize_AtEitherEndOfTheAcceptedRange_IsAccepted(string option, string value, int expected)
         {
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([option, "1", "--simple"]);
+            var result = await host.RunAsync([option, value, "--simple"]);
 
-            // Then
+            // Then both ends bind, so a range check written one off - refusing its own boundary -
+            // fails here rather than only when a user types the largest size.
             Assert.Equal(0, result.ExitCode);
             var settings = Ookla(accessor);
-            Assert.Equal(1, option == "--downloadsize" ? settings.DownloadTest.DownloadSizeMb : settings.UploadTest.UploadSizeMb);
+            Assert.Equal(expected, option == "--downloadsize" ? settings.DownloadTest.DownloadSizeMb : settings.UploadTest.UploadSizeMb);
         }
     }
 }
