@@ -474,6 +474,8 @@ You can still pin a hard cap on top of a profile — the profile sets per-reques
 netpace --profile large --downloadsize 200
 ```
 
+Each takes a whole number of mebibytes, one or more. A value below one caps a test at nothing to measure, so `--downloadsize 0`, `--uploadsize -1` and anything that is not a whole number are refused before any test runs, with a message naming the option and the range, and exit `2`. The value is refused whatever else is on the command line, so `--downloadsize 0 --no-download` is refused too rather than excused by the download test not running.
+
 > [!WARNING]\
 > **`--profile mega` uses undocumented OoklaServer payloads** (`5000`, `6000`, `7000`)
 > which are not part of the historic Speedtest.net Flash-client array. The selected
@@ -524,7 +526,7 @@ Two options take a length of time: `--time-limit`, which bounds one run, and `--
 
 The unit letter is lower case, and the number is whole: `1.5h` and `1h30m` are not accepted, so write `90m` instead. Thirty days is the longest either option takes, and only the suffixed form reaches it: the hours field of `HH:MM:SS` stops at 23, so for a day or longer use the suffixed form, such as `2d` or `48h`, up to `30d`.
 
-Anything else is refused before any test runs, with a message naming the option, the value you gave and a value that would have worked. A bare number is refused too, with a message saying it needs a unit and suggesting one. That is deliberate: `--delay 5` looks like five seconds, and nothing about a run that waits five days instead would be obvious from a log the next morning.
+Anything else is refused before any test runs, with a message naming the option, the value you gave and a value that would have worked, and exits `2`. A bare number is refused too, with a message saying it needs a unit and suggesting one. That is deliberate: `--delay 5` looks like five seconds, and nothing about a run that waits five days instead would be obvious from a log the next morning.
 
 `--time-limit` needs more than zero. `--delay` accepts zero, which is its default.
 

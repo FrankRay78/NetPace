@@ -173,16 +173,20 @@ public static class Program
             CustomParser = result => OptionValues.Profiles.Parse(result, "--profile")
         };
 
+        // Both sizes are read by TransferSizeOption rather than by int's own conversion, which
+        // takes 0 and -1 without complaint and leaves NetPace.Core to refuse them mid-run.
         var downloadSizeOption = new Option<int>("--downloadsize")
         {
             Description = "Stop the download test after this many megabytes (IEC MiB).",
-            DefaultValueFactory = _ => int.MaxValue
+            DefaultValueFactory = _ => int.MaxValue,
+            CustomParser = result => TransferSizeOption.Parse(result, "--downloadsize")
         };
 
         var uploadSizeOption = new Option<int>("--uploadsize")
         {
             Description = "Stop the upload test after this many megabytes (IEC MiB).",
-            DefaultValueFactory = _ => int.MaxValue
+            DefaultValueFactory = _ => int.MaxValue,
+            CustomParser = result => TransferSizeOption.Parse(result, "--uploadsize")
         };
 
         // Taken as a string rather than an Option<int> so that every rejected value - zero, above

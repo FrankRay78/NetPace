@@ -247,5 +247,43 @@ public sealed partial class NetPaceConsoleTests
                 return Task.CompletedTask;
             }
         }
+
+        [Theory]
+        [InlineData("--count", "2")]
+        [InlineData("--loop")]
+        public async Task ADelayTheRunCannotWait_IsRefusedBeforeAnyTestRuns(params string[] repeat)
+        {
+            // SCENARIO: A delay the run cannot wait exits two
+
+            // Given a repeating run asked to wait longer than it can between tests.
+            var (host, serviceCalls) = HostRecordingMeasurements();
+
+            // When
+            var result = await host.RunAsync([.. repeat, "--delay", "31d"]);
+
+            // Then the delay is refused up front, so a --loop run never starts rather than
+            // throwing after its first test.
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Contains("--delay", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("-1")]
+        [InlineData("-00:00:00.001")]
+        public async Task ANegativeDelay_IsRefusedBeforeAnyTestRuns(string value)
+        {
+            // Given a delay below zero, which no run can wait: -00:00:00.001 is .NET's own
+            // infinite timeout, so a run that accepted it would wait for ever.
+            var (host, serviceCalls) = HostRecordingMeasurements();
+
+            // When
+            var result = await host.RunAsync(["--delay", value]);
+
+            // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Contains("--delay", result.ErrorOutput, StringComparison.Ordinal);
+        }
     }
 }
