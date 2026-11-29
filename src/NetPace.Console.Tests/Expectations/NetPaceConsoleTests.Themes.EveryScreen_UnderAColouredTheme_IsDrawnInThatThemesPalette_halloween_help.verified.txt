@@ -74,9 +74,9 @@ and upload speed testing.
     \e[38;5;104m    --profile\e[0m             \e[1;38;5;166mmedium\e[0m     Profile bundle of payload settings.    
                                          <tiny, small, medium, large, mega>     
     \e[38;5;104m    --downloadsize\e[0m                   Stop the download test after this many 
-                                         megabytes (IEC MiB, 1 or more).        
+                                         megabytes (IEC MiB).                   
     \e[38;5;104m    --uploadsize\e[0m                     Stop the upload test after this many   
-                                         megabytes (IEC MiB, 1 or more).        
+                                         megabytes (IEC MiB).                   
     \e[38;5;104m    --connections\e[0m                    Maximum transfers the download and     
                                          upload tests each run at once (1-32).  
                                          Overrides the --profile connection     

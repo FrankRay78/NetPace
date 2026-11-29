@@ -22,7 +22,7 @@ internal static class TransferSizeOption
     private const int Largest = int.MaxValue - 1;
 
     /// <summary>
-    /// The sizes either option accepts, as the help text of both names them.
+    /// The sizes either option accepts, as the message refusing a value names them.
     /// </summary>
     public static string Sizes => $"{Smallest} or more";
 
