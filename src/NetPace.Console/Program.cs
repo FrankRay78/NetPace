@@ -338,7 +338,7 @@ public static class Program
 
         var diagnosticsFileOption = new Option<string>("--diagnostics-file")
         {
-            Description = "Write the diagnostic detail to this file instead of the error stream.\nTurns diagnostics on by itself, and replaces the file on every run.",
+            Description = "Write the diagnostic detail to this file instead of the error stream.\nTurns diagnostics on by itself. See --diagnostics-file-mode for what happens to an existing file.",
             DefaultValueFactory = _ => string.Empty
         };
         diagnosticsFileOption.Validators.Add(result =>
@@ -359,6 +359,13 @@ public static class Program
                 result.AddError("--diagnostics-file needs a path: the value given names no file.");
             }
         });
+
+        var diagnosticsFileModeOption = new Option<FileMode>("--diagnostics-file-mode")
+        {
+            Description = $"Determines what happens to an existing --diagnostics-file. {OptionValues.FileModes.HelpList}\nDefaults to overwrite, not to --file-mode's append, so a file describes one run unless asked otherwise.\nHas no effect without --diagnostics-file, and does not turn diagnostics on.",
+            DefaultValueFactory = _ => FileMode.Overwrite,
+            CustomParser = result => OptionValues.FileModes.Parse(result, "--diagnostics-file-mode")
+        };
 
         var failOnOption = new Option<FailOn>("--fail-on")
         {
@@ -405,6 +412,7 @@ public static class Program
         command.Options.Add(maxLatencyOption);
         command.Options.Add(diagnosticsOption);
         command.Options.Add(diagnosticsFileOption);
+        command.Options.Add(diagnosticsFileModeOption);
 
         // Set command action
         command.SetAction((Func<ParseResult, CancellationToken, Task<int>>)(async (parseResult, cancellationToken) =>
@@ -451,6 +459,7 @@ public static class Program
                     MaximumLatency = parseResult.GetValue(maxLatencyOption),
                     Diagnostics = parseResult.GetValue(diagnosticsOption),
                     DiagnosticsFile = parseResult.GetValue(diagnosticsFileOption) ?? string.Empty,
+                    DiagnosticsFileModeValue = parseResult.GetValue(diagnosticsFileModeOption),
                     DeviceId = parseResult.GetValue(deviceIdOption),
                     CustomFields = CustomField.ParseAll(parseResult.GetValue(customFieldOption))
                 };
@@ -499,7 +508,8 @@ public static class Program
                     // message for a path too long to open does not do on its own.
                     try
                     {
-                        diagnosticsFile = serviceProvider.GetRequiredService<IDiagnosticFileOpener>().Open(settings.DiagnosticsFile);
+                        diagnosticsFile = serviceProvider.GetRequiredService<IDiagnosticFileOpener>()
+                            .Open(settings.DiagnosticsFile, settings.DiagnosticsFileModeValue);
                     }
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
                     {
