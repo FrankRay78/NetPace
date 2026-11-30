@@ -196,6 +196,13 @@ public sealed record SpeedTestCommandSettings
     public required string DiagnosticsFile { get; init; }
 
     /// <summary>
+    /// What happens to whatever <see cref="DiagnosticsFile"/> already holds. Independent of
+    /// <see cref="FileModeValue"/>, which governs <see cref="OutputFile"/> alone, and ignored
+    /// where no diagnostics file was named.
+    /// </summary>
+    public required FileMode DiagnosticsFileModeValue { get; init; }
+
+    /// <summary>
     /// The label for this machine recorded in CSV and JSON output, or <see langword="null"/> when
     /// no label was given. Null and empty are distinct: CSV writes an empty cell for either, while
     /// JSON leaves the field out only when no label was given at all.

@@ -20,6 +20,7 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("--unit-scale", "Enormous")]
         [InlineData("--unit-system", "Imperial")]
         [InlineData("--file-mode", "Truncate")]
+        [InlineData("--diagnostics-file-mode", "Truncate")]
         [InlineData("--fail-on", "Everything")]
         [InlineData("--provider", "fibrebox")]
         [Theory]
@@ -63,6 +64,7 @@ public sealed partial class NetPaceConsoleTests
             Add("--unit-scale", OptionValues.UnitScales);
             Add("--unit-system", OptionValues.UnitSystems);
             Add("--file-mode", OptionValues.FileModes);
+            Add("--diagnostics-file-mode", OptionValues.FileModes);
             Add("--fail-on", OptionValues.FailOnModes);
 
             return data;

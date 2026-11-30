@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using NetPace.Console.Diagnostics;
@@ -13,6 +14,12 @@ public sealed partial class NetPaceConsoleTests
     /// </summary>
     public sealed class DiagnosticsFile
     {
+        /// <summary>
+        /// Content standing in for what an earlier run left in the file, recognisable in an
+        /// assertion by the words "earlier run" and by being no record NetPace would write.
+        /// </summary>
+        private const string EarlierRun = "records from an earlier run";
+
         private static CommandLineTestHost HostWith(IServiceCollection? extra = null)
         {
             var services = extra ?? new ServiceCollection();
@@ -89,20 +96,280 @@ public sealed partial class NetPaceConsoleTests
         [Theory]
         [InlineData]
         [InlineData("--file-mode", "Append")]
+        [InlineData("--diagnostics-file-mode", "overwrite")]
         public async Task DiagnosticsFile_ReplacesWhateverTheFileHeld(params string[] fileMode)
         {
+            // SCENARIO: Overwrite replaces earlier runs' records
+            // SCENARIO: Without the mode option the diagnostics file is still replaced
+
             // Given a file that already holds something, and a run that may ask for append mode -
             // which governs the --file target only and is stated not to reach the diagnostics file.
+            // Its last line is unfinished, as a killed run leaves it, which is the one state append
+            // mode answers with a leading line break: replacing the file must not borrow it.
             using var file = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(file.FilePath, "records from an earlier run" + Environment.NewLine);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
 
             // When a run directs its diagnostics at it.
             await HostWith().RunAsync(["--diagnostics-file", file.FilePath, .. fileMode]);
 
-            // Then only this run's records are in it.
+            // Then only this run's records are in it, the first of them on the first line.
             var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
             Assert.DoesNotContain("earlier run", written, StringComparison.Ordinal);
+            Assert.StartsWith("ts=", written, StringComparison.Ordinal);
             Assert.Contains("event=run.start", written, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task AppendMode_KeepsTheRecordsTheFileAlreadyHeld()
+        {
+            // SCENARIO: Appended diagnostics keep earlier runs' records
+
+            // Given a file that already holds an earlier run's records.
+            using var file = new TempDiagnosticsFile();
+            var earlier = EarlierRun + Environment.NewLine;
+            await System.IO.File.WriteAllTextAsync(file.FilePath, earlier);
+
+            // When a run directs its diagnostics at it in append mode.
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the earlier records are there as they were, and this run's follow them - which
+            // is what lets the two runs be told apart in one file.
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            Assert.StartsWith(earlier, written, StringComparison.Ordinal);
+            // The first record follows immediately, with no blank line between the runs: a file
+            // already ending on a line ending needs no separating one.
+            Assert.StartsWith("ts=", written[earlier.Length..], StringComparison.Ordinal);
+            Assert.Contains("event=run.start", written[earlier.Length..], StringComparison.Ordinal);
+            Assert.Contains("event=run.invocation", written[earlier.Length..], StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task AppendMode_StartsTheNewRecordsOnTheirOwnLine_WhenTheFileEndsMidLine()
+        {
+            // Given a file whose last line was never finished, as a run killed part way through
+            // leaves it.
+            using var file = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
+
+            // When a run appends to it.
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the unfinished line is still a line of its own, so no reader sees the first new
+            // record joined onto the end of it.
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            Assert.Equal(EarlierRun, lines[0]);
+            // Exactly one line break was added, so the records start on the very next line.
+            Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Theory]
+        [InlineData("append")]
+        [InlineData("overwrite")]
+        public async Task EitherMode_CreatesTheFile_WhenItIsNotThereYet(string mode)
+        {
+            // Given a path that names no file yet.
+            using var file = new TempDiagnosticsFile();
+            Assert.False(System.IO.File.Exists(file.FilePath));
+
+            // When a run directs its diagnostics at it in this mode.
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode]);
+
+            // Then the file is there holding this run's records.
+            Assert.Equal(0, result.ExitCode);
+            Assert.Contains("event=run.start", await System.IO.File.ReadAllTextAsync(file.FilePath), StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("append")]
+        [InlineData("overwrite")]
+        public async Task EitherMode_WritesTheRecords_WhenTheFileIsThereButEmpty(string mode)
+        {
+            // Given a file that is there and holds nothing, as an overwrite-mode run killed before
+            // its first record reaches the disk leaves it.
+            using var file = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(file.FilePath, string.Empty);
+
+            // When a run directs its diagnostics at it in this mode.
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode]);
+
+            // Then the records are there, the first of them on the first line: an empty file has
+            // nothing for them to be separated from.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_WritesTheRecordsOnTheFirstLine_ThroughALinkToAnEmptyFile()
+        {
+            // Given a link to a file that is there and holds nothing.
+            using var target = new TempDiagnosticsFile();
+            using var link = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(target.FilePath, string.Empty);
+            System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
+
+            // When a run appends its diagnostics through the link.
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the file the link names starts with the first record, as an empty file named
+            // directly does: the link is not mistaken for content.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_WritesTheRecordsOnTheFirstLine_ThroughALinkWhoseFileIsGone()
+        {
+            // Given a link whose file has been rotated away, as a scheduled run's log can be.
+            using var target = new TempDiagnosticsFile();
+            using var link = new TempDiagnosticsFile();
+            System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
+
+            // When a run appends its diagnostics through the link.
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then a fresh file starts with the first record, with no blank line before it.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_StartsTheNewRecordsOnTheirOwnLine_ThroughALinkToAFileEndingMidLine()
+        {
+            // Given a link to a file whose last line was never finished.
+            using var target = new TempDiagnosticsFile();
+            using var link = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(target.FilePath, EarlierRun);
+            System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
+
+            // When a run appends its diagnostics through the link.
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the unfinished line keeps a line of its own, as it does when the file is named
+            // directly.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            Assert.Equal(EarlierRun, lines[0]);
+            Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task AppendMode_KeepsBothRunsRecords_WhenTwoRunsWriteToOneFile()
+        {
+            // Given one file and nothing in it yet.
+            using var file = new TempDiagnosticsFile();
+
+            // When two separate runs both append their diagnostics to it, as a scheduled task
+            // starting NetPace afresh each time does.
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the file holds both runs, each still opening with its own run.start record so
+            // the two can be told apart, and no run left a blank line behind it.
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            Assert.Equal(2, Occurrences(written, "event=run.start"));
+            Assert.DoesNotContain(await System.IO.File.ReadAllLinesAsync(file.FilePath), string.IsNullOrEmpty);
+        }
+
+        [Fact]
+        [UnsupportedOSPlatform("windows")]
+        public async Task AppendMode_StillWritesTheRecords_WhenTheFileCanBeWrittenButNotRead()
+        {
+            // Given a file NetPace may append to but not read back, as one pre-created for a
+            // service account can be, whose last line was never finished. File modes are a Unix
+            // permission model, so this fails loudly rather than skipping on Windows
+            // (CONVENTIONS.md, Testing: no skipped tests).
+            using var file = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
+            System.IO.File.SetUnixFileMode(file.FilePath, UnixFileMode.UserWrite);
+
+            // When a run appends to it.
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the run goes ahead and the records are there, on their own line - append is no
+            // stricter about permissions than the overwrite mode that would have destroyed the
+            // file outright.
+            Assert.Equal(0, result.ExitCode);
+
+            System.IO.File.SetUnixFileMode(file.FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            Assert.Equal(EarlierRun, lines[0]);
+            Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task EachFileMode_ReachesItsOwnFileOnly()
+        {
+            // SCENARIO: The diagnostics file mode leaves the results file mode alone
+
+            // Given a results file and a diagnostics file that both already hold content, and the
+            // two modes asked for opposite ways round.
+            using var diagnostics = new TempDiagnosticsFile();
+            using var results = new TempDiagnosticsFile();
+            var earlier = EarlierRun + Environment.NewLine;
+            await System.IO.File.WriteAllTextAsync(diagnostics.FilePath, earlier);
+            await System.IO.File.WriteAllTextAsync(results.FilePath, earlier);
+
+            // When the run writes to both.
+            var result = await HostWith().RunAsync([
+                "--csv",
+                "--file", results.FilePath,
+                "--file-mode", "overwrite",
+                "--diagnostics-file", diagnostics.FilePath,
+                "--diagnostics-file-mode", "append"]);
+
+            // Then each file did what its own mode asked for.
+            Assert.Equal(0, result.ExitCode);
+            Assert.DoesNotContain("earlier run", await System.IO.File.ReadAllTextAsync(results.FilePath), StringComparison.Ordinal);
+            Assert.StartsWith(earlier, await System.IO.File.ReadAllTextAsync(diagnostics.FilePath), StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("append")]
+        [InlineData("overwrite")]
+        public async Task A_DiagnosticsFileMode_WithNoDiagnosticsFile_ChangesNothing(string mode)
+        {
+            // Given the mode named on its own, as --file-mode may be named without --file.
+            // When that run and a run with no diagnostics options at all both go ahead.
+            var without = await HostWith().RunAsync(["--simple"]);
+            var withMode = await HostWith().RunAsync(["--simple", "--diagnostics-file-mode", mode]);
+
+            // Then it turned nothing on: the result and the exit code are unchanged, and no record
+            // reached the error stream either.
+            Assert.Equal(without.Output, withMode.Output);
+            Assert.Equal(without.ExitCode, withMode.ExitCode);
+            Assert.Equal(string.Empty, withMode.DiagnosticOutput);
+            Assert.DoesNotContain("event=", withMode.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("truncate")]
+        [InlineData("Replace")]
+        public async Task An_UnrecognisedDiagnosticsFileMode_IsRefused(string value)
+        {
+            // SCENARIO: An unrecognised diagnostics file mode is rejected
+
+            // Given --diagnostics-file-mode given a value it does not take.
+            using var file = new TempDiagnosticsFile();
+
+            // When the run is asked for.
+            var result = await HostWith().RunAsync(["--simple", "--diagnostics-file", file.FilePath, "--diagnostics-file-mode", value]);
+
+            // Then it is refused as a usage error before any test ran, naming the option and the
+            // values it does take, and nothing was measured or written.
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(result.Output);
+            Assert.False(System.IO.File.Exists(file.FilePath));
+            Assert.Contains("--diagnostics-file-mode", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("append", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("overwrite", result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -227,7 +494,7 @@ public sealed partial class NetPaceConsoleTests
         /// </remarks>
         private sealed class UnwritableFileOpener : IDiagnosticFileOpener
         {
-            public TextWriter Open(string path) => new RefusingWriter();
+            public TextWriter Open(string path, FileMode mode) => new RefusingWriter();
 
             private sealed class RefusingWriter : TextWriter
             {
