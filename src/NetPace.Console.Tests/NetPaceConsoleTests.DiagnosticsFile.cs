@@ -104,15 +104,18 @@ public sealed partial class NetPaceConsoleTests
 
             // Given a file that already holds something, and a run that may ask for append mode -
             // which governs the --file target only and is stated not to reach the diagnostics file.
+            // Its last line is unfinished, as a killed run leaves it, which is the one state append
+            // mode answers with a leading line break: replacing the file must not borrow it.
             using var file = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun + Environment.NewLine);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
 
             // When a run directs its diagnostics at it.
             await HostWith().RunAsync(["--diagnostics-file", file.FilePath, .. fileMode]);
 
-            // Then only this run's records are in it.
+            // Then only this run's records are in it, the first of them on the first line.
             var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
             Assert.DoesNotContain("earlier run", written, StringComparison.Ordinal);
+            Assert.StartsWith("ts=", written, StringComparison.Ordinal);
             Assert.Contains("event=run.start", written, StringComparison.Ordinal);
         }
 
@@ -196,6 +199,64 @@ public sealed partial class NetPaceConsoleTests
             var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
             Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
             Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_WritesTheRecordsOnTheFirstLine_ThroughALinkToAnEmptyFile()
+        {
+            // Given a link to a file that is there and holds nothing.
+            using var target = new TempDiagnosticsFile();
+            using var link = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(target.FilePath, string.Empty);
+            System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
+
+            // When a run appends its diagnostics through the link.
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the file the link names starts with the first record, as an empty file named
+            // directly does: the link is not mistaken for content.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_WritesTheRecordsOnTheFirstLine_ThroughALinkWhoseFileIsGone()
+        {
+            // Given a link whose file has been rotated away, as a scheduled run's log can be.
+            using var target = new TempDiagnosticsFile();
+            using var link = new TempDiagnosticsFile();
+            System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
+
+            // When a run appends its diagnostics through the link.
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then a fresh file starts with the first record, with no blank line before it.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_StartsTheNewRecordsOnTheirOwnLine_ThroughALinkToAFileEndingMidLine()
+        {
+            // Given a link to a file whose last line was never finished.
+            using var target = new TempDiagnosticsFile();
+            using var link = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(target.FilePath, EarlierRun);
+            System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
+
+            // When a run appends its diagnostics through the link.
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the unfinished line keeps a line of its own, as it does when the file is named
+            // directly.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            Assert.Equal(EarlierRun, lines[0]);
+            Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
         }
 
         [Fact]

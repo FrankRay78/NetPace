@@ -81,6 +81,19 @@ public sealed class DiagnosticFileOpener : IDiagnosticFileOpener
         try
         {
             var file = new FileInfo(path);
+            if (!file.Exists)
+            {
+                return false;
+            }
+
+            // A symlink reports the length of the path it stores, not of the file that will be
+            // written, so ask the file it resolves to: a link to an empty file, or one whose file
+            // was rotated away, has nothing to join onto. Resolving throws on a path that is not
+            // there, hence after the check above.
+            if (file.ResolveLinkTarget(returnFinalTarget: true) is FileInfo target)
+            {
+                file = target;
+            }
 
             // Nothing to read means nothing to join onto, and is answered without opening the
             // file: a named pipe or a terminal reports no length and would block a read, the rule
@@ -91,7 +104,7 @@ public sealed class DiagnosticFileOpener : IDiagnosticFileOpener
             }
 
             // Shared read-write, so asking the question does not deny another holder its writes.
-            using var existing = new FileStream(path, System.IO.FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var existing = new FileStream(file.FullName, System.IO.FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
             existing.Seek(-1, SeekOrigin.End);
 
