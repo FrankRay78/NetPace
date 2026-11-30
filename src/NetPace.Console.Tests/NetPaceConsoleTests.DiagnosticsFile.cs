@@ -132,6 +132,9 @@ public sealed partial class NetPaceConsoleTests
             // is what lets the two runs be told apart in one file.
             var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
             Assert.StartsWith(earlier, written, StringComparison.Ordinal);
+            // The first record follows immediately, with no blank line between the runs: a file
+            // already ending on a line ending needs no separating one.
+            Assert.StartsWith("ts=", written[earlier.Length..], StringComparison.Ordinal);
             Assert.Contains("event=run.start", written[earlier.Length..], StringComparison.Ordinal);
             Assert.Contains("event=run.invocation", written[earlier.Length..], StringComparison.Ordinal);
         }
@@ -151,6 +154,8 @@ public sealed partial class NetPaceConsoleTests
             // record joined onto the end of it.
             var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
             Assert.Equal(EarlierRun, lines[0]);
+            // Exactly one line break was added, so the records start on the very next line.
+            Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
             Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
         }
 
@@ -169,6 +174,45 @@ public sealed partial class NetPaceConsoleTests
             // Then the file is there holding this run's records.
             Assert.Equal(0, result.ExitCode);
             Assert.Contains("event=run.start", await System.IO.File.ReadAllTextAsync(file.FilePath), StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("append")]
+        [InlineData("overwrite")]
+        public async Task EitherMode_WritesTheRecords_WhenTheFileIsThereButEmpty(string mode)
+        {
+            // Given a file that is there and holds nothing, as an overwrite-mode run killed before
+            // its first record reaches the disk leaves it.
+            using var file = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(file.FilePath, string.Empty);
+
+            // When a run directs its diagnostics at it in this mode.
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode]);
+
+            // Then the records are there, the first of them on the first line: an empty file has
+            // nothing for them to be separated from.
+            Assert.Equal(0, result.ExitCode);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public async Task AppendMode_KeepsBothRunsRecords_WhenTwoRunsWriteToOneFile()
+        {
+            // Given one file and nothing in it yet.
+            using var file = new TempDiagnosticsFile();
+
+            // When two separate runs both append their diagnostics to it, as a scheduled task
+            // starting NetPace afresh each time does.
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the file holds both runs, each still opening with its own run.start record so
+            // the two can be told apart, and no run left a blank line behind it.
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            Assert.Equal(2, Occurrences(written, "event=run.start"));
+            Assert.DoesNotContain(await System.IO.File.ReadAllLinesAsync(file.FilePath), string.IsNullOrEmpty);
         }
 
         [Fact]

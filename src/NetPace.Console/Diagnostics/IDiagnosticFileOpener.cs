@@ -20,7 +20,8 @@ public interface IDiagnosticFileOpener
     /// <param name="mode">
     /// What happens to whatever the file already holds: <see cref="FileMode.Overwrite"/> replaces
     /// it, <see cref="FileMode.Append"/> keeps it and puts this run's records after it. Either way
-    /// a file that is not there yet is created.
+    /// a file that is not there yet is created. Append reads the end of an existing file to see
+    /// whether it was left unfinished, and carries on where it cannot.
     /// </param>
     /// <returns>The writer the records are flushed to. The caller owns it and closes it.</returns>
     /// <remarks>
@@ -50,22 +51,19 @@ public sealed class DiagnosticFileOpener : IDiagnosticFileOpener
     /// <inheritdoc />
     public TextWriter Open(string path, FileMode mode)
     {
-        if (mode != FileMode.Append)
-        {
-            return new StreamWriter(path, append: false, Utf8NoByteOrderMark);
-        }
+        bool append = mode == FileMode.Append;
 
         // Read on its own handle, and before the writer exists: the append writer cannot be read
         // back, and once a record has gone through it the answer would be about this run.
-        bool endsMidLine = EndsMidLine(path);
+        bool endsMidLine = append && EndsMidLine(path);
 
-        var writer = new StreamWriter(path, append: true, Utf8NoByteOrderMark);
+        var writer = new StreamWriter(path, append, Utf8NoByteOrderMark);
 
         if (endsMidLine)
         {
             // A run killed part way through leaves its last line unfinished. Without this the
-            // first new record would be read as the end of that line, and neither record would
-            // parse.
+            // first new record would be read as the end of that line, and the two would read as
+            // one record carrying neither's values.
             writer.WriteLine();
         }
 
@@ -74,29 +72,39 @@ public sealed class DiagnosticFileOpener : IDiagnosticFileOpener
 
     /// <summary>
     /// Whether the file holds content whose last line was never finished. A file that is absent or
-    /// empty has nothing for this run's records to join onto. Failing to read a file that is there
-    /// is left to raise, so the caller reports it against the path as it does any other open
-    /// failure.
+    /// empty has nothing for this run's records to join onto. A file whose end cannot be read is
+    /// answered as if it were unfinished: a stray blank line costs a reader nothing, where a
+    /// record joined onto an unfinished line costs it both of them.
     /// </summary>
     private static bool EndsMidLine(string path)
     {
-        if (!File.Exists(path))
+        try
         {
-            return false;
+            var file = new FileInfo(path);
+
+            // Nothing to read means nothing to join onto, and is answered without opening the
+            // file: a named pipe or a terminal reports no length and would block a read, the rule
+            // SpeedTestCommand.StartsEmpty keeps for the --file target.
+            if (!file.Exists || file.Length == 0)
+            {
+                return false;
+            }
+
+            // Shared read-write, so asking the question does not deny another holder its writes.
+            using var existing = new FileStream(path, System.IO.FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+            existing.Seek(-1, SeekOrigin.End);
+
+            // A file ending in a lone carriage return reads as unfinished and gains a line ending
+            // it did not have. Deliberate: that is cheaper than deciding whether a bare CR ended a
+            // line, and the records land on lines of their own either way.
+            return existing.ReadByte() != '\n';
         }
-
-        using var existing = new FileStream(path, System.IO.FileMode.Open, FileAccess.Read);
-
-        if (existing.Length == 0)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            return false;
+            // A log may be writable but not readable, which must not end the run: the whole
+            // question here is whether to write one line break.
+            return true;
         }
-
-        existing.Seek(-1, SeekOrigin.End);
-
-        // A file ending in a lone carriage return reads as unfinished and so gains a blank line.
-        // Deliberate: that is cheaper than deciding whether a bare CR ended a line, and the
-        // records land on lines of their own either way.
-        return existing.ReadByte() != '\n';
     }
 }
