@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using NetPace.Console.Diagnostics;
@@ -213,6 +214,33 @@ public sealed partial class NetPaceConsoleTests
             var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
             Assert.Equal(2, Occurrences(written, "event=run.start"));
             Assert.DoesNotContain(await System.IO.File.ReadAllLinesAsync(file.FilePath), string.IsNullOrEmpty);
+        }
+
+        [Fact]
+        [UnsupportedOSPlatform("windows")]
+        public async Task AppendMode_StillWritesTheRecords_WhenTheFileCanBeWrittenButNotRead()
+        {
+            // Given a file NetPace may append to but not read back, as one pre-created for a
+            // service account can be, whose last line was never finished. File modes are a Unix
+            // permission model, so this fails loudly rather than skipping on Windows
+            // (CONVENTIONS.md, Testing: no skipped tests).
+            using var file = new TempDiagnosticsFile();
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
+            System.IO.File.SetUnixFileMode(file.FilePath, UnixFileMode.UserWrite);
+
+            // When a run appends to it.
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+
+            // Then the run goes ahead and the records are there, on their own line - append is no
+            // stricter about permissions than the overwrite mode that would have destroyed the
+            // file outright.
+            Assert.Equal(0, result.ExitCode);
+
+            System.IO.File.SetUnixFileMode(file.FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            Assert.Equal(EarlierRun, lines[0]);
+            Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
+            Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
         }
 
         [Fact]
