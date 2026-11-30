@@ -55,8 +55,8 @@ public sealed class DiagnosticFileOpener : IDiagnosticFileOpener
             return new StreamWriter(path, append: false, Utf8NoByteOrderMark);
         }
 
-        // Asked before the file is opened for append, because opening it is itself about to add
-        // content.
+        // Read on its own handle, and before the writer exists: the append writer cannot be read
+        // back, and once a record has gone through it the answer would be about this run.
         bool endsMidLine = EndsMidLine(path);
 
         var writer = new StreamWriter(path, append: true, Utf8NoByteOrderMark);
@@ -94,8 +94,9 @@ public sealed class DiagnosticFileOpener : IDiagnosticFileOpener
 
         existing.Seek(-1, SeekOrigin.End);
 
-        // A lone carriage return counts as unfinished too, which costs a blank line in a file
-        // ending that way and keeps the records on lines of their own either way.
+        // A file ending in a lone carriage return reads as unfinished and so gains a blank line.
+        // Deliberate: that is cheaper than deciding whether a bare CR ended a line, and the
+        // records land on lines of their own either way.
         return existing.ReadByte() != '\n';
     }
 }
