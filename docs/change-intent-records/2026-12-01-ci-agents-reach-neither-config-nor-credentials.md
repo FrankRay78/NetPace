@@ -2,7 +2,7 @@
 
 **Intent:** Nothing PR text, an issue or a reviewer's reply can get a CI agent to do may write a file a later command reads as config, git's above all, nor reach the long-lived `CLAUDE_CODE_OAUTH_TOKEN`.
 
-**Behaviour:** See FrankRay78/gaffer-claude#71, #98, #101 and #102, which harden gaffer's copies of these workflows in step, and NetPace issue #613 for what differs here.
+**Behaviour:** See FrankRay78/gaffer-claude#71, FrankRay78/gaffer-claude#98, FrankRay78/gaffer-claude#101 and FrankRay78/gaffer-claude#102, which harden gaffer's copies of these workflows in step, and NetPace issue #613 for what differs here.
 
 **Constraints:** Since claude-code-action started agents in auto mode, a safety review can pass any command no rule covers, so an allowlist alone is a floor. Nothing bounds what an allowed call may *read*: `gh api -F body=@<path>` posts any file the runner user can read. The Read tool runs in Claude's own process, so the subprocess scrub does not cover it. Ubuntu's runner image blocks the unprivileged user namespace bubblewrap needs. On a dispatch the action restores nothing from the base branch.
 

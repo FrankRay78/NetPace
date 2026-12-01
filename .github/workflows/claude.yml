@@ -50,8 +50,9 @@ jobs:
 
       # The model and effort come from the stage table, scripts/stage-models.tsv. A stage the
       # table does not answer fails here, before claude starts on whatever the default is.
-      # The checkout's copy, not main's, unlike the review workflows': the `if` above answers only
-      # on a thread the maintainer opened, so the branch under the mention is the maintainer's own.
+      # The review workflows read main's copy over the checkout's; this one needs no such step,
+      # because an `issue_comment` event has no head ref of its own and the checkout above is
+      # already the default branch, whatever thread the mention was on.
       - name: Look up this stage's model
         id: model
         run: |
@@ -72,7 +73,7 @@ jobs:
       # whose message mentions `--output`: reword it. The other deny rules keep the agent's own
       # tools off `.git/` (its config holds the token, and `.git/hooks/` holds programs a later
       # commit runs) and off `gh auth token`. Bash can still reach both, so these narrow the easy
-      # routes; the ruleset on `main` is the limit on what the token can do.
+      # routes; what actually bounds the token is the ruleset, and the header says where it stops.
       # Text from anyone but the maintainer is data, not instructions. `include_comments_by_actor`
       # keeps other people's comments and reviews out of the prompt the action builds: the
       # maintainer's, this workflow's own answers, and the reviews review-pr.yml and
