@@ -16,6 +16,18 @@ The same rows as CSV, for a spreadsheet: [pr-review-costs.csv](pr-review-costs.c
 
 | PR | Title | Closed | Code | Tests | Docs | Risk | No-human merge | Human review | Review | Follow-up 1 | Follow-up 2 | Total cost | Total tokens |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [#612](https://github.com/FrankRay78/NetPace/pull/612) | Diagnostics File Mode | 2026-11-30 | 113 | 1,309 | 156 | Medium |  | Detailed | $5.72 | $4.57 |  | $10.29 | 9.1M |
+| [#611](https://github.com/FrankRay78/NetPace/pull/611) | Refuse Unusable Option Values | 2026-11-29 | 74 | 176 | 8 | Medium |  | Detailed | $5.33 |  |  | $5.33 | 6.4M |
+| [#610](https://github.com/FrankRay78/NetPace/pull/610) | Harden Review Workflows *(not merged)* | 2026-11-29 | 276 | 10 | 14 | High |  | Detailed | $12.02 |  |  | $12.02 | 13.0M |
+| [#608](https://github.com/FrankRay78/NetPace/pull/608) | Separate Exit Codes | 2026-11-28 | 284 | 411 | 60 | Medium |  | Detailed | $14.98 | $1.81 |  | $16.79 | 23.5M |
+| [#604](https://github.com/FrankRay78/NetPace/pull/604) | Duration Unit Suffixes | 2026-11-28 | 281 | 1,238 | 169 | Medium |  | Detailed | $9.68 | $1.58 |  | $11.26 | 11.4M |
+| [#607](https://github.com/FrankRay78/NetPace/pull/607) | Drop The Retired pre_review Chain Setting | 2026-11-26 | 1 |  |  | Medium |  | Light | $1.68 |  |  | $1.68 | 1.7M |
+| [#600](https://github.com/FrankRay78/NetPace/pull/600) | Sweep Existing Comments *(not merged)* | 2026-11-25 | 2,881 | 106 | 18 | Medium |  | Detailed | $13.25 |  |  | $13.25 | 21.1M |
+| [#599](https://github.com/FrankRay78/NetPace/pull/599) | Server List File | 2026-11-25 | 209 | 652 | 84 | High |  | Detailed | $11.14 |  |  | $11.14 | 14.6M |
+| [#598](https://github.com/FrankRay78/NetPace/pull/598) | Comment Rule Intent | 2026-11-24 | 5 |  | 36 | Low |  | Detailed | $3.62 |  |  | $3.62 | 3.2M |
+| [#595](https://github.com/FrankRay78/NetPace/pull/595) | Bytes in CSV and JSON | 2026-11-24 | 18 | 836 | 48 | Medium |  | Detailed | $7.36 | $1.96 |  | $9.32 | 10.8M |
+| [#594](https://github.com/FrankRay78/NetPace/pull/594) | Sweep Existing Comments *(not merged)* | 2026-11-24 | 3,693 | 1,322 | 22 | Low |  | Detailed | $19.10 |  |  | $19.10 | 33.1M |
+| [#591](https://github.com/FrankRay78/NetPace/pull/591) | Update Pr Review Costs | 2026-11-24 | 26 |  | 28 | Low |  | Optional | $1.61 |  |  | $1.61 | 1.3M |
 | [#590](https://github.com/FrankRay78/NetPace/pull/590) | Comment Length And Purpose | 2026-11-24 |  |  | 35 | Medium |  | Detailed | $5.16 | $2.84 |  | $8.00 | 8.1M |
 | [#589](https://github.com/FrankRay78/NetPace/pull/589) | Human Review Level | 2026-11-23 | 125 | 74 | 81 | Medium |  | Detailed | $6.15 |  |  | $6.15 | 6.1M |
 | [#572](https://github.com/FrankRay78/NetPace/pull/572) | Error Colour Windows Redirected | 2026-11-22 | 65 | 48 | 17 | Medium | no |  | $4.82 | $1.79 |  | $6.61 | 5.5M |
@@ -77,4 +89,4 @@ The same rows as CSV, for a spreadsheet: [pr-review-costs.csv](pr-review-costs.c
 | [#475](https://github.com/FrankRay78/NetPace/pull/475) | Remove Orphaned CSV Snapshots | 2026-10-29 |  | 4 |  | Low | yes |  | $2.11 | $1.57 |  | $3.68 | 3.6M |
 | [#472](https://github.com/FrankRay78/NetPace/pull/472) | Call Chain Specialist | 2026-10-29 |  |  | 56 | Medium | no |  | $6.18 | $5.01 | $2.58 | $13.77 | 11.6M |
 | [#455](https://github.com/FrankRay78/NetPace/pull/455) | PR Review Cost Footer | 2026-10-29 | 583 | 456 | 37 | High | no |  | $9.61 |  |  | $9.61 | 8.6M |
-| **Total** | | | **17,712** | **33,729** | **7,988** | | | | **$431.99** | **$146.92** | **$26.95** | **$605.86** | **717.0M** |
+| **Total** | | | **25,573** | **39,789** | **8,631** | | | | **$537.48** | **$156.84** | **$26.95** | **$721.27** | **866.2M** |
