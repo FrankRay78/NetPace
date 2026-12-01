@@ -631,7 +631,7 @@ public sealed partial class OoklaSpeedtestTests
                 stop.Cancel();
                 caller.Cancel();
 
-                return Task.FromCanceled<HttpResponseMessage>(cancellationToken);
+                throw new OperationCanceledException(cancellationToken);
             }
         }
 

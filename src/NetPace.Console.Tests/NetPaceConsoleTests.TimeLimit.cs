@@ -479,12 +479,13 @@ public sealed partial class NetPaceConsoleTests
         [Theory]
         [InlineData(CutShortStage.ChoosingServer)]
         [InlineData(CutShortStage.Screening)]
+        [InlineData(CutShortStage.Latency)]
         public async Task TheLimitReachedAndThenCtrlC_EndsTheRunAsACancellationDoes(CutShortStage stage)
         {
             // SCENARIO: Ctrl-C after the limit, before the download, cancels the run
 
-            // Given a run whose limit is reached while it is still choosing a server, with the
-            // user's Ctrl-C landing in the same moment.
+            // Given a run whose limit is reached before the download starts, with the user's
+            // Ctrl-C landing in the same moment.
             using var cancellation = new CancellationTokenSource();
             var (services, _, tester) = CutShortServices();
             tester.Stage = stage;
@@ -495,7 +496,8 @@ public sealed partial class NetPaceConsoleTests
             var result = await host.RunAsync(["--simple"], cancellation.Token);
 
             // Then the run ends the way a cancelled run ends, saying nothing: the limit does not
-            // get to speak over the user, so the run does not report that no server was found.
+            // get to speak over the user, so the run reports neither that no server was found nor
+            // that no latency was measured, and does not carry on into the transfers.
             Assert.Equal(0, result.ExitCode);
             Assert.Empty(result.Output);
             Assert.Empty(result.ErrorOutput);

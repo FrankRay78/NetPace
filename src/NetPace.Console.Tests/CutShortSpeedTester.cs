@@ -79,8 +79,9 @@ public sealed class CutShortSpeedTester(RecordingRunTimeLimit limit) : ISpeedTes
     /// </summary>
     /// <remarks>
     /// Cancelled here rather than from the test body so that both are set before anything reads
-    /// either: every token the run hands a measurement is linked to the limit, so a Ctrl-C asked
-    /// for afterwards could arrive once the run had already settled on what the limit alone means.
+    /// either: the token the run hands the library while it is choosing a server is linked to the
+    /// limit, so a Ctrl-C asked for afterwards could arrive once the run had already settled on
+    /// what the limit alone means.
     /// </remarks>
     public CancellationTokenSource? CancelsWithLimit { get; set; }
 

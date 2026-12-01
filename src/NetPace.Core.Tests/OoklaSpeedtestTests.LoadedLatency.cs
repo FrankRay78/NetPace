@@ -431,9 +431,11 @@ public sealed partial class OoklaSpeedtestTests
             var result = await download.WaitAsync(HangGuard);
             result.Latency.ShouldBeNull();
 
-            // And that one probe was recorded as abandoned rather than left unaccounted for.
+            // And that one probe was recorded as abandoned rather than left unaccounted for,
+            // naming the transfer's own end as what abandoned it.
             var probe = watcher.Probes.ShouldHaveSingleItem();
             probe.Outcome.ShouldBe(RequestOutcome.Cancelled);
+            probe.FailureReason.ShouldBe("transfer ended");
         }
 
         [Fact]
@@ -835,11 +837,67 @@ public sealed partial class OoklaSpeedtestTests
             await download.WaitAsync(HangGuard);
 
             // And the outstanding probe reads as stopped by the caller rather than as one the
-            // transfer simply outlived - the caller is what ended it, and a caller that knows why
-            // it stopped can say so in the record.
+            // transfer simply outlived.
             watcher.Probes.Count.ShouldBe(1);
             watcher.Probes[0].Outcome.ShouldBe(RequestOutcome.Cancelled);
             watcher.Probes[0].FailureReason.ShouldBe(RequestDiagnostic.StoppedByCaller);
+        }
+
+        [Fact]
+        public async Task GetDownloadSpeedAsync_CancelledByTheCallerDuringAStopWithAProbeStillWaiting_RecordsThatProbeAsCancelledByTheCaller()
+        {
+            // SCENARIO: Cancelling during a stop still cancels
+
+            // Given a download whose request meets the caller's own cancellation and the stop
+            // together, with a probe still out.
+            var clock = new ControlledTimeProvider(ClockStart);
+            var delays = new GatedDelayProvider();
+            var watcher = new ProbeWatcher();
+            var probeSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var caller = new CancellationTokenSource();
+            using var stop = new CancellationTokenSource();
+
+            using var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp.When(HttpMethod.Get, LatencyUrl)
+                    .Respond(async _ =>
+                    {
+                        // Never answers within the test: the probe is still outstanding at the end.
+                        probeSent.TrySetResult();
+                        await Task.Delay(HangGuard);
+                        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(ProbeResponseBody) };
+                    });
+
+            mockHttp.When(DownloadUrlPattern)
+                    .Respond(async _ =>
+                    {
+                        // The caller first, and only then the stop: asking for the stop is what
+                        // drives the probe's classification, inline, so a stop cancelled first
+                        // would classify the probe before the caller's cancellation was set and
+                        // this test would pass whatever order the two are read in.
+                        await probeSent.Task.WaitAsync(HangGuard);
+                        caller.Cancel();
+                        stop.Cancel();
+                        throw new OperationCanceledException(caller.Token);
+                    });
+
+            var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
+
+            // When the probe has gone out and the download request then meets both.
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, caller.Token, stop.Token);
+
+            (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
+
+            // Then the caller's cancellation is what propagates: a Ctrl-C arriving during a stop
+            // is still a Ctrl-C, so no figure is handed back.
+            var thrown = await Record.ExceptionAsync(() => download).WaitAsync(HangGuard);
+            thrown.ShouldBeAssignableTo<OperationCanceledException>();
+
+            // And the probe names the caller rather than the stop that arrived with it, so the
+            // CLI does not go on to blame the run's time limit for the user's Ctrl-C.
+            watcher.Probes.Count.ShouldBe(1);
+            watcher.Probes[0].Outcome.ShouldBe(RequestOutcome.Cancelled);
+            watcher.Probes[0].FailureReason.ShouldBe("cancelled by caller");
         }
 
         [Fact]

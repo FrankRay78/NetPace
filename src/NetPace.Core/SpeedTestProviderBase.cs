@@ -990,7 +990,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         // Started where the transfer starts, so its first probe is due one interval into the
         // transfer rather than one interval into the whole operation: an upload resolves its
         // endpoint first, and a probe sent before any data moved would time an idle line.
-        using var probing = LoadedLatencyProbing.Start(this, server, LoadedLatencyProbeUrl(server, transferUrl), diagnostics, cancellationToken, stopAndReportToken);
+        using var probing = LoadedLatencyProbing.Start(this, server, LoadedLatencyProbeUrl(server, transferUrl), diagnostics, callerToken: cancellationToken, stopAndReportToken: stopAndReportToken);
 
         // The percentage last reported, so a report sent from inside a request - which knows what
         // has arrived but not how far through the request list the transfer is - can repeat it
@@ -1694,7 +1694,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
                 {
                     // Reported before the transfer returns, under the lock its own answer would
                     // take, so the probe is accounted for exactly once.
-                    var reason = AbandonedBecause();
+                    string reason = AbandonedBecause();
                     Report(abandoned, RequestOutcome.Cancelled, response: null, owner.ElapsedMillisecondsSince(abandoned.StartTimestamp), reason, failureType: null);
                     outstanding = null;
                 }
@@ -1728,15 +1728,14 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         public void Dispose() => Stop();
 
         /// <summary>
-        /// Why a probe still out when probing stopped was abandoned, read from the tokens in the
-        /// order that answers for the probe: the caller's own cancellation, then the caller asking
-        /// for what has been measured, and otherwise the transfer simply ending.
+        /// Why a probe still out when probing stopped was abandoned.
         /// </summary>
         /// <remarks>
-        /// A caller that asked a transfer to stop ended the probe as surely as it ended the
-        /// transfer's own requests, and reads the same generic wording for both - so a caller that
-        /// knows what its stop was for can name it in either record. Reading only the caller's
-        /// cancellation left such a probe claiming the transfer outlived it.
+        /// Reading only the caller's cancellation left a probe the caller had stopped claiming the
+        /// transfer outlived it. The transfer's own requests are classified separately, in the
+        /// same priority but with a byte-budget case a probe has no use for, so a fourth reason
+        /// has two sites to reach.
+        /// See docs/change-intent-records/2026-11-15-a-second-token-stops-and-reports.md.
         /// </remarks>
         private string AbandonedBecause() =>
             callerToken.IsCancellationRequested ? CancelledByCaller
