@@ -230,15 +230,16 @@ while IFS= read -r -d '' file; do
   # and that is raised by whichever file carries the pointer.
   [ -f "$path" ] || continue
 
-  # A NUL byte makes grep read a markdown file as binary and report none of its links or record
-  # citations, so it fails here instead. Any other tracked file holding one is a binary, which
-  # check 2 passes over by design.
+  # A NUL byte makes grep read a file as binary and report none of its links or record citations,
+  # so it fails here instead. Checked for the text types that carry either: markdown links, and
+  # record citations in markdown, YAML and shell. A tracked file of any other type holding one is
+  # taken to be a binary, which check 2 passes over by design.
   case "$file" in
-    *.md)
+    *.md|*.yml|*.yaml|*.sh)
       LC_ALL=C tr -d '\000' < "$path" > "$TMP/nonul" 2>/dev/null \
         || die "could not read '$file', so no verdict is possible."
       cmp -s "$TMP/nonul" "$path" \
-        || die "'$file' holds a NUL byte, so grep would read it as binary and none of its links would be checked. Remove the byte — an unreadable file is not a link-free one."
+        || die "'$file' holds a NUL byte, so grep would read it as binary and none of its links or record citations would be checked. Remove the byte — an unreadable file is not a link-free one."
       ;;
   esac
 

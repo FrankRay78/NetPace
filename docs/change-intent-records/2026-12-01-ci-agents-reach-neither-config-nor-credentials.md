@@ -1,6 +1,6 @@
 # CI Agents Reach Neither Config Nor Credentials
 
-**Intent:** Nothing PR text, an issue or a reviewer's reply can get a CI agent to do may write a file a later command reads as config, git's above all, nor reach the long-lived `CLAUDE_CODE_OAUTH_TOKEN`.
+**Intent:** In the pull request review and `@claude` mention workflows, nothing PR text, an issue or a reviewer's reply can get the agent to do may write a file a later command reads as config, git's above all, nor reach the long-lived `CLAUDE_CODE_OAUTH_TOKEN`. The issue workflows keep the posture they had.
 
 **Behaviour:** See FrankRay78/gaffer-claude#71, FrankRay78/gaffer-claude#98, FrankRay78/gaffer-claude#101 and FrankRay78/gaffer-claude#102, which harden gaffer's copies of these workflows in step, and NetPace issue #613 for what differs here.
 
