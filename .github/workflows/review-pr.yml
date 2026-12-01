@@ -73,18 +73,6 @@ jobs:
           ref: ${{ steps.pr.outputs.head }}
           fetch-depth: 0
 
-      # The model and effort come from the stage table, scripts/stage-models.tsv. A stage the
-      # table does not answer fails here, before claude starts on whatever the default is.
-      # Main's copy of both, not the checkout's, for the reason the cost step below gives: the PR
-      # head is not trusted, so a change to the table takes effect on merge, not on its own PR.
-      - name: Look up this stage's model
-        id: model
-        run: |
-          git show origin/main:scripts/stage-flags.sh > "$RUNNER_TEMP/stage-flags.sh"
-          git show origin/main:scripts/stage-models.tsv > "$RUNNER_TEMP/stage-models.tsv"
-          args=$(bash "$RUNNER_TEMP/stage-flags.sh" review-pr)
-          echo "args=$args" >> "$GITHUB_OUTPUT"
-
       # The action restores `.claude/` and CLAUDE.md from the base branch, and nothing else — not
       # the files CLAUDE.md imports — so the review criteria the command reads, and the conventions
       # CLAUDE.md loads, are put in place here from main's copy: the PR head's copy is the one the
@@ -127,6 +115,17 @@ jobs:
           # token. The agent's allowlist has no way to lift the mode back.
           chmod -R a-w "$RUNNER_TEMP/gaffer"
           echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+
+      # The model and effort come from the `stages` of main's .gaffer/chain.json, through gaffer's
+      # lookup, loaded from its main above. Main's copy, not the checkout's, so a change to the
+      # file takes effect on merge. A stage the file has no row for fails here, before claude
+      # starts on whatever the default is (gaffer's docs/chain.md → *Workflow stages*).
+      - name: Look up this stage's model
+        id: model
+        run: |
+          set -euo pipefail
+          args=$(bash "${{ steps.gaffer.outputs.dir }}/chain/stage-flags.sh" review-pr)
+          echo "args=$args" >> "$GITHUB_OUTPUT"
 
       # Counted before the action runs, so the check afterwards can require a *new* review rather
       # than merely one at the head commit. On `opened` this is always 0; on a re-dispatch of a

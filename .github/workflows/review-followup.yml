@@ -150,17 +150,16 @@ jobs:
           chmod -R a-w "$RUNNER_TEMP/gaffer"
           echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
 
-      # The model and effort come from the stage table, scripts/stage-models.tsv. A stage the
-      # table does not answer fails here, before claude starts on whatever the default is.
-      # Main's copy of both, not the checkout's, for the reason review-pr.yml's cost step gives: the PR
-      # head is not trusted, so a change to the table takes effect on merge, not on its own PR.
+      # The model and effort come from the `stages` of main's .gaffer/chain.json, through gaffer's
+      # lookup, loaded from its main above. Main's copy, not the checkout's, so a change to the
+      # file takes effect on merge. A stage the file has no row for fails here, before claude
+      # starts on whatever the default is (gaffer's docs/chain.md → *Workflow stages*).
       - name: Look up this stage's model
         id: model
         if: steps.guard.outputs.skipped != 'true'
         run: |
-          git show origin/main:scripts/stage-flags.sh > "$RUNNER_TEMP/stage-flags.sh"
-          git show origin/main:scripts/stage-models.tsv > "$RUNNER_TEMP/stage-models.tsv"
-          args=$(bash "$RUNNER_TEMP/stage-flags.sh" review-followup)
+          set -euo pipefail
+          args=$(bash "${{ steps.gaffer.outputs.dir }}/chain/stage-flags.sh" review-followup)
           echo "args=$args" >> "$GITHUB_OUTPUT"
 
       # `Bash(gh api:*)` is broader than the calls the command needs — it reaches any endpoint the

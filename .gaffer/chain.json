@@ -2,10 +2,16 @@
   "clone": "~/Repos/NetPace-runner",
   "writers": ["User:FrankRay78", "Bot:claude"],
   "stages": {
-    "build": { "model": "claude-opus-5", "effort": "high" },
-    "verify": { "model": "claude-opus-5", "effort": "high" },
-    "raise-pr": { "model": "claude-opus-5", "effort": "medium" },
-    "pre-review": { "model": "claude-opus-5", "effort": "high" }
+    "build": { "model": "sonnet", "effort": "high" },
+    "verify": { "model": "sonnet", "effort": "high" },
+    "raise-pr": { "model": "sonnet", "effort": "high" },
+    "pre-review": { "model": "sonnet", "effort": "high" },
+    "review-pr": { "model": "sonnet", "effort": "high" },
+    "review-followup": { "model": "sonnet", "effort": "high" },
+    "reviewissue": { "model": "sonnet", "effort": "high" },
+    "reviewissue-refine": { "model": "sonnet", "effort": "high" },
+    "confirmissue": { "model": "sonnet", "effort": "high" },
+    "claude-mention": { "model": "sonnet", "effort": "high" }
   },
   "skip_permissions": true
 }
