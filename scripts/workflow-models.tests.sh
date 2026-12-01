@@ -30,11 +30,18 @@ for n in $names; do
   jq -e --arg s "$n" '.stages[$s] | (.model | type == "string" and length > 0) and (.effort | IN("low", "medium", "high", "xhigh", "max"))' "$SETTINGS" >/dev/null 2>&1 || missing="$missing $n"
 done
 OUTPUT=$missing
+# SCENARIO: one change moves every stage
 ok "every stage a workflow names has a full row in .gaffer/chain.json" '[ -z "$missing" ]'
 # A model or effort written as a literal value in a workflow is an answer the settings file does
 # not give; a flag whose value is a step output is the workflow passing the file's answer on.
 OUTPUT=$(cd "$REPO" && git grep -nE -- "--(model|effort)[ =]+['\"]?[A-Za-z0-9]" -- .github/workflows)
+# SCENARIO: one change moves every stage
 ok "no workflow names a model or effort of its own" '[ -z "$OUTPUT" ]'
+# A lookup run from the checkout would read the pull request's own copy of the script or the
+# file; gaffer's lookup, from its main, reads main's .gaffer/chain.json whatever the head holds.
+OUTPUT=$(cd "$REPO" && git grep -nE 'stage-flags\.sh' -- .github/workflows | grep -vE '#' | grep -vE '(\$RUNNER_TEMP/gaffer|steps\.gaffer\.outputs\.dir \}\})/chain/stage-flags\.sh')
+# SCENARIO: a pull request cannot change its own review model
+ok "every lookup is gaffer's, from its main, never a script in the checkout" '[ -z "$OUTPUT" ]'
 # A Claude step whose claude_args does not open with a looked-up output, or that reads an output
 # the lookup never writes, starts claude on the default model with nothing failing.
 unwired=
