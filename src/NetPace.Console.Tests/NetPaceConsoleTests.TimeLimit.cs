@@ -476,6 +476,32 @@ public sealed partial class NetPaceConsoleTests
             await Verify(result.Output);
         }
 
+        [Theory]
+        [InlineData(CutShortStage.ChoosingServer)]
+        [InlineData(CutShortStage.Screening)]
+        public async Task TheLimitReachedAndThenCtrlC_EndsTheRunAsACancellationDoes(CutShortStage stage)
+        {
+            // SCENARIO: Ctrl-C after the limit, before the download, cancels the run
+
+            // Given a run whose limit is reached while it is still choosing a server, with the
+            // user's Ctrl-C landing in the same moment.
+            using var cancellation = new CancellationTokenSource();
+            var (services, _, tester) = CutShortServices();
+            tester.Stage = stage;
+            tester.CancelsWithLimit = cancellation;
+            var host = GetCommandLineTestHost(services);
+
+            // When
+            var result = await host.RunAsync(["--simple"], cancellation.Token);
+
+            // Then the run ends the way a cancelled run ends, saying nothing: the limit does not
+            // get to speak over the user, so the run does not report that no server was found.
+            Assert.Equal(0, result.ExitCode);
+            Assert.Empty(result.Output);
+            Assert.Empty(result.ErrorOutput);
+            Assert.Equal(0, tester.UploadCalls);
+        }
+
         /// <summary>
         /// The registrations a cut-short run needs: a limit a test reaches on demand, and a speed
         /// tester that reaches it during its download test.

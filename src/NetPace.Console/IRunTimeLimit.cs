@@ -21,8 +21,14 @@ public interface IRunTimeLimit
 /// <summary>
 /// The run time limit as a clock keeps it.
 /// </summary>
-public sealed class RunTimeLimit : IRunTimeLimit
+/// <param name="timeProvider">
+/// The clock the limit runs on, or <see langword="null"/> for the system clock. A test passes one
+/// it moves itself, so what fires at the duration given can be checked without waiting it out.
+/// </param>
+public sealed class RunTimeLimit(TimeProvider? timeProvider = null) : IRunTimeLimit
 {
+    private readonly TimeProvider timeProvider = timeProvider ?? TimeProvider.System;
+
     /// <inheritdoc/>
-    public CancellationTokenSource Start(TimeSpan limit) => new(limit);
+    public CancellationTokenSource Start(TimeSpan limit) => new(limit, timeProvider);
 }

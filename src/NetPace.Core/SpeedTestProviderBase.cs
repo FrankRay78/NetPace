@@ -990,7 +990,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         // Started where the transfer starts, so its first probe is due one interval into the
         // transfer rather than one interval into the whole operation: an upload resolves its
         // endpoint first, and a probe sent before any data moved would time an idle line.
-        using var probing = LoadedLatencyProbing.Start(this, server, LoadedLatencyProbeUrl(server, transferUrl), diagnostics, cancellationToken);
+        using var probing = LoadedLatencyProbing.Start(this, server, LoadedLatencyProbeUrl(server, transferUrl), diagnostics, cancellationToken, stopAndReportToken);
 
         // The percentage last reported, so a report sent from inside a request - which knows what
         // has arrived but not how far through the request list the transfer is - can repeat it
@@ -1593,6 +1593,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         private readonly IProgress<RequestDiagnostic>? diagnostics;
         private readonly int intervalMilliseconds;
         private readonly CancellationToken callerToken;
+        private readonly CancellationToken stopAndReportToken;
 
         private readonly object gate = new();
         private readonly List<long> samples = [];
@@ -1616,9 +1617,10 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         /// <summary>One probe in flight: what it will be reported as, and when it left.</summary>
         private readonly record struct Probe(int Sequence, DateTime StartedAt, long StartTimestamp);
 
-        private LoadedLatencyProbing(SpeedTestProviderBase owner, IServer server, string probeUrl, IProgress<RequestDiagnostic>? diagnostics, CancellationToken callerToken)
+        private LoadedLatencyProbing(SpeedTestProviderBase owner, IServer server, string probeUrl, IProgress<RequestDiagnostic>? diagnostics, CancellationToken callerToken, CancellationToken stopAndReportToken)
         {
             this.callerToken = callerToken;
+            this.stopAndReportToken = stopAndReportToken;
             this.owner = owner;
             this.server = server;
             this.probeUrl = probeUrl;
@@ -1631,14 +1633,14 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         /// which is what makes "no probing object" mean "nothing is being probed", so no caller has
         /// to re-test the setting.
         /// </summary>
-        public static LoadedLatencyProbing? Start(SpeedTestProviderBase owner, IServer server, string probeUrl, IProgress<RequestDiagnostic>? diagnostics, CancellationToken callerToken)
+        public static LoadedLatencyProbing? Start(SpeedTestProviderBase owner, IServer server, string probeUrl, IProgress<RequestDiagnostic>? diagnostics, CancellationToken callerToken, CancellationToken stopAndReportToken)
         {
             if (!owner.settings.LatencyTest.LoadedLatencyEnabled)
             {
                 return null;
             }
 
-            var probing = new LoadedLatencyProbing(owner, server, probeUrl, diagnostics, callerToken);
+            var probing = new LoadedLatencyProbing(owner, server, probeUrl, diagnostics, callerToken, stopAndReportToken);
 
             // Run off the caller's thread: a delay provider and an HTTP handler that both complete
             // at once (DelayProviderStub with an in-memory handler) would otherwise never yield, so
@@ -1692,7 +1694,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
                 {
                     // Reported before the transfer returns, under the lock its own answer would
                     // take, so the probe is accounted for exactly once.
-                    var reason = callerToken.IsCancellationRequested ? CancelledByCaller : TransferEnded;
+                    var reason = AbandonedBecause();
                     Report(abandoned, RequestOutcome.Cancelled, response: null, owner.ElapsedMillisecondsSince(abandoned.StartTimestamp), reason, failureType: null);
                     outstanding = null;
                 }
@@ -1724,6 +1726,22 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
 
         /// <inheritdoc/>
         public void Dispose() => Stop();
+
+        /// <summary>
+        /// Why a probe still out when probing stopped was abandoned, read from the tokens in the
+        /// order that answers for the probe: the caller's own cancellation, then the caller asking
+        /// for what has been measured, and otherwise the transfer simply ending.
+        /// </summary>
+        /// <remarks>
+        /// A caller that asked a transfer to stop ended the probe as surely as it ended the
+        /// transfer's own requests, and reads the same generic wording for both - so a caller that
+        /// knows what its stop was for can name it in either record. Reading only the caller's
+        /// cancellation left such a probe claiming the transfer outlived it.
+        /// </remarks>
+        private string AbandonedBecause() =>
+            callerToken.IsCancellationRequested ? CancelledByCaller
+            : stopAndReportToken.IsCancellationRequested ? RequestDiagnostic.StoppedByCaller
+            : TransferEnded;
 
         private async Task RunAsync()
         {

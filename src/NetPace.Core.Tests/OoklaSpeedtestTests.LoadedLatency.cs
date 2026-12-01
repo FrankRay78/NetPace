@@ -790,6 +790,59 @@ public sealed partial class OoklaSpeedtestTests
         }
 
         [Fact]
+        public async Task GetDownloadSpeedAsync_StoppedWithAProbeStillWaiting_RecordsThatProbeAsStoppedByTheCaller()
+        {
+            // SCENARIO: A loaded-latency probe stopped at the limit names the limit
+
+            // Given a download the caller asks to stop and report with a probe still out. The
+            // transfer hands back what it measured rather than throwing, so the probe is abandoned
+            // on the way out.
+            var clock = new ControlledTimeProvider(ClockStart);
+            var delays = new GatedDelayProvider();
+            var watcher = new ProbeWatcher();
+            var probeSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var stop = new CancellationTokenSource();
+
+            using var mockHttp = new MockHttpMessageHandler();
+
+            mockHttp.When(HttpMethod.Get, LatencyUrl)
+                    .Respond(async _ =>
+                    {
+                        // Never answers within the test: the probe is still outstanding at the end.
+                        probeSent.TrySetResult();
+                        await Task.Delay(HangGuard);
+                        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(ProbeResponseBody) };
+                    });
+
+            mockHttp.When(DownloadUrlPattern)
+                    .Respond(async _ =>
+                    {
+                        await Task.Delay(HangGuard, stop.Token);
+                        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(new byte[DownloadResponseBytes]) };
+                    });
+
+            var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
+
+            // When the probe has gone out and the caller then asks for what has been measured.
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, CancellationToken.None, stop.Token);
+
+            (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
+            await probeSent.Task.WaitAsync(HangGuard);
+
+            await stop.CancelAsync();
+
+            // Then the transfer reports rather than throwing.
+            await download.WaitAsync(HangGuard);
+
+            // And the outstanding probe reads as stopped by the caller rather than as one the
+            // transfer simply outlived - the caller is what ended it, and a caller that knows why
+            // it stopped can say so in the record.
+            watcher.Probes.Count.ShouldBe(1);
+            watcher.Probes[0].Outcome.ShouldBe(RequestOutcome.Cancelled);
+            watcher.Probes[0].FailureReason.ShouldBe(RequestDiagnostic.StoppedByCaller);
+        }
+
+        [Fact]
         public async Task GetDownloadSpeedAsync_CancelledWithAProbeStillWaiting_StillReportsThatProbeAbandoned()
         {
             // Given a download that the caller cancels with a probe still out. Caller cancellation

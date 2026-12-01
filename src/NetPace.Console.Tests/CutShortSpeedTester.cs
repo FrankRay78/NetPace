@@ -73,6 +73,17 @@ public sealed class CutShortSpeedTester(RecordingRunTimeLimit limit) : ISpeedTes
     /// <summary>How many of the cut-short transfer's requests had failed when the limit was reached.</summary>
     public int CutShortFailures { get; set; }
 
+    /// <summary>
+    /// A run's own cancellation to request the moment the limit is reached, standing in for a
+    /// Ctrl-C that lands during the stop. Left unset, nothing cancels the run.
+    /// </summary>
+    /// <remarks>
+    /// Cancelled here rather than from the test body so that both are set before anything reads
+    /// either: every token the run hands a measurement is linked to the limit, so a Ctrl-C asked
+    /// for afterwards could arrive once the run had already settled on what the limit alone means.
+    /// </remarks>
+    public CancellationTokenSource? CancelsWithLimit { get; set; }
+
     /// <summary>How many times the upload test was asked for, so a test can assert it was not.</summary>
     public int UploadCalls { get; private set; }
 
@@ -213,6 +224,7 @@ public sealed class CutShortSpeedTester(RecordingRunTimeLimit limit) : ISpeedTes
         }
 
         limit.Reach();
+        CancelsWithLimit?.Cancel();
         return true;
     }
 

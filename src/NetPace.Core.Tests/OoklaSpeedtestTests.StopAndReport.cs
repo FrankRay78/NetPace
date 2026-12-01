@@ -314,6 +314,115 @@ public sealed partial class OoklaSpeedtestTests
             diagnostics.Single().FailureReason.ShouldBe(RequestDiagnostic.StoppedByCaller);
         }
 
+        [Fact]
+        public async Task GetServerLatencyAsync_CancelledByTheCallerWhileAProbeIsOut_ThrowsAndRecordsTheProbeAsCancelled()
+        {
+            // SCENARIO: Cancelling during a stop still cancels
+
+            // Given a first probe that answers and a second that meets both the stop and the
+            // caller's own cancellation.
+            var diagnostics = new List<RequestDiagnostic>();
+            using var caller = new CancellationTokenSource();
+            using var stop = new CancellationTokenSource();
+            using var handler = new CancelsBothThenEnds(caller, stop, answersFirst: 1);
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+
+            var speedtest = new OoklaSpeedtest(LatencySettings(), httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When / Then the probe that answered is not handed back as a measurement: a Ctrl-C
+            // during a stop is still a Ctrl-C, so the call ends as a cancelled one.
+            await Should.ThrowAsync<OperationCanceledException>(async () =>
+                await speedtest.GetServerLatencyAsync(server, null, Collect(diagnostics), caller.Token, stop.Token));
+
+            // And the probe that was out reads as cancelled by the caller rather than as the
+            // generic stop, so a reader is told who ended it.
+            RequestDiagnostic cancelled = diagnostics.Single(diagnostic => diagnostic.Outcome == RequestOutcome.Cancelled);
+            cancelled.FailureReason.ShouldBe("cancelled by caller");
+        }
+
+        [Fact]
+        public async Task GetServerLatencyAsync_CancelledByTheCallerInThePauseBetweenProbes_Throws()
+        {
+            // SCENARIO: Cancelling during a stop still cancels
+
+            // Given probes paced apart, with both the stop and the caller's cancellation landing in
+            // the first pause, after one probe has answered.
+            using var caller = new CancellationTokenSource();
+            using var stop = new CancellationTokenSource();
+            using var mockHttp = new MockHttpMessageHandler();
+            mockHttp.When("*").Respond("text/plain", LatencyResponseBody);
+
+            var settings = new OoklaSpeedtestSettings
+            {
+                LatencyTest = new() { LatencyTestIterations = 4, LatencyTestIntervalMilliseconds = 50 }
+            };
+            var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient(), new CancelBothWhenPaused(caller, stop));
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When / Then the pause does not turn the cancellation into a measurement of the one
+            // probe that answered.
+            await Should.ThrowAsync<OperationCanceledException>(async () =>
+                await speedtest.GetServerLatencyAsync(server, null, null, caller.Token, stop.Token));
+        }
+
+        [Fact]
+        public async Task GetDownloadSpeedAsync_CancelledByTheCallerDuringAStop_ThrowsAndRecordsTheRequestAsCancelled()
+        {
+            // SCENARIO: Cancelling during a stop still cancels
+
+            // Given a download whose only request meets both the stop and the caller's own
+            // cancellation.
+            var diagnostics = new List<RequestDiagnostic>();
+            using var caller = new CancellationTokenSource();
+            using var stop = new CancellationTokenSource();
+            using var handler = new CancelsBothThenEnds(caller, stop);
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+
+            var settings = DownloadSettings() with { DownloadSizeIterations = 1, DownloadTest = new() { DownloadParallelTasks = 1 } };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When / Then no figure is handed back for a transfer the caller cancelled.
+            await Should.ThrowAsync<OperationCanceledException>(async () =>
+                await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), caller.Token, stop.Token));
+
+            // And the request in flight names the caller as what ended it, rather than the stop it
+            // also arrived with.
+            RequestDiagnostic cancelled = diagnostics.Single(diagnostic => diagnostic.Outcome == RequestOutcome.Cancelled);
+            cancelled.FailureReason.ShouldBe("cancelled by caller");
+        }
+
+        [Fact]
+        public async Task GetUploadSpeedAsync_CancelledByTheCallerWhileFindingWhereUploadsGo_ThrowsAndRecordsTheProbeAsCancelled()
+        {
+            // SCENARIO: Cancelling during a stop still cancels
+
+            // Given an upload whose request finding where uploads go meets both the stop and the
+            // caller's own cancellation.
+            var diagnostics = new List<RequestDiagnostic>();
+            using var caller = new CancellationTokenSource();
+            using var stop = new CancellationTokenSource();
+            using var handler = new CancelsBothThenEnds(caller, stop);
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+
+            var settings = new OoklaSpeedtestSettings
+            {
+                LatencyTest = new() { LoadedLatencyEnabled = false },
+                UploadTest = new() { UploadIncrements = 1, UploadSizeIncrementKb = 4, UploadSizeIterations = 1, UploadParallelTasks = 1 }
+            };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When / Then the empty result a stop before the first upload hands back is not what a
+            // cancelled call returns.
+            await Should.ThrowAsync<OperationCanceledException>(async () =>
+                await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics), caller.Token, stop.Token));
+
+            // And the probe that was out names the caller.
+            diagnostics.Single().FailureReason.ShouldBe("cancelled by caller");
+        }
+
         #region --- Helpers ---
 
         /// <summary>Four download requests, two at a time, with no under-load probing beside them.</summary>
@@ -479,6 +588,50 @@ public sealed partial class OoklaSpeedtestTests
                 stop.Cancel();
                 cancellationToken.ThrowIfCancellationRequested();
                 return Task.CompletedTask;
+            }
+        }
+
+        /// <summary>
+        /// A pause between latency probes that asks for the stop, cancels the caller's own token,
+        /// and then ends as a pause on a cancelled token does.
+        /// </summary>
+        private sealed class CancelBothWhenPaused(CancellationTokenSource caller, CancellationTokenSource stop) : IDelayProvider
+        {
+            public Task DelayAsync(int milliseconds, CancellationToken cancellationToken = default)
+            {
+                stop.Cancel();
+                caller.Cancel();
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.CompletedTask;
+            }
+        }
+
+        /// <summary>
+        /// A server that answers the first <c>answersFirst</c> requests and meets the next one by
+        /// cancelling both the stop and the caller's own token, then ending the request.
+        /// </summary>
+        /// <remarks>
+        /// Cancelling the two from the test body instead would leave which one the measurement
+        /// reads a matter of timing: a request's token is linked to both, so whichever is cancelled
+        /// first ends the request, and the second can arrive after the request has already been
+        /// classified. Nothing here observes either token until this method returns, so both are
+        /// set whenever the measurement looks.
+        /// </remarks>
+        private sealed class CancelsBothThenEnds(CancellationTokenSource caller, CancellationTokenSource stop, int answersFirst = 0) : HttpMessageHandler
+        {
+            private int arrived;
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                if (Interlocked.Increment(ref arrived) <= answersFirst)
+                {
+                    return Task.FromResult(new HttpResponseMessage { Content = new StringContent(LatencyResponseBody) });
+                }
+
+                stop.Cancel();
+                caller.Cancel();
+
+                return Task.FromCanceled<HttpResponseMessage>(cancellationToken);
             }
         }
 
