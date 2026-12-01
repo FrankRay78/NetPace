@@ -20,8 +20,10 @@ name: Claude Code
 # request is required, and the five fixed-name checks must pass. What the ruleset does NOT stop is
 # a merge: it requires no approving review, so a token with write access can merge a pull request
 # whose checks are green. Only the Repository admin role bypasses it.
-# A label this run adds starts nothing today: review-followup.yml accepts only FrankRay78 as the
-# sender, so `@claude` cannot ask for a follow-up round by labelling.
+# A label this run adds starts no workflow today: review-followup.yml accepts only FrankRay78 as the
+# sender, so `@claude` cannot ask for a follow-up round by labelling. The local chain does act on
+# one: `.gaffer/chain.json` names `Bot:claude` a writer, so a `ready` label this run adds queues
+# that issue for an unattended build.
 # Rationale: docs/change-intent-records/2026-12-01-ci-agents-reach-neither-config-nor-credentials.md
 
 on:

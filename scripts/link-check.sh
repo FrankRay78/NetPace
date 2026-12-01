@@ -74,8 +74,8 @@
 # this repository has well over a hundred, so an empty result means the discovery or the naming
 # has drifted. An unterminated code fence is a failure too, for the same reason — every link
 # below it would be invisible, which is not the same as there being none. So is a NUL byte in a
-# tracked `*.md`: grep reads a file holding one as binary, prints none of its matches and still
-# exits 0.
+# tracked file of a type that carries links or record citations: grep reads a file holding one as
+# binary and reports none of its matches, without failing.
 #
 # Not a Claude Code hook — no .claude/settings.json entry. Two ways to run it:
 #   In CI       .github/workflows/link-check.yml, on every pull request to main.
@@ -232,10 +232,10 @@ while IFS= read -r -d '' file; do
 
   # A NUL byte makes grep read a file as binary and report none of its links or record citations,
   # so it fails here instead. Checked for the text types that carry either: markdown links, and
-  # record citations in markdown, YAML and shell. A tracked file of any other type holding one is
+  # record citations in markdown, YAML, shell and C#. A tracked file of any other type holding one is
   # taken to be a binary, which check 2 passes over by design.
   case "$file" in
-    *.md|*.yml|*.yaml|*.sh)
+    *.md|*.yml|*.yaml|*.sh|*.cs)
       LC_ALL=C tr -d '\000' < "$path" > "$TMP/nonul" 2>/dev/null \
         || die "could not read '$file', so no verdict is possible."
       cmp -s "$TMP/nonul" "$path" \

@@ -178,7 +178,10 @@ jobs:
 
       # Nothing the agent may run can write a file that a later command reads as config — git's
       # config names programs a later `git diff` runs — or lift the gaffer clone's read-only mode.
-      # Three settings hold that, and each closes a hole the others leave:
+      # Four settings hold that, and each closes a hole the others leave:
+      # - `--setting-sources user`: the action otherwise loads `.claude/settings.json`, restored
+      #   from main, whose allow list is written for a person at a terminal (`Edit(**)`,
+      #   `git push`, `dotnet test`) and would be merged into the allowlist below.
       # - `--permission-mode default`: the action otherwise starts the agent in auto mode, where a
       #   safety review can pass a command no rule allows, so the allowlist is a floor, not a
       #   ceiling. In default mode what no rule allows is denied, as no one is there to approve it.
@@ -198,7 +201,7 @@ jobs:
       # subprocess's environment and runs each in its own PID namespace (the step above installs the
       # sandbox), and `Read(//proc/**)` keeps the Read tool, which runs in Claude's own process, off
       # `/proc`. This job's token stays in reach, since `gh` needs it; it can write only to this
-      # pull request, and expires with the job.
+      # repository's pull requests, and expires with the job.
       # `Bash(gh api:*)` is broader than the one POST the command needs — it reaches any endpoint
       # the token can — and the allowlist cannot pin the method. The check step below therefore
       # asserts the outcome rather than trusting the instruction. `git remote get-url` and
@@ -217,7 +220,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
-          claude_args: '${{ steps.model.outputs.args }} --permission-mode default --plugin-dir ${{ steps.gaffer.outputs.dir }} --add-dir ${{ steps.gaffer.outputs.dir }} --allowedTools "Read,Glob,Grep,Edit(./ci-scratch/*.json),Agent,Bash(mkdir:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git remote get-url:*),Bash(gh repo view:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*)" --disallowedTools "Bash(git *--output*),Read(//proc/**)"'
+          claude_args: '${{ steps.model.outputs.args }} --permission-mode default --setting-sources user --plugin-dir ${{ steps.gaffer.outputs.dir }} --add-dir ${{ steps.gaffer.outputs.dir }} --allowedTools "Read,Glob,Grep,Edit(./ci-scratch/*.json),Agent,Bash(mkdir:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git remote get-url:*),Bash(gh repo view:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*)" --disallowedTools "Bash(git *--output*),Read(//proc/**)"'
           prompt: |
             Review pull request #${{ env.PR_NUMBER }} in repository ${{ github.repository }}. The default branch is `main`.
 

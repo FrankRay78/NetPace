@@ -32,7 +32,7 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    # The review and mention workflows pin claude-code-action to a commit, so their comments'
+    # The workflows that run claude-code-action pin it to a commit, so their comments'
     # reasoning rests on what that one commit does. Without this entry the pins never move, and a
     # security fix to the action would never reach them.
     schedule:

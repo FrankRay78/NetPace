@@ -200,8 +200,9 @@ jobs:
       # verify step below therefore asserts the outcome rather than trusting the instruction.
       # `git merge-base` is step 4's ancestry test; `git remote get-url` and `gh repo view` are what
       # the tracker skill needs to name the repository on every call.
-      # `--permission-mode default`, `Edit(./ci-scratch/*.json)` in place of a bare `Write`, and the
-      # deny rule on git's `--output` are review-pr.yml's, whose agent step says what each closes:
+      # `--permission-mode default`, `--setting-sources user`, `Edit(./ci-scratch/*.json)` in place
+      # of a bare `Write`, and the deny rule on git's `--output` are review-pr.yml's, whose agent
+      # step says what each closes:
       # together they keep the agent from writing a file a later command reads as config.
       # `Edit(./ci-scratch/*.md)` is added for reply bodies; like `*.json`, it cannot name a file
       # with no extension or one in a subfolder, so it cannot lay out a bare repository either.
@@ -224,7 +225,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
-          claude_args: '${{ steps.model.outputs.args }} --permission-mode default --plugin-dir ${{ steps.gaffer.outputs.dir }} --add-dir ${{ steps.gaffer.outputs.dir }} --allowedTools "Read,Glob,Grep,Edit(./ci-scratch/*.json),Edit(./ci-scratch/*.md),Agent,Bash(mkdir:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git remote get-url:*),Bash(gh repo view:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*)" --disallowedTools "Bash(git *--output*),Read(//proc/**)"'
+          claude_args: '${{ steps.model.outputs.args }} --permission-mode default --setting-sources user --plugin-dir ${{ steps.gaffer.outputs.dir }} --add-dir ${{ steps.gaffer.outputs.dir }} --allowedTools "Read,Glob,Grep,Edit(./ci-scratch/*.json),Edit(./ci-scratch/*.md),Agent,Bash(mkdir:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git remote get-url:*),Bash(gh repo view:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*)" --disallowedTools "Bash(git *--output*),Read(//proc/**)"'
           prompt: |
             Run a follow-up review round on pull request #${{ env.PR_NUMBER }} in repository ${{ github.repository }}. The default branch is `main`.
 
