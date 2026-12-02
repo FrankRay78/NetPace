@@ -1,6 +1,6 @@
 # CI Agents Reach Neither Config Nor Credentials
 
-**Intent:** In the pull request review workflows, nothing PR text, an issue or a reviewer's reply can get the agent to do may write a file a later command reads as config, git's above all, nor reach the long-lived `CLAUDE_CODE_OAUTH_TOKEN`. The `@claude` mention workflow holds neither: its token is bounded by the `Main CI/CD` ruleset, not its deny rules. The issue workflows keep the posture they had.
+**Intent:** In the pull request review workflows, nothing PR text, an issue or a reviewer's reply can get the agent to do may write a file a later command reads as config, git's above all, nor reach the long-lived `CLAUDE_CODE_OAUTH_TOKEN`. The `@claude` mention workflow holds neither: its token is bounded by three rulesets, not its deny rules: `Main CI/CD`, `Only the maintainer merges into main` and `Only the maintainer pushes tags`. They leave merging and tagging to the Repository admin role, so the app can push a branch but cannot merge it or push a tag to start a release. The token is not fully bounded: a branch the agent pushes can still run a workflow that reads the release credentials until they sit in an environment only `main` may use. The issue workflows keep the posture they had.
 
 **Behaviour:** See FrankRay78/gaffer-claude#71, FrankRay78/gaffer-claude#98, FrankRay78/gaffer-claude#101 and FrankRay78/gaffer-claude#102, which harden gaffer's copies of these workflows in step, and NetPace issue #613 for what differs here.
 
