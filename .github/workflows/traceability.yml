@@ -36,7 +36,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Check every labelled scenario traces to a test marker
       # The branch comes from `github.head_ref` — the PR's source branch. The checked-out ref on a

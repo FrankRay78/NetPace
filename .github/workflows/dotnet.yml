@@ -10,7 +10,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Fail if any banned skipped-test construct is under src/
       # The skip ban (CONVENTIONS.md, Testing, "No skipped tests") was enforced only by the
@@ -35,7 +35,7 @@ jobs:
       run: bash .claude/hooks/no-skipped-tests.sh --check
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
 

@@ -46,19 +46,21 @@ jobs:
       actions: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      # The model and effort come from the stage table, scripts/stage-models.tsv. A stage the
-      # table does not answer fails here, before claude starts on whatever the default is.
-      # The review workflows read main's copy over the checkout's; this one needs no such step,
-      # because an `issue_comment` event has no head ref of its own and the checkout above is
-      # already the default branch, whatever thread the mention was on.
+      # The model and effort come from gaffer's lookup, run from a clone of gaffer's main made here as
+      # the other Claude workflows make theirs (gaffer's docs/chain.md → *Workflow stages*). It reads
+      # main's .gaffer/chain.json, never the checkout's, so a change to that file takes effect on
+      # merge, and an unusable row fails here, before claude starts.
       - name: Look up this stage's model
         id: model
         run: |
-          args=$(bash scripts/stage-flags.sh claude-mention)
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+          args=$(bash "$RUNNER_TEMP/gaffer/chain/stage-flags.sh" claude-mention)
           echo "args=$args" >> "$GITHUB_OUTPUT"
 
       # The action starts the agent in auto mode, where a safety review decides each command no

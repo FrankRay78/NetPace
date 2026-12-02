@@ -2,7 +2,7 @@
 
 **Intent:** Every stage a runner starts unattended runs on a model and reasoning effort chosen on purpose, written in one place a person can read, rather than scattered across workflows and the chain — and in three workflows not written at all, so they ran on whatever the action defaulted to.
 
-**Behaviour:** [`scripts/stage-models.tsv`](../../scripts/stage-models.tsv) holds one row per stage: its model and effort. `scripts/stage-flags.sh <stage>` turns a row into the flags. `scripts/chain.sh` reads all three of its stages' rows before the first starts; each Claude workflow looks its stage up in a step before the Claude step. `scripts/stage-flags.tests.sh` fails if a runner names a stage the table lacks, or writes a model or effort of its own.
+**Behaviour:** `scripts/stage-models.tsv`, since removed ([`2026-12-02-netpace-runs-on-gaffers-stage-models`](2026-12-02-netpace-runs-on-gaffers-stage-models.md)), held one row per stage: its model and effort. `scripts/stage-flags.sh <stage>`, removed with it, turned a row into the flags. `scripts/chain.sh` reads all three of its stages' rows before the first starts; each Claude workflow looks its stage up in a step before the Claude step. `scripts/stage-flags.tests.sh`, also removed, failed if a runner named a stage the table lacked, or wrote a model or effort of its own.
 
 **Constraints:**
 

@@ -74,22 +74,10 @@ jobs:
       # are anchored to the head commit's lines, and the command reviews in place when HEAD is
       # the PR head.
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.pr.outputs.head }}
           fetch-depth: 0
-
-      # The model and effort come from the stage table, scripts/stage-models.tsv. A stage the
-      # table does not answer fails here, before claude starts on whatever the default is.
-      # Main's copy of both, not the checkout's, for the reason the cost step below gives: the PR
-      # head is not trusted, so a change to the table takes effect on merge, not on its own PR.
-      - name: Look up this stage's model
-        id: model
-        run: |
-          git show origin/main:scripts/stage-flags.sh > "$RUNNER_TEMP/stage-flags.sh"
-          git show origin/main:scripts/stage-models.tsv > "$RUNNER_TEMP/stage-models.tsv"
-          args=$(bash "$RUNNER_TEMP/stage-flags.sh" review-pr)
-          echo "args=$args" >> "$GITHUB_OUTPUT"
 
       # The action restores `.claude/`, CLAUDE.md and a few other config files from the base
       # branch, but not the files CLAUDE.md imports, so the review criteria the command reads, and
@@ -133,6 +121,17 @@ jobs:
           # the agent step allows can lift the mode back, for the reasons that step gives.
           chmod -R a-w "$RUNNER_TEMP/gaffer"
           echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+
+      # The model and effort come from gaffer's lookup, run from the clone of gaffer's main above
+      # (gaffer's docs/chain.md → *Workflow stages*). It reads main's .gaffer/chain.json, never the
+      # checkout's, so a change to that file takes effect on merge, and an unusable row fails here,
+      # before claude starts.
+      - name: Look up this stage's model
+        id: model
+        run: |
+          set -euo pipefail
+          args=$(bash "${{ steps.gaffer.outputs.dir }}/chain/stage-flags.sh" review-pr)
+          echo "args=$args" >> "$GITHUB_OUTPUT"
 
       # Counted before the action runs: the marked reviews standing against the commit this run
       # checked out. The check afterwards requires that count to rise, which ties the new review to

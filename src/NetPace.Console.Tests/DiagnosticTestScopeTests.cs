@@ -112,6 +112,28 @@ public sealed class DiagnosticTestScopeTests
         Assert.Equal(500, recorder.SummaryBytes);
     }
 
+    [Theory]
+    [InlineData("download")]
+    [InlineData("upload")]
+    public void Report_ALatencyProbeStoppedByTheCaller_NamesTheRunTimeLimitAsItsReason(string test)
+    {
+        // SCENARIO: A loaded-latency probe stopped at the limit names the limit
+
+        // Given a transfer test whose outstanding latency probe was abandoned by the caller's
+        // stop, which for a NetPace run is what the time limit asks for.
+        var recorder = new RecordingRecorder();
+
+        using (var scope = DiagnosticTestScope.For(recorder, test)!)
+        {
+            scope.Report(Diagnostic(1, RequestOutcome.Cancelled, kind: RequestKind.LatencyProbe, reason: RequestDiagnostic.StoppedByCaller));
+        }
+
+        // Then that probe's own line names the limit rather than the library's generic stop, so a
+        // triager reading a cut-short run is told what cut the probe short.
+        var probe = recorder.Records.Single(record => record.Event == "probe");
+        Assert.Equal("run time limit reached", probe.Fields.Single(field => field.Key == "reason").Value);
+    }
+
     [Fact]
     public void Report_AnUploadEndpointProbe_CountsItAsAnOrdinaryRequest()
     {
@@ -148,7 +170,7 @@ public sealed class DiagnosticTestScopeTests
         Assert.Equal("requests=1 succeeded=1 failed=0 cancelled=0", recorder.Summary);
     }
 
-    private static RequestDiagnostic Diagnostic(int sequence, RequestOutcome outcome, long bytes = 0, RequestKind kind = RequestKind.Transfer) =>
+    private static RequestDiagnostic Diagnostic(int sequence, RequestOutcome outcome, long bytes = 0, RequestKind kind = RequestKind.Transfer, string? reason = null) =>
         new()
         {
             StartedAt = new DateTime(1980, 1, 1, 10, 5, 0),
@@ -157,7 +179,8 @@ public sealed class DiagnosticTestScopeTests
             Url = "http://example.com/",
             Outcome = outcome,
             BytesProcessed = bytes,
-            ElapsedMilliseconds = 10
+            ElapsedMilliseconds = 10,
+            FailureReason = reason
         };
 
     /// <summary>
@@ -168,6 +191,8 @@ public sealed class DiagnosticTestScopeTests
     {
         public List<string> Events { get; } = [];
 
+        public List<(string Event, (string Key, string? Value)[] Fields)> Records { get; } = [];
+
         public string? Summary { get; private set; }
 
         public long SummaryBytes { get; private set; }
@@ -177,6 +202,7 @@ public sealed class DiagnosticTestScopeTests
         public void Record(string eventName, params (string Key, string? Value)[] fields)
         {
             Events.Add(eventName);
+            Records.Add((eventName, fields));
 
             if (eventName != "test.end")
             {

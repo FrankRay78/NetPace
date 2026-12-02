@@ -877,7 +877,7 @@ public static class Program
         // Needed by both stacks: a run is bounded by a real clock whichever speed tester is behind
         // it, --test included. Only the test host replaces it, so a suite does not wait the limit
         // out to watch it fire.
-        services.AddSingleton<IRunTimeLimit, RunTimeLimit>();
+        services.AddSingleton<IRunTimeLimit>(_ => new RunTimeLimit());
 
         if (args != null && args.Contains("--test"))
         {
