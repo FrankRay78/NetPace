@@ -209,7 +209,9 @@ public interface ISpeedTestService
     /// A token that asks the measurement to stop and hand back what it has measured so far, rather
     /// than to abandon it. A request still in flight when it fires counts as neither succeeded nor
     /// failed and is recorded with the reason
-    /// <see cref="RequestDiagnostic.StoppedByCaller"/>; requests not yet sent are not sent. The
+    /// <see cref="RequestDiagnostic.StoppedByCaller"/>, as is an under-load latency probe still
+    /// waiting when it fires, though a probe is not one of the transfer's requests; requests not
+    /// yet sent are not sent. The
     /// call returns a result rather than throwing, even where nothing was measured. Distinct from
     /// <paramref name="cancellationToken"/>, which abandons the measurement and produces no result.
     /// </param>
@@ -244,7 +246,9 @@ public interface ISpeedTestService
     /// A token that asks the measurement to stop and hand back what it has measured so far, rather
     /// than to abandon it. A request still in flight when it fires counts as neither succeeded nor
     /// failed and is recorded with the reason
-    /// <see cref="RequestDiagnostic.StoppedByCaller"/>; requests not yet sent are not sent. The
+    /// <see cref="RequestDiagnostic.StoppedByCaller"/>, as is an under-load latency probe still
+    /// waiting when it fires, though a probe is not one of the transfer's requests; requests not
+    /// yet sent are not sent. The
     /// call returns a result rather than throwing, even where nothing was measured. Distinct from
     /// <paramref name="cancellationToken"/>, which abandons the measurement and produces no result.
     /// </param>
