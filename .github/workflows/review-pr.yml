@@ -280,19 +280,17 @@ jobs:
           echo "Review posted on PR #$PR_NUMBER at $HEAD_SHA."
 
       # Only after the review is known to have posted: a run that reviewed nothing has no cost to
-      # charge the pull request for, and a re-run after a failed run would otherwise add a
-      # row for the failure. See scripts/pr-cost-footer.sh for why that rule is in the script as
-      # well as in this step's placement.
+      # charge the pull request for, and a re-run after a failed run would otherwise add a row for
+      # the failure. gaffer's script writes a row for whatever it is handed, so this step's
+      # placement after the check above is the whole of that rule.
       - name: Record what this round cost on the pull request
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
-          HEAD_SHA: ${{ steps.pr.outputs.head }}
-        # Main's copy, not the checkout's: the checkout is the PR head, which anyone with push
-        # access could have written, and this step holds the job's write token. A change to the
-        # script therefore takes effect on merge, as the command files do. Written to a file
-        # rather than piped, so a failed `git show` fails the step.
+          GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
+        # gaffer's copy, from the read-only clone of its main made above, never the checkout's: the
+        # checkout is the PR head, which anyone with push access could have written, and this step
+        # holds the job's write token. The row is named here, not counted from the footer, so the
+        # chain's rows above it do not change what it is called; a repeat adds a row.
         run: |
-          git show origin/main:scripts/pr-cost-footer.sh > "$RUNNER_TEMP/pr-cost-footer.sh"
-          bash "$RUNNER_TEMP/pr-cost-footer.sh" "$PR_NUMBER" "$EXECUTION_FILE" "$HEAD_SHA"
+          bash "$GAFFER_DIR/chain/pr-cost-footer.sh" "https://github.com/$GITHUB_REPOSITORY/pull/$PR_NUMBER" --row "PR Review" "$EXECUTION_FILE"
