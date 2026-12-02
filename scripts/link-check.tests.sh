@@ -513,7 +513,25 @@ commit_file "README.md" 'See [the guide](docs/guide.md).'
 commit_file "docs/guide.md" '# Guide'
 chmod 000 "$REPO/docs/guide.md" || setup_fail "chmod guide"
 check
-ok "a file that cannot be read fails rather than being passed over" 'failed && names "no verdict is possible"'
+ok "a file that cannot be read fails rather than being passed over" 'failed && names "could not read" && names "no verdict is possible"'
+
+# grep reads a file holding a NUL byte as binary: it prints no match and exits 0, so without the
+# guard the broken link below would go unread and the verdict would be OK.
+new_case
+printf 'See [gone](docs/gone.md).\n\000\n' > "$REPO/README.md" || setup_fail "write NUL file"
+git -C "$REPO" add README.md && git -C "$REPO" commit -q -m "add NUL file" || setup_fail "commit NUL file"
+check
+ok "a markdown file holding a NUL byte fails rather than passing with its links unread" 'failed && names "README.md" && names "NUL byte"'
+
+# Check 2 reads record citations from every tracked text file, not just markdown, so the same byte
+# in a YAML file would hide a dangling citation exactly as it hides a link above.
+new_case
+commit_file "$RECDIR/2026-01-01-a-decision.md" '# A decision'
+commit_file "README.md" "The live one is $RECDIR/2026-01-01-a-decision.md."
+printf 'steps:\n  # See %s/2026-01-02-gone.md\n\000\n' "$RECDIR" > "$REPO/ci.yml" || setup_fail "write NUL yaml"
+git -C "$REPO" add ci.yml && git -C "$REPO" commit -q -m "add NUL yaml" || setup_fail "commit NUL yaml"
+check
+ok "a YAML file holding a NUL byte fails rather than passing with its citations unread" 'failed && names "ci.yml" && names "NUL byte"'
 
 echo
 echo "cases: $cases  assertions passed: $pass  failed: $fail"
