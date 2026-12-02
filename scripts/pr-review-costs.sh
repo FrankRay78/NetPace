@@ -18,8 +18,7 @@
 #
 # WHY THE SUMS ARE THE PAGE'S OWN. Each subtotal, and Total cost, is the sum of the cells beside
 # it, never the footer's Total, so a table adds up from the numbers it shows. A name that appears
-# in more than one footer row is summed into its column; every review round from the third on goes
-# into one column, so no footer row is without one. Total tokens is the footer's own figure.
+# in more than one footer row is summed into its column. Total tokens is the footer's own figure.
 #
 # WHY IT ONLY ADDS. A row already on the page is kept exactly as it is: the script never fetches
 # that pull request again, so a row corrected by hand stays corrected, and a run costs one API

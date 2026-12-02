@@ -225,6 +225,7 @@ ok "a stage whose figure is unknown is an empty cell, and the sums keep what is 
 ok "the bottom row sums every cost column" '[ "$(TOTAL 10)" = "**\$5.00**" ] && [ "$(TOTAL 11)" = "**\$1.50**" ] && [ "$(TOTAL 12)" = "**\$0.50**" ] && [ "$(TOTAL 13)" = "**\$1.25**" ] && [ "$(TOTAL 14)" = "**\$8.25**" ]'
 ok "and the review columns, review subtotal, total cost and tokens" '[ "$(TOTAL 15)" = "**\$12.00**" ] && [ "$(TOTAL 16)" = "**\$1.75**" ] && [ "$(TOTAL 17)" = "**\$0.75**" ] && [ "$(TOTAL 18)" = "**\$14.50**" ] && [ "$(TOTAL 19)" = "**\$22.75**" ] && [ "$(TOTAL 20)" = "**16.5M**" ]'
 CSV="${PAGE%.md}.csv"
+# csvline <n> — pull request <n>'s CSV line, exactly as written.
 csvline() { grep -E "^$1," "$CSV"; }
 ok "the CSV holds the same figures under the chain and subtotal columns" '[ "$(head -1 "$CSV")" = "PR,Url,Title,Merged,Closed,CodeLines,TestLines,DocsLines,Risk,NoHumanMerge,HumanReview,BuildCost,VerifyCost,RaisePrCost,PreReviewCost,ChainSubtotalCost,ReviewCost,FollowUp1Cost,FollowUp2Cost,ReviewSubtotalCost,TotalCost,TotalTokensMillions" ] && [ "$(csvline 100)" = "100,https://example.test/pull/100,\"Change 100\",true,\"2027-01-05\",,,,\"High\",\"no\",\"\",3.00,1.50,0.50,0.25,5.25,5.00,1.00,0.75,6.75,12.00,10.5" ] && [ "$(csvline 102)" = "102,https://example.test/pull/102,\"Change 102\",true,\"2027-01-03\",,,,\"High\",\"no\",\"\",,,,,,4.00,,,4.00,4.00,1.0" ]'
 
@@ -235,6 +236,13 @@ fresh
 files 110 '[]'; reviews 110 "$VERDICT"; files 111 '[]'; reviews 111 "$VERDICT"
 run
 ok "lists a pull request closed on the start date, and none closed before it" '[ "$RC" = 0 ] && row 111 >/dev/null && ! row 110 >/dev/null && ! grep -q "pulls/110/" "$STUB_DIR/gh-log"'
+
+echo "A footer row with no column:"
+fresh
+pr 120 2027-01-06T09:00:00Z '"2027-01-06T09:00:00Z"' $'\n| PR Review | 1,000,000 | $2.00 |\n| Audit | 1,000,000 | $9.00 |\n| Review 0 | 1,000,000 | $7.00 |\n| Total | 3,000,000 | $18.00 |' | prs
+files 120 '[]'; reviews 120 "$VERDICT"
+run
+ok "a row whose name has no column is left out of the cost sums, and its tokens stay in Total tokens" '[ "$(col 120 15)" = "\$2.00" ] && [ -z "$(col 120 16)" ] && [ -z "$(col 120 17)" ] && [ "$(col 120 18)" = "\$2.00" ] && [ "$(col 120 19)" = "\$2.00" ] && [ "$(col 120 20)" = "3.0M" ]'
 
 echo "The CSV beside the page:"
 fresh
@@ -248,9 +256,6 @@ reviews 50 "$VERDICT"; reviews 51 "[$(review 'Risk tier: Low · Merge with no hu
 run
 sed -i 's/| \$1.00 | \$1.00 | 2.0M |/| $1.00 | $2.00 | 2.0M |/' "$PAGE"
 run
-CSV="${PAGE%.md}.csv"
-# csvline <n> — pull request <n>'s CSV line, exactly as written.
-csvline() { grep -E "^$1," "$CSV"; }
 # csv <n> <k> — the k-th field of pull request <n>'s CSV line, quotes and all; only for a line whose
 # title holds no comma.
 csv() { csvline "$1" | cut -d, -f"$2"; }
@@ -269,8 +274,6 @@ SQ="'"
 pr 70 2027-01-04T09:00:00Z '"2027-01-04T09:00:00Z"' "$ONE_ROUND" '=HYPERLINK("x")' | prs
 files 70 '[]'; reviews 70 "[$(review 'Risk tier: High, see notes · Merge with no human review: no\n<!-- review-pr -->')]"
 run
-CSV="${PAGE%.md}.csv"
-csvline() { grep -E "^$1," "$CSV"; }
 ok "quotes every text field, so a comma in one moves nothing" '[ "$(csvline 70)" = "70,https://example.test/pull/70,\"$SQ=HYPERLINK(\"\"x\"\")\",true,\"2027-01-04\",,,,\"High, see notes\",\"no\",\"\",,,,,,5.34,,,5.34,5.34,6.4" ]'
 ok "and a field a spreadsheet would read as a formula is opened with a quote mark" '[ "$(csvline 70 | cut -d, -f3 | cut -c1-3)" = "\"$SQ=" ]'
 
@@ -282,8 +285,6 @@ files 80 '[]'; files 81 '[]'
 reviews 80 "[$(review 'Summary\nRisk tier: Medium · Human review: Light\n<!-- review-pr -->')]"
 reviews 81 "$VERDICT"
 run
-CSV="${PAGE%.md}.csv"
-csvline() { grep -E "^$1," "$CSV"; }
 # SCENARIO: A new row records the human-review level
 ok "a review stating a level fills Human review, and leaves No-human merge empty" '[ "$(col 80 7)" = Medium ] && [ -z "$(col 80 8)" ] && [ "$(col 80 9)" = Light ] && [ "$(col 80 15)" = "\$5.34" ]'
 ok "and the CSV carries the same values" '[ "$(csvline 80)" = "80,https://example.test/pull/80,\"Change 80\",true,\"2027-01-04\",,,,\"Medium\",\"\",\"Light\",,,,,,5.34,,,5.34,5.34,6.4" ]'
@@ -306,8 +307,6 @@ OLDROWS=$(grep -E '^\| \[#9[01]\]' "$PAGE")
   pr 92 2027-01-03T09:00:00Z '"2027-01-03T09:00:00Z"' "$ONE_ROUND"; } | prs
 files 92 '[]'; reviews 92 "[$(review 'Risk tier: High · Human review: Detailed\n<!-- review-pr -->')]"
 run
-CSV="${PAGE%.md}.csv"
-csvline() { grep -E "^$1," "$CSV"; }
 # SCENARIO: An older row keeps its recorded verdict
 ok "rows already listed keep every value they recorded, and their empty Human review cell" '[ "$RC" = 0 ] && [ "$(grep -E "^\| \[#9[01]\]" "$PAGE" | sort)" = "$(sort <<<"$OLDROWS")" ] && [ "$(col 90 8)" = yes ] && [ -z "$(col 90 9)" ]'
 ok "and the new row sits beside them" '[ "$(col 92 9)" = Detailed ] && [ "$(grep -oE "^\| \[#[0-9]+" "$PAGE" | tr -d "|[# " | paste -sd,)" = "92,91,90" ]'

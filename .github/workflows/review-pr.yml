@@ -256,7 +256,7 @@ jobs:
       # posted would otherwise be a green run. One count is asserted: the marked reviews standing
       # against the commit this run checked out — read once, before the agent started, and not
       # re-read here — must have gone *up*. A review posted without the marker, which
-      # /gaffer:review-followup and the cost footer would not find, does not count, and nor does
+      # /gaffer:review-followup would not find, does not count, and nor does
       # one posted against another commit, from which the next round would start its delta, nor
       # one by any account but this workflow's own, for the reason the count step above gives.
       - name: Verify the review posted

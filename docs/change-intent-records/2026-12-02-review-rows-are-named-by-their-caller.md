@@ -2,9 +2,9 @@
 
 **Intent:** Show what each pull request's whole automated cycle cost, chain stages and review rounds alike, on one page.
 
-**Behaviour:** See [issue #593](https://github.com/FrankRay78/NetPace/issues/593). The review workflows record rounds with gaffer's `pr-cost-footer.sh`, and `scripts/pr-review-costs.sh` has a column for each chain stage and review round.
+**Behaviour:** See [issue #593](https://github.com/FrankRay78/NetPace/issues/593). The review workflows record rounds with gaffer's `pr-cost-footer.sh`, and `scripts/pr-review-costs.sh` has a column for each chain stage, the first review, the first follow-up, and later follow-ups together.
 
-**Supersedes:** [2026-10-28-review-rounds-record-what-they-cost](2026-10-28-review-rounds-record-what-they-cost.md) — its constraint that only rounds run in GitHub Actions are measurable, and its decisions that the next row's name comes from the rows already written and that both workflows run main's copy of NetPace's own footer script.
+**Supersedes:** [2026-10-28-review-rounds-record-what-they-cost](2026-10-28-review-rounds-record-what-they-cost.md) — its constraint that only rounds run in GitHub Actions are measurable, and its decisions that the first review's name comes from the rows already written and that both workflows run main's copy of NetPace's own footer script.
 
 **Constraints:**
 

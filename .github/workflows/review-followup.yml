@@ -21,7 +21,8 @@ name: Review Followup
 #
 # The `review-followup` label has to exist in the repository before it can be added to a pull
 # request; it is created by hand, as `review`, `refine` and `confirm` were.
-# Rationale: docs/change-intent-records/2026-10-28-review-rounds-record-what-they-cost.md
+# Rationale: docs/change-intent-records/2026-10-28-review-rounds-record-what-they-cost.md and
+# docs/change-intent-records/2026-12-02-review-rows-are-named-by-their-caller.md
 
 on:
   pull_request:
@@ -281,7 +282,7 @@ jobs:
           fi
           now=$(awk '{ s += $1 } END { print s + 0 }' "$RUNNER_TEMP/review-pr-after.txt")
           if [ "$now" -le "$PRIOR" ]; then
-            echo "::error::The follow-up round on PR #$PR_NUMBER posted no new review against $HEAD_SHA, the commit this run checked out (still $now) — /gaffer:review-followup and the cost footer both find rounds by that commit."
+            echo "::error::The follow-up round on PR #$PR_NUMBER posted no new review against $HEAD_SHA, the commit this run checked out (still $now) — /gaffer:review-followup finds rounds by that commit."
             exit 1
           fi
           echo "Round posted on PR #$PR_NUMBER at $HEAD_SHA."
