@@ -216,6 +216,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
+          # Every subagent runs in the foreground. The action stops reading at the agent's first
+          # result, so a turn that ends while a background subagent is still running ends the step
+          # green with the rest of the review, the post included, never run.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
