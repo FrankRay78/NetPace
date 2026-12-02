@@ -21,8 +21,11 @@ public interface IRunTimeLimit
 /// <summary>
 /// The run time limit as a clock keeps it.
 /// </summary>
-public sealed class RunTimeLimit : IRunTimeLimit
+/// <param name="timeProviderOverride">The clock the limit runs on; the system clock when omitted.</param>
+public sealed class RunTimeLimit(TimeProvider? timeProviderOverride = null) : IRunTimeLimit
 {
+    private readonly TimeProvider timeProvider = timeProviderOverride ?? TimeProvider.System;
+
     /// <inheritdoc/>
-    public CancellationTokenSource Start(TimeSpan limit) => new(limit);
+    public CancellationTokenSource Start(TimeSpan limit) => new(limit, timeProvider);
 }
