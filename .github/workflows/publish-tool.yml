@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # A runs_on pointing at a valid runner of the wrong OS would compile, or fail, for the wrong RID.
       - name: Verify runner matches runtime
@@ -73,7 +73,7 @@ jobs:
           fi
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -160,7 +160,7 @@ jobs:
       # success, so a pack that stopped producing this file would leave the job green and surface a job
       # later as "its native build did not produce one", pointing at the compile instead of here.
       - name: Upload RID-specific tool package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tool-package-${{ matrix.runtime }}
           path: ./tool-package/NetPace.${{ matrix.runtime }}.${{ steps.get_version.outputs.version }}.nupkg
@@ -180,10 +180,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -198,7 +198,7 @@ jobs:
           echo "numeric_version=${version%%-*}" >> "$GITHUB_OUTPUT"
 
       - name: Download RID-specific tool packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: tool-package-*
           merge-multiple: true

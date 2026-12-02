@@ -75,7 +75,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify runner matches runtime (AOT only)
         if: matrix.deployment == 'aot'
@@ -113,7 +113,7 @@ jobs:
       # registered once here for the whole job rather than twice where it is used.
       - name: Register QEMU for ARM32 (linux-arm only)
         if: matrix.runtime == 'linux-arm'
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           platforms: arm
 
@@ -149,7 +149,7 @@ jobs:
           echo "NETPACE_SYSROOT=$sysroot" >> "$GITHUB_ENV"
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -318,7 +318,7 @@ jobs:
           fi
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: netpace-${{ matrix.runtime }}-${{ matrix.deployment }}
           path: |
@@ -337,7 +337,7 @@ jobs:
         run: echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: ./artifacts
 
@@ -394,7 +394,7 @@ jobs:
           echo "linux-arm aot: $size bytes (native-only RID, no standalone archive to compare against)"
 
       - name: Attach binaries to existing release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.get_version.outputs.version }}
           files: ./artifacts/**/*

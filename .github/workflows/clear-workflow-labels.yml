@@ -44,7 +44,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         # Pinned to the head ref. `github.ref` on a `pull_request` event is `refs/pull/<N>/merge`,
         # which GitHub deletes as the pull request closes, so the default checkout races a ref
