@@ -162,7 +162,7 @@ jobs:
       # decision 12 for the two refusals this found.
       - name: Fold the answered review into the issue body
         if: steps.guard.outputs.wrong_state != 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
         env:
           GH_TOKEN: ${{ github.token }}
         with:
