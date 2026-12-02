@@ -98,12 +98,10 @@ jobs:
           chmod -R a-w "$RUNNER_TEMP/gaffer"
           echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
 
-      # The model and effort come from gaffer's lookup, loaded from its main above, which reads the
-      # stage's row in gaffer's defaults/chain.json, with main's .gaffer/chain.json read over it: a
-      # `stages` row there replaces gaffer's field by field, and a stage it leaves out runs on gaffer's
-      # row. Main's copy, not the checkout's, so a change to the file takes effect on merge. A row
-      # claude could not run on fails here, before claude starts (gaffer's docs/chain.md →
-      # *Workflow stages*).
+      # The model and effort come from gaffer's lookup, run from the clone of gaffer's main above
+      # (gaffer's docs/chain.md → *Workflow stages*). It reads main's .gaffer/chain.json, never the
+      # checkout's, so a change to that file takes effect on merge, and an unusable row fails here,
+      # before claude starts.
       - name: Look up this stage's model
         id: model
         run: |
