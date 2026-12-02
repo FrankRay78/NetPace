@@ -20,6 +20,11 @@ updates:
     # not to security updates.)
     cooldown:
       default-days: 14
+    # Verify 32+ dropped xunit v2: Verify.Xunit ends at 31.x, and a newer Verify fails every snapshot
+    # test at run time. Lift this ignore only together with a move to xunit v3 and Verify.XunitV3.
+    ignore:
+      - dependency-name: "Verify"
+        versions: [">= 32"]
     open-pull-requests-limit: 10
     reviewers:
       - "FrankRay78"
