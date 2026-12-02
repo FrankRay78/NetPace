@@ -492,12 +492,15 @@ public sealed partial class NetPaceConsoleTests
             tester.CancelsWithLimit = cancellation;
             var host = GetCommandLineTestHost(services);
 
-            // When
-            var result = await host.RunAsync(["--simple"], cancellation.Token);
+            // When the run writes JSON, which writes a record for a run that completes even when it
+            // measured nothing. Simple output writes nothing for such a run, so a run the limit
+            // alone cut short during the latency test would look the same as a cancelled one.
+            var result = await host.RunAsync(["--json"], cancellation.Token);
 
             // Then the run ends the way a cancelled run ends, saying nothing: the limit does not
             // get to speak over the user, so the run reports neither that no server was found nor
-            // that no latency was measured, and does not carry on into the transfers.
+            // that no latency was measured, writes no record, and does not carry on into the
+            // transfers.
             Assert.Equal(0, result.ExitCode);
             Assert.Empty(result.Output);
             Assert.Empty(result.ErrorOutput);
