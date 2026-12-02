@@ -4,7 +4,9 @@ NetPace's additions to the review method in the [gaffer](https://github.com/Fran
 
 ## Where it runs
 
-`.github/workflows/review-pr.yml` runs `/gaffer:review-pr` on every pull request `FrankRay78` opens, posting as the workflow's bot. Adding the `review-followup` label runs `/gaffer:review-followup` in `.github/workflows/review-followup.yml`. Both put `main`'s copy of this file in place before the agent starts.
+`.github/workflows/review-pr.yml` runs `/gaffer:review-pr` on every pull request `FrankRay78` opens, once it is opened ready or marked ready; it re-runs by re-running that pull request's *Review PR* run from the Actions tab, and has no *Run workflow* button, because a dispatched run would execute the checkout's own `.claude/` hooks. Adding the `review-followup` label runs `/gaffer:review-followup` in `.github/workflows/review-followup.yml`, and the label comes off when the run ends. Both put `main`'s copy of this file and of `CONVENTIONS.md` in place before the agent starts.
+
+Both post as `github-actions[bot]`, and a hand run of either posts as `FrankRay78`. Those two accounts are the review's authors here, and no other: a follow-up round counts only their marked reviews as rounds, and each workflow's own post-condition counts only `github-actions[bot]`'s. The repository is public, so anyone can post a review carrying the round marker, and counting a stranger's would spend a round or reach the cap on their say-so.
 
 ## Severity
 
