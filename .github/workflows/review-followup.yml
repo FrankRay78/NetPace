@@ -21,7 +21,8 @@ name: Review Followup
 #
 # The `review-followup` label has to exist in the repository before it can be added to a pull
 # request; it is created by hand, as `review`, `refine` and `confirm` were.
-# Rationale: docs/change-intent-records/2026-10-28-review-rounds-record-what-they-cost.md
+# Rationale: docs/change-intent-records/2026-10-28-review-rounds-record-what-they-cost.md and
+# docs/change-intent-records/2026-12-02-review-rows-are-named-by-their-caller.md
 
 on:
   pull_request:
@@ -35,7 +36,7 @@ jobs:
     # Both logins are checked because they answer different questions. `sender` is who asked for
     # the round; `pull_request.user` is whose pull request the round spends the subscription on.
     # Neither decides what code runs: no step runs anything from the PR's head (the model lookup
-    # and the cost footer run main's copies of their scripts), and the agent step's settings
+    # and the cost footer run gaffer's scripts, from its main), and the agent step's settings
     # bound what the agent can run.
     if: >-
       github.event.label.name == 'review-followup' &&
@@ -221,6 +222,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
+          # Subagents run in the foreground, as in review-pr.yml, whose agent step says why.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -281,25 +284,23 @@ jobs:
           fi
           now=$(awk '{ s += $1 } END { print s + 0 }' "$RUNNER_TEMP/review-pr-after.txt")
           if [ "$now" -le "$PRIOR" ]; then
-            echo "::error::The follow-up round on PR #$PR_NUMBER posted no new review against $HEAD_SHA, the commit this run checked out (still $now) — /gaffer:review-followup and the cost footer both find rounds by that commit."
+            echo "::error::The follow-up round on PR #$PR_NUMBER posted no new review against $HEAD_SHA, the commit this run checked out (still $now) — /gaffer:review-followup finds rounds by that commit."
             exit 1
           fi
           echo "Round posted on PR #$PR_NUMBER at $HEAD_SHA."
 
       # Only after the round is known to have posted: a run that reviewed nothing has no cost to
-      # charge the pull request for. See scripts/pr-cost-footer.sh for why that rule is in the
-      # script as well as in this step's placement.
+      # charge the pull request for, and gaffer's script writes a row for whatever it is handed.
       - name: Record what this round cost on the pull request
         if: steps.guard.outputs.skipped != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
-          HEAD_SHA: ${{ steps.pr.outputs.head }}
-        # Main's copy, not the checkout's — see the same step in review-pr.yml.
+          GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
+        # gaffer's copy — see the same step in review-pr.yml. `--series Review` names the row
+        # `Review <n>`, one above the highest already there, so only review rows set the number.
         run: |
-          git show origin/main:scripts/pr-cost-footer.sh > "$RUNNER_TEMP/pr-cost-footer.sh"
-          bash "$RUNNER_TEMP/pr-cost-footer.sh" "$PR_NUMBER" "$EXECUTION_FILE" "$HEAD_SHA"
+          bash "$GAFFER_DIR/chain/pr-cost-footer.sh" "https://github.com/$GITHUB_REPOSITORY/pull/$PR_NUMBER" --series Review "$EXECUTION_FILE"
 
       # Always, and last. The label is a request to run, so it has to come off whichever way the
       # run went — a failed round that kept its label could never be retried by relabelling, and
