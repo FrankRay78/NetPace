@@ -60,7 +60,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # On a workflow_run the tag that triggered release-binaries.yml arrives as head_branch;
       # GitHub populates it with the short ref, which for a tag push is the tag name.
@@ -138,7 +138,7 @@ jobs:
 
       - name: Upload the formula
         if: steps.version.outputs.release == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: homebrew-formula
           path: netpace.rb
@@ -180,7 +180,7 @@ jobs:
 
     steps:
       - name: Download the formula
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: homebrew-formula
 
@@ -264,7 +264,7 @@ jobs:
 
     steps:
       - name: Checkout the tap
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.HOMEBREW_TAP_REPO }}
           # GITHUB_TOKEN has no access to another repository, so the push uses the maintainer's
@@ -273,7 +273,7 @@ jobs:
           path: tap
 
       - name: Download the formula
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: homebrew-formula
 

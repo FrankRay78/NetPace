@@ -74,7 +74,7 @@ jobs:
       # are anchored to the head commit's lines, and the command reviews in place when HEAD is
       # the PR head.
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.pr.outputs.head }}
           fetch-depth: 0

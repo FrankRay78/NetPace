@@ -37,7 +37,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Check every repository reference resolves
       # No token and no network: the check reads the checkout and nothing else. The file list comes
