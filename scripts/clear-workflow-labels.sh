@@ -3,7 +3,7 @@
 # clear-workflow-labels.sh — take the issue-workflow labels off every issue a merged pull
 # request closed.
 #
-# The seven labels below say where an *open* issue sits in the draft → review → confirm → build
+# The four labels below say where an *open* issue sits in the draft → review → confirm → build
 # chain. Once a merge closes the issue they mean nothing, but they stay on it, so a label view
 # such as "all `ready` issues" answers with closed ones too unless whoever asked remembered
 # `is:open`. This runs once per merge and clears them. Every other label is left alone.
@@ -39,7 +39,7 @@ set -uo pipefail
 
 # The issue-chain labels, and only those. Adding a label here is all it takes to have merges
 # clear it too.
-WORKFLOW_LABELS=(ready review refine confirm "needs answers" parked "needs triage")
+WORKFLOW_LABELS=(ready "needs answers" parked "needs triage")
 
 usage() { echo "usage: scripts/clear-workflow-labels.sh <pull-request-number>" >&2; }
 say() { echo "clear-workflow-labels: $*"; }

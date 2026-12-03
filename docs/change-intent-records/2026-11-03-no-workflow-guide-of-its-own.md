@@ -2,7 +2,7 @@
 
 **Intent:** What NetPace adds to gaffer's workflow is documented beside the file it concerns — a workflow, script, hook or unit file header, `CONVENTIONS.md` or a record — not in a separate guide, so no page restates what those files already say and drifts from them.
 
-**Behaviour:** `docs/agentic-workflow-NetPace.md` and the WSL sandbox guide are removed. The issue-label states live in the header of `.github/workflows/reviewissue.yml`, the chain's operating commands in `scripts/systemd/netpace-chain-next.service`, which checks block the merge in `CONVENTIONS.md` → *Pull requests*.
+**Behaviour:** `docs/agentic-workflow-NetPace.md` and the WSL sandbox guide are removed. The issue-label states are not documented here ([`2026-12-03-the-issue-stage-runs-only-locally`](2026-12-03-the-issue-stage-runs-only-locally.md)), the chain's operating commands in `scripts/systemd/netpace-chain-next.service`, which checks block the merge in `CONVENTIONS.md` → *Pull requests*.
 
 **Decisions:**
 

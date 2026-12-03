@@ -96,13 +96,14 @@ new_case
 pr true '[{"number":9,"repo":"o/r","labels":["ready","review","refine","confirm","needs answers","parked","needs triage","bug","documentation"]}]'
 issues '[{"number":9,"labels":["ready","review","refine","confirm","needs answers","parked","needs triage","bug","documentation"]}]'
 run 9
-ok "all seven go, in one write" '[ "$RC" = 0 ] && [ "$(writes)" = 1 ]'
-ok "and every other label is left exactly as it was" '[ "$(labels_of 9)" = "bug,documentation" ]'
+ok "all four go, in one write" '[ "$RC" = 0 ] && [ "$(writes)" = 1 ]'
+ok "and every other label is left exactly as it was, review, refine and confirm among them" \
+  '[ "$(labels_of 9)" = "review,refine,confirm,bug,documentation" ]'
 
 echo "Every issue the merge closes is cleared:"
 new_case
-pr true '[{"number":4,"repo":"o/r","labels":["confirm"]},{"number":6,"repo":"o/r","labels":["needs answers","bug"]}]'
-issues '[{"number":4,"labels":["confirm"]},{"number":6,"labels":["needs answers","bug"]},{"number":7,"labels":["ready"]}]'
+pr true '[{"number":4,"repo":"o/r","labels":["needs triage"]},{"number":6,"repo":"o/r","labels":["needs answers","bug"]}]'
+issues '[{"number":4,"labels":["needs triage"]},{"number":6,"labels":["needs answers","bug"]},{"number":7,"labels":["ready"]}]'
 run 4
 ok "both closed issues are cleared" '[ "$RC" = 0 ] && [ -z "$(labels_of 4)" ] && [ "$(labels_of 6)" = bug ]'
 ok "an issue the pull request does not close keeps its labels" '[ "$(labels_of 7)" = ready ]'
@@ -112,7 +113,7 @@ new_case
 pr true '[{"number":3,"repo":"o/r","labels":["bug","feature"]}]'
 issues '[{"number":3,"labels":["bug","feature"]}]'
 run 3
-ok "an issue carrying none of the seven is left as it is, with no write at all" \
+ok "an issue carrying none of the four is left as it is, with no write at all" \
   '[ "$RC" = 0 ] && [ "$(writes)" = 0 ] && [ "$(labels_of 3)" = "bug,feature" ]'
 
 # A workflow label name is matched whole: `ready for release` is somebody else's label.
@@ -148,8 +149,8 @@ ok "only this repository's issue is cleared" \
 
 echo "A failed removal is ignored and stops nothing:"
 new_case
-pr true '[{"number":4,"repo":"o/r","labels":["ready"]},{"number":6,"repo":"o/r","labels":["review"]}]'
-issues '[{"number":4,"labels":["ready"]},{"number":6,"labels":["review"]}]'
+pr true '[{"number":4,"repo":"o/r","labels":["ready"]},{"number":6,"repo":"o/r","labels":["parked"]}]'
+issues '[{"number":4,"labels":["ready"]},{"number":6,"labels":["parked"]}]'
 touch "$STUB_DIR/gh-fail-edit-4"
 run 4
 ok "the run still succeeds" '[ "$RC" = 0 ]'

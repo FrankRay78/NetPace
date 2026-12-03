@@ -16,11 +16,10 @@ name: Review Followup
 # WHY THE CAP IS CHECKED HERE TOO. The command refuses a fourth round itself (step 2), and that
 # refusal posts nothing — which the verify step below would otherwise report as a failed run. The
 # guard turns both no-op cases, a cap already reached and a pull request with no first round to
-# follow up, into a green run that clears the label and changes nothing. Same shape as
-# reviewissue.yml's wrong-state guard, and for the same reason.
+# follow up, into a green run that clears the label and changes nothing.
 #
 # The `review-followup` label has to exist in the repository before it can be added to a pull
-# request; it is created by hand, as `review`, `refine` and `confirm` were.
+# request; it is created by hand.
 # Rationale: docs/change-intent-records/2026-10-28-review-rounds-record-what-they-cost.md and
 # docs/change-intent-records/2026-12-02-review-rows-are-named-by-their-caller.md
 
