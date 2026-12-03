@@ -143,18 +143,10 @@ public sealed partial class OoklaSpeedtestTests
             var clock = new ControlledTimeProvider(ClockStart);
             var delays = new GatedDelayProvider();
             var reports = new List<SpeedTestProgress>();
-            var probesAnswered = 0;
             var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
             using var mockHttp = new MockHttpMessageHandler();
-            var times = new Queue<int>([40, 60]);
-            mockHttp.When(HttpMethod.Get, LatencyUrl)
-                    .Respond(_ =>
-                    {
-                        clock.Advance(TimeSpan.FromMilliseconds(times.Dequeue()));
-                        Interlocked.Increment(ref probesAnswered);
-                        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(ScreeningResponseBody) };
-                    });
+            RespondToProbes(mockHttp, clock, 40, 60);
             mockHttp.When(DownloadUrlPattern)
                     .Respond(async _ =>
                     {
@@ -167,11 +159,12 @@ public sealed partial class OoklaSpeedtestTests
             // When both probes have answered and the download then finishes.
             var download = speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add));
 
-            for (var probe = 0; probe < 2; probe++)
-            {
-                (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
-                await WaitForAsync(() => Volatile.Read(ref probesAnswered) > probe);
-            }
+            (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
+            (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
+
+            // A third wait asked for means the second probe's sample has been taken; its answer
+            // having been sent does not.
+            await WaitForAsync(() => delays.RequestedIntervals.Count >= 3);
 
             release.SetResult();
             var result = await download.WaitAsync(HangGuard);
