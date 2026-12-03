@@ -118,11 +118,11 @@ ok "an issue carrying none of the four is left as it is, with no write at all" \
 
 # A workflow label name is matched whole: `ready for release` is somebody else's label.
 new_case
-pr true '[{"number":12,"repo":"o/r","labels":["ready for release","reviewed","ready"]}]'
-issues '[{"number":12,"labels":["ready for release","reviewed","ready"]}]'
+pr true '[{"number":12,"repo":"o/r","labels":["ready for release","unready","ready"]}]'
+issues '[{"number":12,"labels":["ready for release","unready","ready"]}]'
 run 12
 ok "a label that merely contains a workflow label name is left alone" \
-  '[ "$RC" = 0 ] && [ "$(labels_of 12)" = "ready for release,reviewed" ]'
+  '[ "$RC" = 0 ] && [ "$(labels_of 12)" = "ready for release,unready" ]'
 
 new_case
 pr true '[]'
