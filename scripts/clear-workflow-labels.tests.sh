@@ -13,9 +13,8 @@
 # write to that one issue.
 #
 # The closed check lives in the script so that it is provable here. The one thing this matrix
-# cannot reach is the trigger itself — that closing an issue, by whatever route, starts a run —
-# because the tool that decides it is GitHub Actions (CONVENTIONS.md, Test-driven development,
-# configuration/tooling).
+# cannot reach is the trigger itself — that closing an issue starts a run — because the tool that
+# decides it is GitHub Actions (CONVENTIONS.md, Test-driven development, configuration/tooling).
 #
 #   Usage:  scripts/clear-workflow-labels.tests.sh
 
@@ -134,7 +133,7 @@ ok "the issue that could not be cleared keeps its labels" '[ "$(labels_of 4)" = 
 # Tolerating the failure is only defensible because it is reported, so the report is asserted
 # too: without this, deleting the warning entirely leaves the matrix green.
 ok "the write was attempted, and the failure is reported as a warning naming the issue" \
-  '[ "$(writes)" = 1 ] && grep -q "::warning::" <<<"$OUTPUT" && grep -q "#4" <<<"$OUTPUT"'
+  '[ "$(writes)" = 1 ] && grep -q "::warning::.*#4" <<<"$OUTPUT"'
 
 echo "An unanswerable question fails loudly:"
 new_case

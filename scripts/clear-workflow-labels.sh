@@ -12,9 +12,6 @@
 # number, so it asks GitHub what the issue is now. That also makes the rule provable from
 # clear-workflow-labels.tests.sh.
 #
-# WHAT IT COSTS. One REST read (and a `gh repo view` ahead of it when GH_REPO is unset), plus one
-# label write when the closed issue carries a workflow label.
-#
 # A write that fails is reported as a warning on the run and otherwise ignored: a label left
 # behind is a tidy-up missed, not damage. A read that fails is the other way round — nothing can
 # be decided without it, so the run fails and says so.
