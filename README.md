@@ -30,7 +30,7 @@ Fan of NetPace? Consider giving the [repo](https://github.com/FrankRay78/NetPace
 * Colour themes, chosen once with `NETPACE_THEME` and applied to every command.
 * Highly configurable traffic profiles (see [LatencyTestSettings](https://github.com/FrankRay78/NetPace/blob/main/src/NetPace.Core/Settings/LatencyTestSettings.cs), [DownloadTestSettings](https://github.com/FrankRay78/NetPace/blob/main/src/NetPace.Core/Settings/DownloadTestSettings.cs) and [UploadTestSettings](https://github.com/FrankRay78/NetPace/blob/main/src/NetPace.Core/Settings/UploadTestSettings.cs)).
 * Highly reliable, utilises [Ookla's](https://www.speedtest.net/) Speedtest servers.
-* Or test against a [LibreSpeed](https://github.com/librespeed/speedtest) server you host yourself, with `--provider librespeed --server-url <address>`, to tell a problem inside the house from a problem with the line.
+* Or test against a [LibreSpeed](https://github.com/librespeed/speedtest) server you host yourself, with `--provider librespeed --server-url <address>`, to tell a problem inside the house from a problem with the line. The [User Guide](https://github.com/FrankRay78/NetPace/blob/main/USER_GUIDE.md#running-your-own-test-server) has a Docker Compose setup for LibreSpeed, and one for OoklaServer.
 
 <br />
 
