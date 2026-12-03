@@ -24,7 +24,7 @@ name: Review Issue
 # `ready` issue that still carries a review comment (a half-confirmed issue needing manual
 # repair), and answers still unanswered or hedging. A green run always removes the label that triggered it,
 # so a trigger label still on the issue means its run did not complete; `needs answers` stays on through
-# a refine. clear-workflow-labels.yml takes the labels off every issue a merge closes. A label
+# a refine. clear-workflow-labels.yml takes the labels off every issue as it closes. A label
 # applied by any account other than the gated one starts no run at all. To re-review a confirmed
 # issue, remove `ready` and delete any review comment still on the thread.
 
