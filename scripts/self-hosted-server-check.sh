@@ -37,12 +37,12 @@ case "$setup" in
     ;;
 esac
 
-compose=(docker compose -p "netpace-check-$setup" -f "$root/docker/servers/compose.$setup.yaml")
+compose=(docker compose --env-file /dev/null -p "netpace-check-$setup" -f "$root/docker/servers/compose.$setup.yaml")
 work="$(mktemp -d)"
 started=false
 
 cleanup() {
-  status=$?
+  local status=$?
   if [ "$started" = true ]; then
     if [ "$status" -ne 0 ]; then
       "${compose[@]}" logs --tail=50 >&2 || true
@@ -88,12 +88,13 @@ for _ in $(seq 60); do
   fi
   sleep 1
 done
-[ "$ready" = true ] || fail "nothing answered at $server$probe_path."
+[ "$ready" = true ] || fail "no successful answer from $server$probe_path."
 
+status=0
 dotnet "$work/netpace/netpace.dll" "${provider[@]}" --server-url "$server$url_path" \
-  --json --fail-on partial >"$work/result.json" \
-  || fail "NetPace did not complete a run against $server$url_path."
+  --json --fail-on partial >"$work/result.json" || status=$?
 cat "$work/result.json"
+[ "$status" -eq 0 ] || fail "NetPace exited $status against $server$url_path."
 
 jq -e '.LatencyMilliseconds != null and .DownloadSpeedBitsPerSecond > 0 and .UploadSpeedBitsPerSecond > 0' \
   "$work/result.json" >/dev/null \

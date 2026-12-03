@@ -5,7 +5,7 @@
 # Port, firewall, updating and the netpace command to test against it:
 # https://github.com/FrankRay78/NetPace/blob/main/USER_GUIDE.md#running-your-own-test-server
 
-# Not `netpace-librespeed`: the lab's start script removes any container it finds under that name.
+# Not `netpace-librespeed`: docker/lab/start.sh removes the `librespeed` service of that project.
 name: netpace-server-librespeed
 
 services:
