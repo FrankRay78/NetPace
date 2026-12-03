@@ -1,0 +1,52 @@
+# An OoklaServer speed test server for your own network. Ookla publishes no image, so this builds
+# one on your machine from Ookla's own download. Needs a 64-bit x86 or ARM CPU with AES instructions.
+#
+#   docker compose -f compose.ooklaserver.yaml up -d
+#
+# Port, firewall, updating and the netpace command to test against it:
+# https://github.com/FrankRay78/NetPace/blob/main/USER_GUIDE.md#running-your-own-test-server
+#
+# NetPace distributes no OoklaServer binary or image. OoklaServer is Ookla's software, under
+# Ookla's terms.
+
+name: netpace-server-ooklaserver
+
+services:
+  ooklaserver:
+    build:
+      # Inline, so the setup is one file to download. Compose reads `$` here too: `$$` is a literal `$`.
+      dockerfile_inline: |
+        FROM debian:trixie-slim
+        ARG TARGETARCH
+        RUN apt-get update \
+         && apt-get install -y --no-install-recommends ca-certificates wget \
+         && rm -rf /var/lib/apt/lists/*
+        WORKDIR /opt/ookla
+        # Ookla's archive holds one archive per platform. The settings are left as Ookla ships
+        # them, self-update included.
+        # scripts/self-hosted-server-check.sh greps the build log for the download error. The host is
+        # a variable so that the log's copy of this command does not match.
+        RUN set -eu; \
+            case "$${TARGETARCH}" in \
+              amd64) inner=OoklaServer-linux-x86_64-static-musl.tgz ;; \
+              arm64) inner=OoklaServer-linux-aarch64-static-musl.tgz ;; \
+              *) echo "ERROR: no OoklaServer build for $${TARGETARCH}. Use the LibreSpeed setup." >&2; exit 1 ;; \
+            esac; \
+            site=install.speedtest.net; \
+            wget -nv --tries=3 --timeout=30 -O outer.tgz "https://$$site/ooklaserver/stable/OoklaServer.tgz" \
+              || { echo "ERROR: could not download OoklaServer from Ookla's site, $$site. Check that this machine can reach it, then build again." >&2; exit 1; }; \
+            tar -xzf outer.tgz "./$$inner"; \
+            tar -xzf "./$$inner"; \
+            rm outer.tgz "./$$inner"; \
+            cp OoklaServer.properties.default OoklaServer.properties; \
+            chmod +x OoklaServer
+        # Unprivileged, but owning its own directory so that self-update can replace the binary.
+        RUN useradd --system ookla && chown -R ookla /opt/ookla
+        USER ookla
+        CMD ["./OoklaServer"]
+    restart: unless-stopped
+    ports:
+      - "${NETPACE_OOKLASERVER_PORT:-8080}:8080"
+    logging:
+      # Docker's rotating log driver: the default one grows until the disk is full.
+      driver: local

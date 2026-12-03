@@ -55,9 +55,9 @@ Use a specific server URL for testing:
 netpace --server-url https://speedtest.example.com/
 ```
 
-Test against a LibreSpeed server on your own network:  
+Test against a LibreSpeed server on your own network ([how to run one](#running-your-own-test-server)):  
 ```bash
-netpace --provider librespeed --server-url http://pi.local:8080/
+netpace --provider librespeed --server-url http://pi.local:8081/
 ```
 
 Always choose from your own list of servers, rather than from Ookla's nearby list:  
@@ -387,7 +387,7 @@ The file is a JSON array. Each entry gives the server's `url`, and may give a `n
 [
   { "url": "http://ffm.wsqm.telekom-dienste.de:8080/speedtest/upload.php", "name": "Telekom Frankfurt" },
   { "url": "http://speedtest.example.net:8080/speedtest/upload.php" },
-  { "url": "http://pi.local:8080/", "name": "Home Pi" }
+  { "url": "http://pi.local:8080/speedtest/upload.php", "name": "Home Pi" }
 ]
 ```
 
@@ -410,10 +410,10 @@ What the values say is not checked. An entry whose URL is wrong, unreachable, or
 LibreSpeed is the open-source speed test server anyone can host, with one Docker command. Testing against one on your own network tells a problem inside the house from a problem with the line, which no public server can.
 
 ```bash
-netpace --provider librespeed --server-url http://pi.local:8080/
+netpace --provider librespeed --server-url http://pi.local:8081/
 ```
 
-`--server-url` names the address LibreSpeed is **installed at**, not one of its endpoints. A trailing slash is optional, so `http://pi.local:8080` tests the same server. An install served under a path is named with that path:
+`--server-url` names the address LibreSpeed is **installed at**, not one of its endpoints. A trailing slash is optional, so `http://pi.local:8081` tests the same server. An install served under a path is named with that path:
 
 ```bash
 netpace --provider librespeed --server-url http://nas.local/speedtest/
@@ -425,7 +425,135 @@ There is nothing to discover: LibreSpeed publishes no server list, so `--provide
 
 If the address answers but not as a LibreSpeed server, the run says which URL answered wrongly and what to check. If it answers with a server error, the run names the URL and the status, since the address is likely right but the server is failing. If it cannot be reached at all, the run reports that the same way an Ookla run does. Either way nothing is reported as measured, and the exit code stays `0` unless you opt in with `--fail-on` or set a target, which a run that measured nothing misses (see [Exit codes](#exit-codes)).
 
-There is a local LibreSpeed server to try this against in [`docker/lab/`](https://github.com/FrankRay78/NetPace/tree/main/docker/lab): one script starts it and prints the command to run, on a full-speed link or behind one of the lab's slow-link profiles.
+If you do not have a LibreSpeed server yet, [Running your own test server](#running-your-own-test-server) sets one up.
+
+---
+
+## Running your own test server
+
+NetPace has a Docker Compose setup for each kind of server it can test against. Run one or both on a machine that stays on, such as a home server, and test against it from the other machines on your network.
+
+| Server | Setup file | Port | Where the server comes from |
+|---|---|---|---|
+| LibreSpeed | [`compose.librespeed.yaml`](https://github.com/FrankRay78/NetPace/blob/main/docker/servers/compose.librespeed.yaml) | 8081 | The LibreSpeed project's official image |
+| OoklaServer | [`compose.ooklaserver.yaml`](https://github.com/FrankRay78/NetPace/blob/main/docker/servers/compose.ooklaserver.yaml) | 8080 | Built on your machine from Ookla's own download |
+
+NetPace distributes no OoklaServer binary or image. OoklaServer is Ookla's software, under Ookla's terms.
+
+Neither server asks for a password, and anyone who can reach one can use your bandwidth through it. Keep them on your own network: do not forward their ports from your router.
+
+### Supported hosts and prerequisites
+
+Linux on x64 or ARM64, which includes 64-bit Raspberry Pi OS. NetPace checks both setups on both architectures. Docker Desktop on Windows and macOS is expected to work but is not checked. 32-bit ARM is not supported.
+
+Both setups need:
+
+- Docker Engine with the Compose plugin, version 2.17 or later (`docker compose version` shows it).
+- A user that may run `docker`, or `sudo` in front of each `docker` command below.
+- Docker set to start when the machine does. Many installs do this already, and `sudo systemctl enable docker` makes sure.
+- `curl`, to download the setup file.
+
+OoklaServer also needs a CPU with AES instructions. Check before you start:
+
+```bash
+grep -qw aes /proc/cpuinfo && echo "AES: yes" || echo "AES: no"
+```
+
+If the answer is `AES: no`, use the LibreSpeed setup. Building OoklaServer also needs the machine to reach `install.speedtest.net`.
+
+### Starting the LibreSpeed server
+
+On the server machine, in a folder you will keep:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/FrankRay78/NetPace/main/docker/servers/compose.librespeed.yaml
+docker compose -f compose.librespeed.yaml up -d
+```
+
+Then, from another machine on your network, replacing `pi.local` with the server's name or IP address:
+
+```bash
+netpace --provider librespeed --server-url http://pi.local:8081/
+```
+
+### Starting the OoklaServer server
+
+On the server machine, in a folder you will keep:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/FrankRay78/NetPace/main/docker/servers/compose.ooklaserver.yaml
+docker compose -f compose.ooklaserver.yaml up -d
+```
+
+The first start builds the image, which downloads OoklaServer from Ookla. Then, from another machine on your network, replacing `pi.local` with the server's name or IP address:
+
+```bash
+netpace --server-url http://pi.local:8080/speedtest/upload.php
+```
+
+OoklaServer runs with the settings Ookla ships, so it updates itself and tries to obtain a TLS certificate when it starts. A certificate error in its log does not affect NetPace, which tests this server over plain HTTP.
+
+### Stopping, restarting and logs
+
+A server you have started keeps running, and comes back after the machine restarts. To stop and remove it, so that it stays down:
+
+```bash
+docker compose -f compose.librespeed.yaml down
+docker compose -f compose.ooklaserver.yaml down
+```
+
+`up -d` starts it again. To read what a server has logged:
+
+```bash
+docker compose -f compose.librespeed.yaml logs
+```
+
+### Updating
+
+To update LibreSpeed, download the setup file again and start it. NetPace moves the file to a newer LibreSpeed version once it has been checked:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/FrankRay78/NetPace/main/docker/servers/compose.librespeed.yaml
+docker compose -f compose.librespeed.yaml up -d
+```
+
+OoklaServer updates itself. To rebuild it from Ookla's current download, with a fresh base image and the latest setup file:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/FrankRay78/NetPace/main/docker/servers/compose.ooklaserver.yaml
+docker compose -f compose.ooklaserver.yaml build --pull --no-cache
+docker compose -f compose.ooklaserver.yaml up -d
+```
+
+### Choosing the port
+
+Put the port you want in a file named `.env`, in the same folder as the setup file. Add only the line for each server you run:
+
+```
+NETPACE_LIBRESPEED_PORT=9081
+NETPACE_OOKLASERVER_PORT=9080
+```
+
+Run `up -d` again to apply it, and use the new port in the `netpace` command. Downloading the setup file again leaves `.env` alone, so the port survives an update.
+
+### Opening the host firewall
+
+Other machines must be able to reach the server's TCP port. Docker adds its own firewall rules for a published port, so on many hosts it is already reachable, even though `ufw status` does not list it. If another machine cannot connect, allow the port, using your own number if you changed it.
+
+With `ufw`:
+
+```bash
+sudo ufw allow 8081/tcp    # LibreSpeed
+sudo ufw allow 8080/tcp    # OoklaServer
+```
+
+With `firewalld`:
+
+```bash
+sudo firewall-cmd --permanent --add-port=8081/tcp    # LibreSpeed
+sudo firewall-cmd --permanent --add-port=8080/tcp    # OoklaServer
+sudo firewall-cmd --reload
+```
 
 ---
 
