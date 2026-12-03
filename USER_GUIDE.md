@@ -550,7 +550,8 @@ sudo ufw allow 8080/tcp    # OoklaServer
 With `firewalld`:
 
 ```bash
-sudo firewall-cmd --permanent --add-port=8081/tcp --add-port=8080/tcp
+sudo firewall-cmd --permanent --add-port=8081/tcp    # LibreSpeed
+sudo firewall-cmd --permanent --add-port=8080/tcp    # OoklaServer
 sudo firewall-cmd --reload
 ```
 
