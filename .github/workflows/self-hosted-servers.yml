@@ -1,0 +1,46 @@
+name: Self-Hosted Servers
+
+# Starts each setup in docker/servers/ on Linux x64 and ARM64 and runs NetPace against it.
+#
+# Not a required check, and it must not become one: a pull request that touches no setup file never
+# runs it, so a required check would wait for it for ever, and the OoklaServer build depends on
+# Ookla's site being up. The weekly run is what catches a new "latest stable" OoklaServer that
+# NetPace cannot test against.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "docker/servers/**"
+      - "scripts/self-hosted-server-check.sh"
+      - ".github/workflows/self-hosted-servers.yml"
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.setup }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ ubuntu-24.04, ubuntu-24.04-arm ]
+        setup: [ librespeed, ooklaserver ]
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    # global.json pins .NET 10, which the runner image does not carry.
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Run NetPace against the ${{ matrix.setup }} setup
+      run: bash scripts/self-hosted-server-check.sh ${{ matrix.setup }}

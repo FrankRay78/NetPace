@@ -1,0 +1,23 @@
+# A LibreSpeed speed test server for your own network, from the LibreSpeed project's official image.
+#
+#   docker compose -f compose.librespeed.yaml up -d
+#
+# Port, firewall, updating and the netpace command to test against it:
+# https://github.com/FrankRay78/NetPace/blob/main/USER_GUIDE.md#running-your-own-test-server
+
+# Not `netpace-librespeed`: the lab's start script removes any container it finds under that name.
+name: netpace-server-librespeed
+
+services:
+  librespeed:
+    # The tag NetPace is checked against in CI. Dependabot proposes the bumps.
+    image: ghcr.io/librespeed/speedtest:6.3.1
+    restart: unless-stopped
+    environment:
+      # The test endpoints with no results database behind them, which is all NetPace uses.
+      MODE: standalone
+    ports:
+      - "${NETPACE_LIBRESPEED_PORT:-8081}:8080"
+    logging:
+      # Docker's rotating log driver: the default one grows until the disk is full.
+      driver: local

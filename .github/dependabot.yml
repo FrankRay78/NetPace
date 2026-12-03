@@ -35,6 +35,26 @@ updates:
     labels:
       - "dependencies"
 
+  # The LibreSpeed pin in the setup users download. self-hosted-servers.yml runs on the pull request,
+  # so a bump is checked against NetPace before it merges. docker/lab/ is left to be bumped by hand.
+  - package-ecosystem: "docker-compose"
+    directory: "/docker/servers/"
+    schedule:
+      interval: "monthly"
+      time: "23:00"
+      timezone: "UTC"
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 10
+    reviewers:
+      - "FrankRay78"
+    assignees:
+      - "FrankRay78"
+    commit-message:
+      prefix: "chore"
+    labels:
+      - "dependencies"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     # The workflows that run claude-code-action pin it to a commit, so their comments'
