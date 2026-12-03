@@ -466,7 +466,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // The pass does not wait for an abandoned candidate, so its record can arrive after the
             // call has thrown.
-            await recorded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await recorded.Task.WaitAsync(HangGuard);
 
             // Then the record blames the caller by name. Asserting only that it does NOT say "ceiling"
             // would pass on an empty list, and would still pass if the caller branch were reverted -
