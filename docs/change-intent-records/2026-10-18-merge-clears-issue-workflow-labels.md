@@ -6,7 +6,7 @@
 
 **Constraints:**
 
-- Only the seven chain labels may be touched; `bug`, `feature` and the rest survive the merge.
+- Only the chain labels may be touched; `bug`, `feature` and the rest survive the merge.
 - A pull request closed without being merged must change nothing, and an issue it merely references must keep its labels.
 - The run happens after the merge, so a failed label write is not worth failing it for. A query that cannot be answered still is: nothing can be decided without one.
 

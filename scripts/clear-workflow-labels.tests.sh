@@ -92,14 +92,15 @@ ok "a label with a space in its name goes too" '[ "$RC" = 0 ] && [ "$(labels_of 
 new_case
 issues '[{"number":9,"state":"closed","labels":["ready","review","refine","confirm","needs answers","parked","needs triage","bug","documentation"]}]'
 run 9
-ok "all seven go, in one write" '[ "$RC" = 0 ] && [ "$(writes)" = 1 ]'
-ok "and every other label is left exactly as it was" '[ "$(labels_of 9)" = "bug,documentation" ]'
+ok "all four go, in one write" '[ "$RC" = 0 ] && [ "$(writes)" = 1 ]'
+ok "and every other label is left exactly as it was, review, refine and confirm among them" \
+  '[ "$(labels_of 9)" = "review,refine,confirm,bug,documentation" ]'
 
 echo "Nothing to do is not a failure:"
 new_case
 issues '[{"number":3,"state":"closed","labels":["bug","feature"]}]'
 run 3
-ok "an issue carrying none of the seven is left as it is, with no write at all" \
+ok "an issue carrying none of the four is left as it is, with no write at all" \
   '[ "$RC" = 0 ] && [ "$(writes)" = 0 ] && [ "$(labels_of 3)" = "bug,feature" ]'
 
 new_case
@@ -110,10 +111,10 @@ ok "an issue with no label at all completes without error, with no write" \
 
 # A workflow label name is matched whole: `ready for release` is somebody else's label.
 new_case
-issues '[{"number":12,"state":"closed","labels":["ready for release","reviewed","ready"]}]'
+issues '[{"number":12,"state":"closed","labels":["ready for release","unready","ready"]}]'
 run 12
 ok "a label that merely contains a workflow label name is left alone" \
-  '[ "$RC" = 0 ] && [ "$(labels_of 12)" = "ready for release,reviewed" ]'
+  '[ "$RC" = 0 ] && [ "$(labels_of 12)" = "ready for release,unready" ]'
 
 echo "An open issue is left alone:"
 # SCENARIO: PR closed unmerged changes nothing

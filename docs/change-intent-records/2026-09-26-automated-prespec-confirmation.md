@@ -1,8 +1,8 @@
 # Confirming the Pre-Specification Review from a Label
 
-**Intent:** Close the issue gate from the same place the answers were written. `/reviewissue` already ran unattended on a label, and the answers are typed into the GitHub UI — but folding them in still needed a checkout. Labelling an issue `confirm` now runs `/confirmissue` in CI, so the whole gate happens on github.com.
+**Intent:** Close the issue gate from the same place the answers were written. `/reviewissue` already ran unattended on a label, and the answers are typed into the GitHub UI — but folding them in still needed a checkout. Labelling an issue `confirm` ran `/confirmissue` in CI, so the whole gate happened on github.com.
 
-**Behaviour:** [`.github/workflows/confirmissue.yml`](../../.github/workflows/confirmissue.yml), whose comments carry the decisions; the header of [`.github/workflows/reviewissue.yml`](../../.github/workflows/reviewissue.yml) for the label states across the gate as a whole.
+**Behaviour:** `.github/workflows/confirmissue.yml`, since removed ([`2026-12-03-the-issue-stage-runs-only-locally`](2026-12-03-the-issue-stage-runs-only-locally.md)).
 
 **Known residuals** — the ones no workflow comment carries:
 
