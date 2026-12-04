@@ -8,6 +8,12 @@ public sealed record JsonResult
     // Server
 
     /// <summary>
+    /// Gets the number identifying the test server, or <see langword="null"/> when it has none, in
+    /// which case the field is left out.
+    /// </summary>
+    public int? ServerId { get; init; }
+
+    /// <summary>
     /// Gets the geographic location of the test server.
     /// </summary>
     public required string ServerLocation { get; init; }

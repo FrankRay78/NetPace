@@ -42,6 +42,7 @@ public sealed partial class NetPaceConsoleTests
             "UploadJitterMilliseconds",
             "IPAddress",
             "Hostname",
+            "ServerId",
             "ServerLocation",
             "ServerSponsor",
             "ServerUrl",
@@ -351,10 +352,15 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Carry_The_Same_Field_Names_In_Csv_As_In_Json()
         {
-            // Given the same run reported in both machine-readable formats, with a device label so
-            // that neither format is leaving a built-in field out.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", "kitchen-pi"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--device-id", "kitchen-pi"]);
+            // Given the same run reported in both machine-readable formats, with a device label and
+            // a server that has an ID, so that neither format is leaving a built-in field out.
+            var serverFile = Path.Combine(Path.GetTempPath(), $"netpace-servers-{Guid.NewGuid():N}.json");
+            await System.IO.File.WriteAllTextAsync(serverFile, """[{ "url": "http://test1.com", "id": 1234 }]""");
+            string[] run = ["--device-id", "kitchen-pi", "--server-file", serverFile];
+
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. run]);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. run]);
+            System.IO.File.Delete(serverFile);
 
             // Then the two carry exactly the same field names, so a field reaching only one of them
             // fails here rather than reaching a user.

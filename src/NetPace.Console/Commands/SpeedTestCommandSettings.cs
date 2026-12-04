@@ -71,6 +71,11 @@ public sealed record SpeedTestCommandSettings
     public required string ServerUrl { get; init; }
 
     /// <summary>
+    /// The server <c>--server-id</c> named, or <see langword="null"/> when no ID was given.
+    /// </summary>
+    public required ServerById? ServerById { get; init; }
+
+    /// <summary>
     /// The path <c>--server-file</c> named, or an empty string when no file was named. What the
     /// file holds is <see cref="ListedServers"/>.
     /// </summary>
@@ -245,6 +250,24 @@ public static class SpeedTestCommandSettingsExtensions
         if (settings.NoLatency && settings.NoDownload && settings.NoUpload)
         {
             throw new UsageException("No tests selected. At least one of --no-latency, --no-download, or --no-upload must be omitted.");
+        }
+
+        if (settings.ServerById is not null)
+        {
+            var other = !string.IsNullOrEmpty(settings.ServerUrl) ? "--server-url"
+                : !string.IsNullOrWhiteSpace(settings.ServerFile) ? "--server-file"
+                : null;
+
+            if (other is not null)
+            {
+                throw new UsageException($"--server-id and {other} both say which server to test, so only one of them can be given.");
+            }
+
+            // Ahead of the LibreSpeed check below, which would ask for a server the user has named.
+            if (settings.Provider == Provider.LibreSpeed)
+            {
+                throw new UsageException("--server-id names an Ookla server, so it cannot be used with --provider librespeed. Name the LibreSpeed server with --server-url or --server-file.");
+            }
         }
 
         // Refused rather than given a precedence, which would leave the user guessing which server the

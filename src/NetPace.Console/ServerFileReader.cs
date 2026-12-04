@@ -5,7 +5,7 @@ namespace NetPace.Console;
 
 /// <summary>
 /// Reading the server list file <c>--server-file</c> names: a JSON array of entries, each giving a
-/// <c>url</c> and an optional <c>name</c>.
+/// <c>url</c> and an optional <c>name</c>, and for an Ookla run an optional numeric <c>id</c>.
 /// </summary>
 /// <remarks>
 /// Why the format is this and why only its structure is checked:
@@ -23,19 +23,27 @@ internal static class ServerFileReader
     /// </summary>
     private const string NameField = "name";
 
+    /// <summary>
+    /// The field numbering an Ookla server. The number is the user's own and is only recorded.
+    /// </summary>
+    private const string IdField = "id";
+
     private const string Example = """[{"url": "https://speedtest.example.com/"}]""";
+
+    private const string IdExample = """{"url": "https://speedtest.example.com/", "id": 1234}""";
 
     /// <summary>
     /// Reads the servers listed in <paramref name="path"/>, or none where it is empty: no file was named.
     /// </summary>
     /// <returns>
     /// The servers listed, each carrying its entry's name as its sponsor and
-    /// <see cref="Server.UnknownSponsor"/> where the entry gave none. Empty where no file was named.
+    /// <see cref="Server.UnknownSponsor"/> where the entry gave none, and its entry's ID where it
+    /// gave one. Empty where no file was named.
     /// </returns>
     /// <exception cref="ArgumentException">
     /// The file is missing, unreadable, malformed or empty, or one of its entries is not a server.
     /// </exception>
-    public static IReadOnlyList<IServer> Read(string path)
+    public static IReadOnlyList<IServer> Read(string path, Provider provider)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -68,7 +76,7 @@ internal static class ServerFileReader
         foreach (JsonElement element in root.EnumerateArray())
         {
             entry++;
-            servers.Add(ReadEntry(path, entry, element));
+            servers.Add(ReadEntry(path, entry, element, takesId: provider == Provider.Ookla));
         }
 
         return servers;
@@ -104,15 +112,20 @@ internal static class ServerFileReader
         }
     }
 
-    private static IServer ReadEntry(string path, int entry, JsonElement element)
+    private static IServer ReadEntry(string path, int entry, JsonElement element, bool takesId)
     {
+        var fields = takesId
+            ? $"a \"{UrlField}\", with an optional \"{NameField}\" and \"{IdField}\""
+            : $"a \"{UrlField}\" and an optional \"{NameField}\"";
+
         if (element.ValueKind != JsonValueKind.Object)
         {
-            throw new ArgumentException($"Entry {entry} of the server file {path} is not a server. Every entry is an object with a \"{UrlField}\" and an optional \"{NameField}\", as {Example}.");
+            throw new ArgumentException($"Entry {entry} of the server file {path} is not a server. Every entry is an object with {fields}, as {Example}.");
         }
 
         string? url = null;
         string? name = null;
+        int? id = null;
 
         foreach (JsonProperty property in element.EnumerateObject())
         {
@@ -126,11 +139,16 @@ internal static class ServerFileReader
                     name = StringValue(path, entry, property);
                     break;
 
+                case IdField when takesId && id is null:
+                    id = WholeNumberValue(path, entry, property);
+                    break;
+
                 case UrlField or NameField:
+                case IdField when takesId:
                     throw new ArgumentException($"Entry {entry} of the server file {path} carries the field \"{property.Name}\" more than once. An entry gives each field once.");
 
                 default:
-                    throw new ArgumentException($"Entry {entry} of the server file {path} carries the field \"{property.Name}\". An entry takes \"{UrlField}\" and an optional \"{NameField}\", and nothing else.");
+                    throw new ArgumentException($"Entry {entry} of the server file {path} carries the field \"{property.Name}\". An entry takes {fields}, and nothing else.");
             }
         }
 
@@ -141,9 +159,21 @@ internal static class ServerFileReader
 
         return new Server
         {
+            Id = id,
             Url = url,
             Sponsor = name ?? Server.UnknownSponsor
         };
+    }
+
+    private static int WholeNumberValue(string path, int entry, JsonProperty property)
+    {
+        // The kind is checked first because TryGetInt32 throws on anything but a number.
+        if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt32(out var value))
+        {
+            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number. Write it without quotes, as {IdExample}.");
+        }
+
+        return value;
     }
 
     private static string StringValue(string path, int entry, JsonProperty property)
