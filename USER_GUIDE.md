@@ -392,7 +392,7 @@ netpace --server-id 1234
 
 The server is not screened against any other, and its sponsor and location are reported as they are for a server NetPace chose itself. With `--no-latency` it is still the server tested, and only the latency test is skipped.
 
-The ID is looked up in that nearby list and nowhere else, so a server the list does not offer cannot be named by ID. If the list holds no server with the ID, no test runs, NetPace says so on standard error and exits `1`. If the list cannot be fetched at all, that is a network outcome like any other (see [Exit codes](#exit-codes)). A `--count` or `--loop` run looks the ID up once and reuses the server, and one whose lookup failed on the network tries again at its next test.
+The ID is looked up in that nearby list and nowhere else, so a server the list does not offer cannot be named by ID. If the list holds no server with the ID, no test runs, NetPace says so on standard error and exits `1`. If the list cannot be fetched, or comes back empty, that is a network outcome like any other (see [Exit codes](#exit-codes)). A `--count` or `--loop` run looks the ID up once and reuses the server, and one whose lookup failed on the network tries again at its next test.
 
 `--server-id` takes one whole number, 1 or more. It cannot be combined with `--server-url`, `--server-file` or `--provider librespeed`. A value that is not an ID, or any of those combinations, is refused before any test runs and exits `2`.
 

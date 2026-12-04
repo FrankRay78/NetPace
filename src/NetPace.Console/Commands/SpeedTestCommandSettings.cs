@@ -254,13 +254,14 @@ public static class SpeedTestCommandSettingsExtensions
 
         if (settings.ServerById is not null)
         {
-            var other = !string.IsNullOrEmpty(settings.ServerUrl) ? "--server-url"
-                : !string.IsNullOrWhiteSpace(settings.ServerFile) ? "--server-file"
-                : null;
-
-            if (other is not null)
+            if (!string.IsNullOrEmpty(settings.ServerUrl))
             {
-                throw new UsageException($"--server-id and {other} both say which server to test, so only one of them can be given.");
+                throw new UsageException("--server-id and --server-url both say which server to test, so only one of them can be given.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(settings.ServerFile))
+            {
+                throw new UsageException("--server-id and --server-file both say which server to test, so only one of them can be given.");
             }
 
             // Ahead of the LibreSpeed check below, which would ask for a server the user has named.

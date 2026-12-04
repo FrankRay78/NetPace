@@ -10,6 +10,8 @@ namespace NetPace.Console;
 /// <remarks>
 /// Why the format is this and why only its structure is checked:
 /// <c>docs/change-intent-records/2026-11-24-a-server-file-lists-the-candidates.md</c>.
+/// Why an entry may carry an <c>id</c>:
+/// <c>docs/change-intent-records/2026-12-04-a-server-is-named-by-id.md</c>.
 /// </remarks>
 internal static class ServerFileReader
 {
@@ -170,7 +172,7 @@ internal static class ServerFileReader
         // The kind is checked first because TryGetInt32 throws on anything but a number.
         if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt32(out var value))
         {
-            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number. Write it without quotes, as {IdExample}.");
+            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number from {int.MinValue} to {int.MaxValue}. Write it without quotes, as {IdExample}.");
         }
 
         return value;
