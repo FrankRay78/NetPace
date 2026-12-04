@@ -27,9 +27,10 @@ name: Claude Code
 # other branch the agent pushes can still run a workflow that reads a repository secret, and the
 # release credentials are not yet in an environment that only `main` may use.
 # A label this run adds starts no workflow today: review-followup.yml accepts only FrankRay78 as the
-# sender, so `@claude` cannot ask for a follow-up round by labelling. The local chain does act on
-# one: `.gaffer/chain.json` names `Bot:claude` a writer, so a `ready` label this run adds queues
-# that issue for an unattended build.
+# sender, so `@claude` cannot ask for a follow-up round by labelling. Nor does it queue a build:
+# `.gaffer/chain.json` must never name `Bot:claude` a writer, so the local chain skips any issue this
+# run has raised, edited, retitled, last labelled `ready` or commented on. The push-before-label rule
+# in the system prompt below is a precaution.
 # Rationale: docs/change-intent-records/2026-12-01-ci-agents-reach-neither-config-nor-credentials.md
 
 on:
