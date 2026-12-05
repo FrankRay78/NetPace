@@ -154,7 +154,8 @@ public sealed record JsonResult
     // Device identity
 
     /// <summary>
-    /// Gets the IP address of the device running the speed test.
+    /// Gets the local IP address of the run: the one given with <c>--local-ipaddress</c>,
+    /// otherwise one of the device's own.
     /// </summary>
     public required string IPAddress { get; init; }
 

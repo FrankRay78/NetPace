@@ -41,7 +41,7 @@ public sealed class JsonConsoleWriter : IConsoleWriter
             UploadLowestLatencyMilliseconds = outcome.Upload?.Latency?.MinimumLatencyMilliseconds,
             UploadHighestLatencyMilliseconds = outcome.Upload?.Latency?.MaximumLatencyMilliseconds,
             UploadJitterMilliseconds = outcome.Upload?.Latency?.JitterMilliseconds,
-            IPAddress = clientInfoProvider.GetIPAddress(),
+            IPAddress = settings.LocalIPAddress?.ToString() ?? clientInfoProvider.GetIPAddress(),
             Hostname = clientInfoProvider.GetHostname(),
             DeviceId = settings.DeviceId,
             CustomFields = GroupCustomFields(settings.CustomFields)

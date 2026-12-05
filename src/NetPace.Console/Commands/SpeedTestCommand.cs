@@ -205,7 +205,7 @@ public sealed class SpeedTestCommand(IAnsiConsole console, ErrorOutput errorOutp
                 }
                 finally
                 {
-                    errorOutput.WriteLine(theme, Describe(e));
+                    errorOutput.WriteLine(theme, LocalIPAddressOption.NameOnError(Describe(e), settings.LocalIPAddress));
                 }
 
                 // No outcome survived the failure, so there is no figure to hold to any
