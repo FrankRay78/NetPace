@@ -7,6 +7,9 @@ namespace NetPace.Core;
 /// <summary>
 /// Making a provider's connections from one chosen address of this machine.
 /// </summary>
+/// <remarks>
+/// <c>docs/change-intent-records/2026-12-05-a-run-connects-from-a-chosen-local-address.md</c>
+/// </remarks>
 internal static class LocalIPAddressBinding
 {
     /// <summary>
