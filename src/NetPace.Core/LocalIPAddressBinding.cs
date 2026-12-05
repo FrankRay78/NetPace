@@ -1,0 +1,69 @@
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+
+namespace NetPace.Core;
+
+/// <summary>
+/// Making a provider's connections from one chosen address of this machine.
+/// </summary>
+internal static class LocalIPAddressBinding
+{
+    /// <summary>
+    /// Refuses an address no network interface of this machine carries.
+    /// </summary>
+    /// <remarks>
+    /// Asks the interfaces rather than trying to bind: some hosts let a socket bind to an address
+    /// they do not carry, such as all of <c>127.0.0.0/8</c> or any address under Linux's
+    /// <c>ip_nonlocal_bind</c>.
+    /// </remarks>
+    /// <exception cref="ArgumentException">No interface carries <paramref name="address"/>.</exception>
+    public static void ThrowIfNotOnThisMachine(IPAddress address)
+    {
+        var carried = NetworkInterface.GetAllNetworkInterfaces()
+            .SelectMany(networkInterface => networkInterface.GetIPProperties().UnicastAddresses)
+            .Any(unicast => unicast.Address.Equals(address));
+
+        if (!carried)
+        {
+            throw new ArgumentException($"{address} is not one of this machine's IP addresses. Give an address assigned to one of its network interfaces.");
+        }
+    }
+
+    /// <summary>
+    /// Opens a connection to <paramref name="destination"/> from <paramref name="localAddress"/>,
+    /// trying each of the destination's addresses of that family in turn.
+    /// </summary>
+    public static async ValueTask<Stream> ConnectAsync(IPAddress localAddress, DnsEndPoint destination, CancellationToken cancellationToken)
+    {
+        // Only the source's own family: a socket bound to one family cannot connect to the other.
+        var remoteAddresses = await Dns.GetHostAddressesAsync(destination.Host, localAddress.AddressFamily, cancellationToken).ConfigureAwait(false);
+
+        Exception failure = new HttpRequestException(
+            $"{destination.Host} has no address that can be reached from {localAddress}, which is of the other IP version.");
+
+        // A new socket for each attempt: outside Windows, one that failed to connect cannot be reused.
+        foreach (var remoteAddress in remoteAddresses)
+        {
+            var socket = new Socket(localAddress.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+            try
+            {
+                socket.Bind(new IPEndPoint(localAddress, 0));
+                await socket.ConnectAsync(new IPEndPoint(remoteAddress, destination.Port), cancellationToken).ConfigureAwait(false);
+                return new NetworkStream(socket, ownsSocket: true);
+            }
+            catch (SocketException e)
+            {
+                socket.Dispose();
+                failure = e;
+            }
+            catch
+            {
+                socket.Dispose();
+                throw;
+            }
+        }
+
+        throw failure;
+    }
+}
