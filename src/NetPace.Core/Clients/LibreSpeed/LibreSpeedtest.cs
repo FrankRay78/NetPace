@@ -53,6 +53,10 @@ public sealed class LibreSpeedtest : SpeedTestProviderBase
     /// alone, and must be monotonic; see <see cref="TimeProvider.GetTimestamp"/>.
     /// </para>
     /// </param>
+    /// <exception cref="ArgumentException">
+    /// <see cref="NetPace.Core.Settings.SpeedTestSettings.LocalIPAddress"/> is not an address of this
+    /// machine, or is set alongside <paramref name="httpClientOverride"/>.
+    /// </exception>
     public LibreSpeedtest(LibreSpeedtestSettings? speedtestSettings = null, HttpClient? httpClientOverride = null, IDelayProvider? delayProviderOverride = null, TimeProvider? timeProviderOverride = null)
         : base(speedtestSettings ?? new LibreSpeedtestSettings(), httpClientOverride, delayProviderOverride, timeProviderOverride)
     {

@@ -43,6 +43,10 @@ public sealed class OoklaSpeedtest : SpeedTestProviderBase
     /// request outstanding at a time.
     /// </para>
     /// </param>
+    /// <exception cref="ArgumentException">
+    /// <see cref="NetPace.Core.Settings.SpeedTestSettings.LocalIPAddress"/> is not an address of this
+    /// machine, or is set alongside <paramref name="httpClientOverride"/>.
+    /// </exception>
     public OoklaSpeedtest(OoklaSpeedtestSettings? speedtestSettings = null, HttpClient? httpClientOverride = null, IDelayProvider? delayProviderOverride = null, TimeProvider? timeProviderOverride = null)
         : base(speedtestSettings ?? new OoklaSpeedtestSettings(), httpClientOverride, delayProviderOverride, timeProviderOverride)
     {

@@ -78,6 +78,12 @@ and upload speed testing.
                                                 server's sponsor.               
                                                 Not with --server-url, which    
                                                 names one server outright.      
+    \e[38;5;65m    --local-ipaddress\e[0m                       Connect from this IP address,   
+                                                one of this machine's own, to   
+                                                use one uplink of several.      
+                                                The host still decides the      
+                                                route, and name lookups are not 
+                                                made from this address.         
     \e[38;5;65m    --profile\e[0m                  \e[1;38;5;29mmedium\e[0m       Profile bundle of payload       
                                                 settings. <tiny, small, medium, 
                                                 large, mega>                    

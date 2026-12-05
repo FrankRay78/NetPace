@@ -15,7 +15,7 @@ public sealed class SpeedTestSettingsAccessor
     /// <summary>
     /// The settings to pass into the provider. Default before option binding is an Ookla run on
     /// <see cref="NetPace.Core.Profile.Medium"/> (same as <c>new OoklaSpeedtestSettings()</c>),
-    /// which is what <c>netpace servers</c> uses: it never sets this.
+    /// which is what <c>netpace servers</c> uses, setting only the local address on it.
     /// </summary>
     public SpeedTestSettings Settings { get; set; } = new OoklaSpeedtestSettings();
 }
