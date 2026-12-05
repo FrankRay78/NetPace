@@ -172,7 +172,7 @@ A log an earlier version of NetPace started keeps the byte-order mark it already
 
 Every result in both formats says which server it was measured against — `ServerLocation`, `ServerSponsor` and `ServerUrl` — so a drop in speed part-way through a long log can be told apart from a change of server.
 
-`LocalIPAddress` is this machine's local address, not its public one: typically something like `192.168.1.20` on a home network. It is never a loopback address, and is empty where the machine has no other address.
+`LocalIPAddress` is this machine's local address, not its public one: typically something like `192.168.1.20` on a home network. It is never a loopback address, and is empty where the machine has no other address, or `ERROR` where the addresses could not be read. The local and public addresses are the same only where a network interface holds the public address itself, as on some servers.
 
 #### A label for the machine: `--device-id`
 

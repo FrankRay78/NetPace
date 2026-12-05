@@ -10,7 +10,7 @@ namespace NetPace.Console;
 public interface IClientInfoProvider
 {
     /// <summary>
-    /// Returns the device's local address, not its public one.
+    /// Returns the device's local address. No public address is looked up.
     /// </summary>
     string GetLocalIPAddress();
 
@@ -30,7 +30,7 @@ public sealed class ClientInfoProvider : IClientInfoProvider
 {
     private readonly Func<IEnumerable<IPAddress>> readAddresses;
 
-    /// <summary>Reads the addresses of this machine's network interfaces.</summary>
+    /// <summary>Creates a provider that reads this machine's network interfaces.</summary>
     public ClientInfoProvider()
         : this(ReadInterfaceAddresses)
     {
@@ -106,7 +106,7 @@ public sealed class ClientInfoProvider : IClientInfoProvider
 /// </remarks>
 public sealed class ClientInfoProviderStub : IClientInfoProvider
 {
-    /// <summary>Gets or initialises the IP address returned by <see cref="GetLocalIPAddress"/>.</summary>
+    /// <summary>Gets or initialises the local address returned by <see cref="GetLocalIPAddress"/>.</summary>
     public string LocalIPAddress { get; init; } = "192.168.1.1";
 
     /// <summary>Gets or initialises the hostname returned by <see cref="GetHostname"/>.</summary>

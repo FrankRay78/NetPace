@@ -2,7 +2,7 @@
 
 **Intent:** Stop the CSV column and JSON field holding the machine's local address being read as the public one, by naming it `LocalIPAddress` before 1.0 freezes field names.
 
-**Behaviour:** See [issue #643](https://github.com/FrankRay78/NetPace/issues/643), which holds the reasoning in its confirmed decisions.
+**Behaviour:** See [issue #643](https://github.com/FrankRay78/NetPace/issues/643), which holds the reasoning.
 
 **Constraints:** `LocalIPAddress` is an interface contract. It never holds a loopback address, and stays empty where the machine has no other. Reporting a public address would need a field of its own.
 

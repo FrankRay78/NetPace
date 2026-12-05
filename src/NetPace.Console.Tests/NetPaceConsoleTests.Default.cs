@@ -9,7 +9,7 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Default_Output()
         {
-            // SCENARIO: Default rich terminal output does not include LocalIPAddress or Hostname
+            // SCENARIO: Default output does not include LocalIPAddress or Hostname
 
             // Given
             var services = new ServiceCollection();

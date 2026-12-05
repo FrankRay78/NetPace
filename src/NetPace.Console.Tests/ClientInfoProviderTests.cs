@@ -7,7 +7,7 @@ public sealed class ClientInfoProviderTests
     [Fact]
     public void GetLocalIPAddress_ReturnsNonNullNonErrorString()
     {
-        // SCENARIO: First available IPv4 address is returned when device has IPv4 interfaces
+        // SCENARIO: First non-loopback IPv4 address is returned when device has IPv4 interfaces
 
         // Given
         var provider = new ClientInfoProvider();
@@ -26,6 +26,7 @@ public sealed class ClientInfoProviderTests
     [InlineData("192.168.1.20", "2001:db8::1", "192.168.1.20")]
     [InlineData("192.168.1.20", "192.168.1.20", "10.0.0.5")]
     [InlineData("2001:db8::1", "127.0.0.1", "::1", "2001:db8::1")]
+    [InlineData("2001:db8::1", "::1", "2001:db8::1", "fe80::1")]
     [InlineData("", "127.0.0.1", "::1")]
     [InlineData("", "::ffff:127.0.0.1")]
     [InlineData("")]
