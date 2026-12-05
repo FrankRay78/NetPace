@@ -67,8 +67,10 @@ public sealed partial class NetPaceConsoleTests
             }
         }
 
-        [Fact]
-        public async Task AnAddressNotOnThisMachine_IsRefusedBeforeAnyTestRuns()
+        [Theory]
+        [InlineData(NotOnThisMachine)]
+        [InlineData("::1%nosuchinterface")]
+        public async Task AnAddressNotOnThisMachine_IsRefusedBeforeAnyTestRuns(string value)
         {
             // SCENARIO: An address that is not on this machine is refused
 
@@ -76,13 +78,13 @@ public sealed partial class NetPaceConsoleTests
             using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
 
             // When
-            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", NotOnThisMachine]);
+            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", value]);
 
             // Then
             Assert.Equal(1, result.ExitCode);
             Assert.Empty(result.Output);
             Assert.Empty(server.Requests);
-            Assert.Contains(NotOnThisMachine, result.ErrorOutput);
+            Assert.Contains(value, result.ErrorOutput);
         }
 
         [Theory]
@@ -91,7 +93,6 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("192.168.1")]
         [InlineData("5")]
         [InlineData("[::1]:80")]
-        [InlineData("::1%nosuchinterface")]
         public async Task AValueThatIsNotAnIPAddress_IsAUsageError(string value)
         {
             // Given
@@ -187,6 +188,7 @@ public sealed partial class NetPaceConsoleTests
 
         [Theory]
         [InlineData(NotOnThisMachine, 1)]
+        [InlineData("::1%nosuchinterface", 1)]
         [InlineData("eth0", 2)]
         public async Task Servers_RefusesAnUnusableAddressAsASpeedTestDoes(string value, int exitCode)
         {

@@ -481,6 +481,7 @@ public static class Program
                 // it. Why the file is a fault rather than a usage error:
                 // docs/change-intent-records/2026-11-26-each-outcome-exits-with-its-own-code.md
                 settings = settings with { ListedServers = ServerFileReader.Read(settings.ServerFile) };
+                LocalIPAddressOption.ThrowIfZoneIsNotOnThisMachine(parseResult.GetResult(localIPAddressOption));
 
                 // Build the provider's settings from --provider, --profile and the per-cap
                 // overrides. The settings accessor is the test seam: production resolves the
@@ -732,6 +733,8 @@ public static class Program
                     Fastest = parseResult.GetValue(fastestOption),
                     LocalIPAddress = parseResult.GetValue(localIPAddressOption)
                 };
+
+                LocalIPAddressOption.ThrowIfZoneIsNotOnThisMachine(parseResult.GetResult(localIPAddressOption));
 
                 // Ahead of resolving the speed test service, which is built from these settings.
                 var accessor = serviceProvider.GetRequiredService<SpeedTestSettingsAccessor>();

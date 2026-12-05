@@ -42,10 +42,18 @@ internal static class LocalIPAddressBinding
     /// </summary>
     public static async ValueTask<Stream> ConnectAsync(IPAddress localAddress, DnsEndPoint destination, CancellationToken cancellationToken)
     {
+        var resolved = await Dns.GetHostAddressesAsync(destination.Host, cancellationToken).ConfigureAwait(false);
+        return await ConnectAsync(localAddress, resolved, destination, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The same, with the destination's addresses already looked up, which lets a test supply them.
+    /// </summary>
+    internal static async ValueTask<Stream> ConnectAsync(IPAddress localAddress, IPAddress[] resolved, DnsEndPoint destination, CancellationToken cancellationToken)
+    {
         // A socket bound to one family cannot connect to the other. Filtered after the lookup, which,
         // asked for one family, reports a name that only has the other as not found.
-        var remoteAddresses = (await Dns.GetHostAddressesAsync(destination.Host, cancellationToken).ConfigureAwait(false))
-            .Where(address => address.AddressFamily == localAddress.AddressFamily);
+        var remoteAddresses = resolved.Where(address => address.AddressFamily == localAddress.AddressFamily);
 
         Exception failure = new HttpRequestException(
             $"{destination.Host} has no address that can be reached from {localAddress}, which is of the other IP version.");

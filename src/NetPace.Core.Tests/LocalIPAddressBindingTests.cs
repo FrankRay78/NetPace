@@ -99,11 +99,74 @@ public sealed class LocalIPAddressBindingTests
         var speedtest = new OoklaSpeedtest(Ookla(localAddress));
 
         // When
-        await speedtest.GetServerLatencyAsync(server.OoklaUrl);
+        var failure = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server.OoklaUrl));
+
+        // Then nothing arrives from any other address. A host may also refuse to route this source
+        // to a loopback server, as Windows is expected to; Linux does not.
+        server.Requests.ShouldAllBe(request => request.ClientAddress.Equals(localAddress));
+        if (OperatingSystem.IsLinux())
+        {
+            failure.ShouldBeNull();
+            server.Requests.ShouldNotBeEmpty();
+        }
+        else if (failure is not null)
+        {
+            failure.ShouldBeOfType<HttpRequestException>();
+        }
+    }
+
+    // An IPv6 source cannot reach an IPv4 server, so any request that arrives left unbound. Each
+    // phase is called on its own, so that one failing does not keep the next from being tried.
+    [Fact]
+    public async Task OoklaSpeedtest_ServerTheLocalAddressCannotReach_SendsNoPhaseFromAnotherAddress()
+    {
+        // Given
+        using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
+        var speedtest = new OoklaSpeedtest(Ookla(IPAddress.IPv6Loopback) with { ServersUrl = server.ServersUrl });
+        var target = new Server { Url = server.OoklaUrl, Sponsor = Server.UnknownSponsor };
+
+        // When
+        await Record.ExceptionAsync(() => speedtest.GetServersAsync());
+        await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([target]));
+        await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(target));
+        await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(target));
+        await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(target));
 
         // Then
-        server.Requests.ShouldNotBeEmpty();
-        server.Requests.ShouldAllBe(request => request.ClientAddress.Equals(localAddress));
+        server.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task LibreSpeedtest_ServerTheLocalAddressCannotReach_SendsNoPhaseFromAnotherAddress()
+    {
+        // Given
+        using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
+        var speedtest = new LibreSpeedtest(LibreSpeed(IPAddress.IPv6Loopback));
+        var target = new Server { Url = server.Url, Sponsor = Server.UnknownSponsor };
+
+        // When
+        await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([target]));
+        await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(target));
+        await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(target));
+        await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(target));
+
+        // Then
+        server.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task ConnectAsync_FirstAddressCannotBeReached_ConnectsToTheNext()
+    {
+        // Given a name with two addresses, the first being one no TCP connection can be made to.
+        using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
+        IPAddress[] resolved = [IPAddress.Broadcast, IPAddress.Loopback];
+
+        // When
+        await using var stream = await LocalIPAddressBinding.ConnectAsync(
+            IPAddress.Loopback, resolved, new DnsEndPoint("two.invalid", server.Port), CancellationToken.None);
+
+        // Then
+        stream.ShouldBeOfType<NetworkStream>().Socket.RemoteEndPoint.ShouldBe(new IPEndPoint(IPAddress.Loopback, server.Port));
     }
 
     [Fact]
