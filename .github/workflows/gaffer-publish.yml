@@ -1,0 +1,47 @@
+name: Gaffer Publish
+
+# When a pull request from a branch of this repository closes, merged or not, puts the records kept
+# for it into its description: the findings table and the cost table (gaffer's docs/chain.md → *The
+# record*). The records come from the chain, through gaffer-record.yml, and from review-pr.yml and
+# review-followup.yml. Reopening does nothing; a later close rebuilds the tables. A pull request
+# with no records is left as it is. scripts/pr-review-costs.sh reads the cost table from there.
+#
+# `pull_request_target`, because GitHub starts no `pull_request` run on a pull request with a merge
+# conflict, and an abandoned one often has one. It is safe only while this job checks out and runs
+# nothing of the pull request's: it holds a write token. The script comes from gaffer's main. A
+# failed run changes nothing else, and can be re-run from the Actions tab for 30 days, while the
+# records last.
+# Rationale: docs/change-intent-records/2026-12-05-review-costs-are-published-when-a-pr-closes.md
+
+on:
+  pull_request_target:
+    types: [closed]
+
+jobs:
+  publish:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # review-pr.yml's and review-followup.yml's group, with the queue kept, so a review in flight
+    # posts and keeps its record before the tables are written.
+    concurrency:
+      group: review-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Load gaffer from its main
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+
+      - name: Publish the records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/gaffer/chain/pr-record.sh" publish "$PR_URL"
