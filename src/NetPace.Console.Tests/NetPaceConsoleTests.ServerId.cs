@@ -148,6 +148,22 @@ public sealed partial class NetPaceConsoleTests
             Assert.Contains("netpace servers", result.ErrorOutput, StringComparison.Ordinal);
         }
 
+        [Fact]
+        public async Task ServerId_NotInTheNearbyListAtATerminal_RunsNoTestAndExitsOne()
+        {
+            // Given
+            var (mock, calls) = Tester();
+
+            // When
+            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-id", "9999"]);
+
+            // Then the server is looked for behind the spinner and the run still ends as the
+            // operational fault it is.
+            Assert.Equal(1, result.ExitCode);
+            Assert.Equal(["discover"], calls);
+            Assert.Contains("9999", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
         [Theory]
         [InlineData("--loop", "--fail-on", "total")]
         [InlineData("--count", "3", "--csv")]

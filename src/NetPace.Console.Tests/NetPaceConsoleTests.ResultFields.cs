@@ -358,9 +358,16 @@ public sealed partial class NetPaceConsoleTests
             await System.IO.File.WriteAllTextAsync(serverFile, """[{ "url": "http://test1.com", "id": 1234 }]""");
             string[] run = ["--device-id", "kitchen-pi", "--server-file", serverFile];
 
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. run]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. run]);
-            System.IO.File.Delete(serverFile);
+            TestResult csv, json;
+            try
+            {
+                csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. run]);
+                json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. run]);
+            }
+            finally
+            {
+                System.IO.File.Delete(serverFile);
+            }
 
             // Then the two carry exactly the same field names, so a field reaching only one of them
             // fails here rather than reaching a user.

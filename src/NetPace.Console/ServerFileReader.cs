@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using NetPace.Core;
 
@@ -172,7 +173,7 @@ internal static class ServerFileReader
         // The kind is checked first because TryGetInt32 throws on anything but a number.
         if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt32(out var value))
         {
-            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number from {int.MinValue} to {int.MaxValue}. Write it without quotes, as {IdExample}.");
+            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number from {int.MinValue.ToString(CultureInfo.InvariantCulture)} to {int.MaxValue.ToString(CultureInfo.InvariantCulture)}. Write it without quotes, as {IdExample}.");
         }
 
         return value;

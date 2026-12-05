@@ -22,7 +22,7 @@ internal static class ServerIdOption
         // NumberStyles.None is what refuses a sign and surrounding whitespace.
         if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int id) || id < 1)
         {
-            result.AddError($"{optionName} must be a server ID, a whole number such as 1234, but was '{value}'. Run 'netpace servers' to see the IDs.");
+            result.AddError($"{optionName} must be a server ID, a whole number of 1 or more such as 1234, but was '{value}'. Run 'netpace servers' to see the IDs.");
             return null;
         }
 

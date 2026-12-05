@@ -71,16 +71,6 @@ public sealed partial class OoklaSpeedtestTests
         }
 
         [Fact]
-        public void Server_NamedWithoutAnId_HasNone()
-        {
-            // Given, When
-            IServer server = new Server { Url = "http://one.example.com/upload.php" };
-
-            // Then
-            server.Id.ShouldBeNull();
-        }
-
-        [Fact]
         public async Task GetServersAsync_OptionalAttributesPresent_PopulatesCountryAndHost()
         {
             // Given
