@@ -311,6 +311,11 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("[{ \"url\": \"http://a.example/\", \"name\": 5 }]", "something other than text")]
         [InlineData("[{ \"url\": \"http://a.example/\", \"name\": null }]", "something other than text")]
         [InlineData("[{ \"url\": \"http://a.example/\", \"name\": \"A\", \"name\": \"B\" }]", "more than once")]
+        [InlineData("[{ \"url\": \"http://a.example/\", \"id\": \"1234\" }]", "\"id\" as something other than a whole number")]
+        [InlineData("[{ \"url\": \"http://a.example/\", \"id\": 1.5 }]", "\"id\" as something other than a whole number")]
+        [InlineData("[{ \"url\": \"http://a.example/\", \"id\": null }]", "\"id\" as something other than a whole number")]
+        [InlineData("[{ \"url\": \"http://a.example/\", \"id\": 99999999999 }]", "\"id\" as something other than a whole number")]
+        [InlineData("[{ \"url\": \"http://a.example/\", \"id\": 1, \"id\": 2 }]", "\"id\" more than once")]
         public async Task AMalformedServerFile_FailsTheRunBeforeAnythingIsContacted(string json, string cause)
         {
             // Given a file that is not a list of server entries: empty, not JSON, not a list, or a
@@ -550,6 +555,50 @@ public sealed partial class NetPaceConsoleTests
             // Then the run goes ahead rather than being refused for having no server named.
             Assert.Equal(0, result.ExitCode);
             Assert.Contains("http://pi.local:8080/", result.Output, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData(1234)]
+        [InlineData(0)]
+        public async Task AnEntrysId_IsRecordedAsWrittenWithoutLookingAnythingUp(int id)
+        {
+            // Given a file whose entry gives an ID of the user's own choosing.
+            using var file = new TempServerFile($$"""[{ "url": "http://listed1.example/", "id": {{id}} }]""");
+
+            var (mock, _, discoveries) = TesterRanking(_ => 11);
+
+            // When
+            var csv = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path]);
+            var json = await HostOf(mock).RunAsync(["--json", "--server-file", file.Path]);
+
+            // Then both formats record it, and Ookla's list was never asked about it.
+            Assert.Equal(0, csv.ExitCode);
+            Assert.Empty(discoveries);
+            Assert.Equal(
+                id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                CsvOutput.Field(CsvOutput.Records(csv.Output), "ServerId"));
+            Assert.Contains($"\"ServerId\":{id},", json.Output, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task ALibreSpeedRun_RefusesAnEntryGivingAnId()
+        {
+            // Given a LibreSpeed server given an ID, which only an Ookla server may carry.
+            using var file = new TempServerFile(
+                """
+                [{ "url": "http://pi.local:8080/", "id": 1234 }]
+                """);
+
+            var (host, serviceCalls) = HostRecordingEverything();
+
+            // When
+            var result = await host.RunAsync(["--csv", "--provider", "librespeed", "--server-file", file.Path]);
+
+            // Then it is refused as any other wrong field is.
+            Assert.Empty(serviceCalls);
+            Assert.Equal(1, result.ExitCode);
+            Assert.Contains(file.Path, result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("the field \"id\"", result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Fact]

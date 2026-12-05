@@ -48,8 +48,8 @@ public sealed class DefaultConsoleWriter(ILiveDisplayRefresh liveDisplayRefresh,
         }
 
         // Choose the server first, so the screen can name it before the first probe answers. The
-        // spinner covers the wait, and is skipped where the user named the server and there was
-        // nothing to choose.
+        // spinner covers the wait, and is skipped where the user named the server by URL, which
+        // leaves nothing to wait for.
         var chosen = string.IsNullOrEmpty(settings.ServerUrl)
             ? await ChooseWithSpinnerAsync(animating, speedTestClient, settings, recorder, cancellationToken, timeLimitToken)
             : await ServerSelector.ChooseServerAsync(speedTestClient, settings, recorder, cancellationToken, timeLimitToken);

@@ -127,7 +127,7 @@ OPTIONS:
         --simple                                Display the result as one named line per figure: Ping, Download, Upload.
                                                 Ideal for batch scripts and line-based parsing.
         --no-latency                            Do not perform latency test.
-                                                When used without --server-url, the first server listed is selected.
+                                                When used without --server-url or --server-id, the first server listed is selected.
         --no-download                           Do not perform download test.
         --no-upload                             Do not perform upload test.
         --provider                 ookla        The kind of server to test against. <ookla, librespeed>
@@ -135,9 +135,12 @@ OPTIONS:
         --server-url                            The URL of a specific speed test server.
                                                 'netpace servers -l' will return your nearest servers.
                                                 With --provider librespeed, the address LibreSpeed is installed at.
+        --server-id                             The ID of an Ookla server to test against, from the nearby list 'netpace servers' shows.
+                                                Not with --server-url, --server-file or --provider librespeed.
         --server-file                           A JSON file listing the servers to choose from, in place of Ookla's nearby list.
                                                 Each entry gives a 'url' and an optional 'name', shown as the server's sponsor.
-                                                Not with --server-url, which names one server outright.
+                                                An Ookla entry may also give a numeric 'id' of your choosing, recorded in CSV and JSON.
+                                                Not with --server-url or --server-id, which each name one server outright.
         --profile                  medium       Profile bundle of payload settings. <tiny, small, medium, large, mega>
         --downloadsize                          Stop the download test after this many megabytes (IEC MiB).
         --uploadsize                            Stop the upload test after this many megabytes (IEC MiB).

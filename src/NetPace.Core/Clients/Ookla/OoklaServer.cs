@@ -6,9 +6,10 @@ namespace NetPace.Core.Clients.Ookla;
 public sealed class OoklaServer : IServer
 {
     /// <summary>
-    /// Gets or sets the unique identifier for this Ookla server.
+    /// Gets or sets Ookla's unique identifier for this server. Every server read from Ookla's list
+    /// has one; it is <see langword="null"/> only on an instance constructed without it.
     /// </summary>
-    public int Id { get; set; }
+    public int? Id { get; set; }
 
     /// <inheritdoc/>
     public string Location { get; set; } = string.Empty;
