@@ -2,7 +2,7 @@
 
 **Intent:** Let a machine with more than one uplink test over the one the user picks.
 
-**Behaviour:** See [issue #636](https://github.com/FrankRay78/NetPace/issues/636), whose confirmed decisions give the reasoning for the option name, the exit codes, the library setting and unbound name lookups.
+**Behaviour:** See [issue #636](https://github.com/FrankRay78/NetPace/issues/636), whose confirmed decisions record the option name, the exit codes, the library setting and unbound name lookups.
 
 **Constraints:**
 

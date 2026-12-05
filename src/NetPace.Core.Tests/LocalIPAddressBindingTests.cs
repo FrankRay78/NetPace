@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using NetPace.Core.Clients.LibreSpeed;
 using NetPace.Core.Clients.Ookla;
 using NetPace.Core.Settings;
@@ -8,7 +10,7 @@ namespace NetPace.Core.Tests;
 
 /// <summary>
 /// <see cref="SpeedTestSettings.LocalIPAddress"/>: a provider given one sends its traffic from it,
-/// and one it cannot send from is refused as the provider is built.
+/// and one not on this machine is refused as the provider is built.
 /// </summary>
 public sealed class LocalIPAddressBindingTests
 {
@@ -82,6 +84,44 @@ public sealed class LocalIPAddressBindingTests
     }
 
     [Fact]
+    public async Task GetServerLatencyAsync_SourceTheHostWouldNotPick_ConnectsFromIt()
+    {
+        // SCENARIO: Each uplink is tested separately
+
+        // Given a source other than the one the host picks unasked for a loopback server, without
+        // which an unbound connection would pass too.
+        var localAddress = NetworkInterface.GetAllNetworkInterfaces()
+            .Where(networkInterface => networkInterface.OperationalStatus == OperationalStatus.Up && networkInterface.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+            .SelectMany(networkInterface => networkInterface.GetIPProperties().UnicastAddresses)
+            .Select(unicast => unicast.Address)
+            .First(address => address.AddressFamily == AddressFamily.InterNetwork);
+        using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
+        var speedtest = new OoklaSpeedtest(Ookla(localAddress));
+
+        // When
+        await speedtest.GetServerLatencyAsync(server.OoklaUrl);
+
+        // Then
+        server.Requests.ShouldNotBeEmpty();
+        server.Requests.ShouldAllBe(request => request.ClientAddress.Equals(localAddress));
+    }
+
+    [Fact]
+    public async Task GetServerLatencyAsync_ConnectionRefused_FailsWithTheSocketError()
+    {
+        // Given a port nothing is listening on.
+        var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
+        server.Dispose();
+        var speedtest = new OoklaSpeedtest(Ookla(IPAddress.Loopback));
+
+        // When
+        var failure = await Should.ThrowAsync<HttpRequestException>(() => speedtest.GetServerLatencyAsync(server.OoklaUrl));
+
+        // Then
+        failure.GetBaseException().ShouldBeOfType<SocketException>();
+    }
+
+    [Fact]
     public async Task GetServerLatencyAsync_ServerNamedByHostName_ConnectsFromTheLocalAddress()
     {
         // Given a name rather than an address, which has to be resolved before it can be reached.
@@ -108,12 +148,15 @@ public sealed class LocalIPAddressBindingTests
         server.Requests.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task GetServerLatencyAsync_ThroughAProxy_ConnectsToTheProxyFromTheLocalAddress()
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData(null)]
+    public async Task GetServerLatencyAsync_ThroughAProxy_ConnectsToTheProxy(string? address)
     {
         // Given the loopback server standing in for a proxy in front of a host that does not exist.
         using var proxy = new LoopbackSpeedTestServer(IPAddress.Loopback);
-        var speedtest = new OoklaSpeedtest(Ookla(IPAddress.Loopback) with { UseProxy = true, ProxyAddress = new Uri(proxy.Url) });
+        var localAddress = address is null ? null : IPAddress.Parse(address);
+        var speedtest = new OoklaSpeedtest(Ookla(localAddress) with { UseProxy = true, ProxyAddress = new Uri(proxy.Url) });
 
         // When
         await speedtest.GetServerLatencyAsync("http://speedtest.invalid/speedtest/upload.php");
@@ -136,6 +179,13 @@ public sealed class LocalIPAddressBindingTests
         // When / Then
         Should.Throw<ArgumentException>(() => new OoklaSpeedtest(Ookla(localAddress))).Message.ShouldContain(address);
         Should.Throw<ArgumentException>(() => new LibreSpeedtest(LibreSpeed(localAddress))).Message.ShouldContain(address);
+    }
+
+    [Fact]
+    public void Constructor_LinkLocalAddressWithoutItsZone_SaysAZoneIsNeeded()
+    {
+        // When / Then
+        Should.Throw<ArgumentException>(() => new OoklaSpeedtest(Ookla(IPAddress.Parse("fe80::1")))).Message.ShouldContain("zone");
     }
 
     [Fact]

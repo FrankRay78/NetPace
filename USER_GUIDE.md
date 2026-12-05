@@ -898,7 +898,7 @@ Each kind of non-zero outcome has a code of its own, so a cron line or a monitor
 | `3` | A `--min-download`, `--min-upload` or `--max-latency` target was missed |
 | `4` | `--fail-on` was triggered by a failed measurement, or by a measurement that never ran |
 
-What separates `1` from `2` is whether the command line alone decides it. A refusal you would get on any machine for the same arguments is a usage error. A failure that depends on what the run met, a file system or a permission, is an operational fault.
+What separates `1` from `2` is whether the command line alone decides it. A refusal you would get on any machine for the same arguments is a usage error. A failure that depends on what the run met, a file system, a permission or the machine's addresses, is an operational fault.
 
 Where more than one applies to a run, the most serious is reported: a usage error (`2`) over an operational fault (`1`) over a `--fail-on` trigger (`4`) over a missed target (`3`). A usage error is decided before any test, so it is reported ahead of an operational fault the run would otherwise have met: a command line that is refused on its own terms and also names an unreadable `--server-file` exits `2`.
 

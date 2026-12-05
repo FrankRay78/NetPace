@@ -16,18 +16,13 @@ internal static class LocalIPAddressOption
     /// Reads the option's value, reporting one that is not an IP address. Whether this machine
     /// carries the address is the provider's check, made as it is built.
     /// </summary>
-    /// <param name="result">The argument result the parser is handed, holding the token typed.</param>
-    /// <returns>The address given, or <see langword="null"/> where the value was refused.</returns>
     public static IPAddress? Parse(ArgumentResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
 
         string value = result.Tokens.Count > 0 ? result.Tokens[0].Value : string.Empty;
 
-        // TryParse alone also reads "5" or "192.168.1" as an IPv4 address nobody typed, and drops
-        // the port from "[::1]:80".
-        if (IPAddress.TryParse(value, out var address) &&
-            (address.AddressFamily == AddressFamily.InterNetwork ? address.ToString() == value : !value.StartsWith('[')))
+        if (IPAddress.TryParse(value, out var address) && IsAddressAsTyped(address, value))
         {
             return address;
         }
@@ -36,12 +31,21 @@ internal static class LocalIPAddressOption
         return null;
     }
 
+    // TryParse alone also reads "5" or "192.168.1" as an IPv4 address nobody typed, drops the
+    // port from "[::1]:80", and drops a zone that names no interface.
+    private static bool IsAddressAsTyped(IPAddress address, string value)
+    {
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            return address.ToString() == value;
+        }
+
+        return !value.StartsWith('[') && (address.ScopeId != 0 || !value.Contains('%'));
+    }
+
     /// <summary>
-    /// An error line that names the address the run was connecting from, so a failure caused by
-    /// the choice of address can be told from one that is not.
+    /// An error line that names the address the run was connecting from, where one was given.
     /// </summary>
-    /// <param name="message">The error line the run would write.</param>
-    /// <param name="localAddress">The address the run was given, if any.</param>
     public static string NameOnError(string message, IPAddress? localAddress) =>
         localAddress is null ? message : $"{message} (local address {localAddress})";
 }

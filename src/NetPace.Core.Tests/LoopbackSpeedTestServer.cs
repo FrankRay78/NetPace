@@ -13,12 +13,11 @@ public sealed record ReceivedRequest(string Method, string Target, IPAddress Cli
 
 /// <summary>
 /// An in-process speed test server on a loopback address, answering both the Ookla and the
-/// LibreSpeed endpoints and recording where every connection came from. Real sockets, because the
-/// address a connection leaves from is not something a mocked HTTP handler can see.
+/// LibreSpeed endpoints and recording where each completed request came from. Real sockets, because
+/// the address a connection leaves from is not something a mocked HTTP handler can see.
 /// </summary>
 /// <remarks>
-/// Also linked into <c>NetPace.Console.Tests</c>. Each connection carries one request, so every
-/// request is its own connection.
+/// Also linked into <c>NetPace.Console.Tests</c>. Each connection carries one request.
 /// </remarks>
 public sealed class LoopbackSpeedTestServer : IDisposable
 {
@@ -128,9 +127,21 @@ public sealed class LoopbackSpeedTestServer : IDisposable
 
     private string BodyFor(string method, string target)
     {
-        if (method == "POST") return string.Empty;
-        if (target.Contains("latency.txt", StringComparison.Ordinal)) return "test=test\n";
-        if (target.Contains("empty.php", StringComparison.Ordinal)) return string.Empty;
+        if (method == "POST")
+        {
+            return string.Empty;
+        }
+
+        if (target.Contains("latency.txt", StringComparison.Ordinal))
+        {
+            return "test=test\n";
+        }
+
+        if (target.Contains("empty.php", StringComparison.Ordinal))
+        {
+            return string.Empty;
+        }
+
         if (target.Contains("servers.xml", StringComparison.Ordinal))
         {
             return $"""<settings><servers><server id="1" name="Here" sponsor="Loopback" url="{OoklaUrl}" lat="0" lon="0" /></servers></settings>""";

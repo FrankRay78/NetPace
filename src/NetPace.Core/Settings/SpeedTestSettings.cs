@@ -4,8 +4,8 @@ namespace NetPace.Core.Settings;
 
 /// <summary>
 /// The configuration every speed test provider shares: how latency is measured, how candidate
-/// servers are screened, how much data each phase may move and at what concurrency, and which
-/// proxy to go through.
+/// servers are screened, how much data each phase may move and at what concurrency, which
+/// proxy to go through, and which local address to connect from.
 /// </summary>
 /// <remarks>
 /// A provider's own settings record derives from this and adds what only that provider's protocol
@@ -46,16 +46,15 @@ public abstract record SpeedTestSettings
     public UploadTestSettings UploadTest { get; init; }
 
     /// <summary>
-    /// Gets the address of this machine that every connection of the provider is made from, which
-    /// selects the uplink on a machine with more than one. <see langword="null"/>, the default,
-    /// leaves the choice to the host.
+    /// Gets the address of this machine that every connection of the provider is made from.
+    /// <see langword="null"/>, the default, leaves the choice to the host.
     /// </summary>
     /// <remarks>
     /// <para>
     /// It must be an address one of this machine's network interfaces carries, which the provider
     /// checks as it is constructed. An IPv6 link-local address needs its zone, such as
-    /// <c>fe80::1%2</c>. The provider connects only to addresses of the same family, so an IPv4
-    /// source cannot reach a server that only has an IPv6 address.
+    /// <c>fe80::1%2</c>. The provider connects only to addresses of the same family, so without a
+    /// proxy an IPv4 source cannot reach a server that only has an IPv6 address.
     /// </para>
     /// <para>
     /// With a proxy, it is the connection to the proxy that is made from this address. Name lookups

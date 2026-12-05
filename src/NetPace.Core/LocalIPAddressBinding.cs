@@ -29,7 +29,10 @@ internal static class LocalIPAddressBinding
 
         if (!carried)
         {
-            throw new ArgumentException($"{address} is not one of this machine's IP addresses. Give an address assigned to one of its network interfaces.");
+            var remedy = address.IsIPv6LinkLocal && address.ScopeId == 0
+                ? "A link-local address needs its zone, such as fe80::1%2."
+                : "Give an address assigned to one of its network interfaces.";
+            throw new ArgumentException($"{address} is not one of this machine's IP addresses. {remedy}");
         }
     }
 
@@ -39,8 +42,10 @@ internal static class LocalIPAddressBinding
     /// </summary>
     public static async ValueTask<Stream> ConnectAsync(IPAddress localAddress, DnsEndPoint destination, CancellationToken cancellationToken)
     {
-        // Only the source's own family: a socket bound to one family cannot connect to the other.
-        var remoteAddresses = await Dns.GetHostAddressesAsync(destination.Host, localAddress.AddressFamily, cancellationToken).ConfigureAwait(false);
+        // A socket bound to one family cannot connect to the other. Filtered after the lookup, which,
+        // asked for one family, reports a name that only has the other as not found.
+        var remoteAddresses = (await Dns.GetHostAddressesAsync(destination.Host, cancellationToken).ConfigureAwait(false))
+            .Where(address => address.AddressFamily == localAddress.AddressFamily);
 
         Exception failure = new HttpRequestException(
             $"{destination.Host} has no address that can be reached from {localAddress}, which is of the other IP version.");

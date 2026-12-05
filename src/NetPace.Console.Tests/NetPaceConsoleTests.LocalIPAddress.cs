@@ -91,6 +91,7 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("192.168.1")]
         [InlineData("5")]
         [InlineData("[::1]:80")]
+        [InlineData("::1%nosuchinterface")]
         public async Task AValueThatIsNotAnIPAddress_IsAUsageError(string value)
         {
             // Given
@@ -179,7 +180,7 @@ public sealed partial class NetPaceConsoleTests
             // When
             var result = await GetCommandLineTestHost(services).RunAsync([first, second, third]);
 
-            // Then the list is fetched from that address, never silently from another.
+            // Then the provider's settings carry the address.
             Assert.Equal(0, result.ExitCode);
             Assert.Equal(IPAddress.Parse("10.9.8.7"), accessor.Settings.LocalIPAddress);
         }
