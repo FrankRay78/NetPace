@@ -186,9 +186,9 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Should_Not_Include_IPAddress_Or_Hostname_In_Simple_Output()
+        public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Simple_Output()
         {
-            // SCENARIO: Minimal output does not include IPAddress or Hostname
+            // SCENARIO: Minimal output does not include LocalIPAddress or Hostname
 
             // Given
             var services = StubServices();
@@ -204,7 +204,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Should_Not_Include_IPAddress_Or_Hostname_In_Simple_Output_With_Stub_Providing_Error_Values()
+        public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Simple_Output_With_Stub_Providing_Error_Values()
         {
             // SCENARIO: Minimal output remains clean even when IClientInfoProvider reports ERROR values
 

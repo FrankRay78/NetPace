@@ -10,9 +10,9 @@ namespace NetPace.Console;
 public interface IClientInfoProvider
 {
     /// <summary>
-    /// Returns the device's IP address.
+    /// Returns the device's local address, not its public one.
     /// </summary>
-    string GetIPAddress();
+    string GetLocalIPAddress();
 
     /// <summary>
     /// Returns the device hostname.
@@ -28,28 +28,41 @@ public interface IClientInfoProvider
 /// </remarks>
 public sealed class ClientInfoProvider : IClientInfoProvider
 {
+    private readonly Func<IEnumerable<IPAddress>> readAddresses;
+
+    /// <summary>Reads the addresses of this machine's network interfaces.</summary>
+    public ClientInfoProvider()
+        : this(ReadInterfaceAddresses)
+    {
+    }
+
+    internal ClientInfoProvider(Func<IEnumerable<IPAddress>> readAddresses)
+    {
+        this.readAddresses = readAddresses;
+    }
+
     /// <inheritdoc />
     /// <remarks>
-    /// Returns the first available IPv4 address; falls back to the first available IPv6 address;
-    /// returns an empty string if no unicast addresses are found; returns <c>"ERROR"</c>
+    /// Returns the first IPv4 address that is not loopback; falls back to the first such IPv6
+    /// address; returns an empty string if there is neither; returns <c>"ERROR"</c>
     /// if an exception occurs during retrieval.
     /// </remarks>
-    public string GetIPAddress()
+    public string GetLocalIPAddress()
     {
         try
         {
             string? ipv6Address = null;
 
-            foreach (var iface in NetworkInterface.GetAllNetworkInterfaces())
+            foreach (var address in readAddresses())
             {
-                foreach (var unicast in iface.GetIPProperties().UnicastAddresses)
-                {
-                    if (unicast.Address.AddressFamily == AddressFamily.InterNetwork)
-                        return unicast.Address.ToString();
+                if (IPAddress.IsLoopback(address))
+                    continue;
 
-                    if (ipv6Address is null && unicast.Address.AddressFamily == AddressFamily.InterNetworkV6)
-                        ipv6Address = unicast.Address.ToString();
-                }
+                if (address.AddressFamily == AddressFamily.InterNetwork)
+                    return address.ToString();
+
+                if (ipv6Address is null && address.AddressFamily == AddressFamily.InterNetworkV6)
+                    ipv6Address = address.ToString();
             }
 
             return ipv6Address ?? string.Empty;
@@ -59,6 +72,11 @@ public sealed class ClientInfoProvider : IClientInfoProvider
             return "ERROR";
         }
     }
+
+    private static IEnumerable<IPAddress> ReadInterfaceAddresses() =>
+        NetworkInterface.GetAllNetworkInterfaces()
+            .SelectMany(iface => iface.GetIPProperties().UnicastAddresses)
+            .Select(unicast => unicast.Address);
 
     /// <inheritdoc />
     /// <remarks>
@@ -83,19 +101,19 @@ public sealed class ClientInfoProvider : IClientInfoProvider
 /// Test stub implementation of <see cref="IClientInfoProvider"/> that returns deterministic values.
 /// </summary>
 /// <remarks>
-/// Configure <see cref="IPAddress"/> and <see cref="Hostname"/> via <c>init</c> setters to simulate
+/// Configure <see cref="LocalIPAddress"/> and <see cref="Hostname"/> via <c>init</c> setters to simulate
 /// different device identity scenarios in unit tests.
 /// </remarks>
 public sealed class ClientInfoProviderStub : IClientInfoProvider
 {
-    /// <summary>Gets or initialises the IP address returned by <see cref="GetIPAddress"/>.</summary>
-    public string IPAddress { get; init; } = "192.168.1.1";
+    /// <summary>Gets or initialises the IP address returned by <see cref="GetLocalIPAddress"/>.</summary>
+    public string LocalIPAddress { get; init; } = "192.168.1.1";
 
     /// <summary>Gets or initialises the hostname returned by <see cref="GetHostname"/>.</summary>
     public string Hostname { get; init; } = "test-host";
 
     /// <inheritdoc />
-    public string GetIPAddress() => IPAddress;
+    public string GetLocalIPAddress() => LocalIPAddress;
 
     /// <inheritdoc />
     public string GetHostname() => Hostname;
@@ -108,7 +126,7 @@ public sealed class ClientInfoProviderStub : IClientInfoProvider
 public sealed class ClientInfoProviderErrorStub : IClientInfoProvider
 {
     /// <inheritdoc />
-    public string GetIPAddress() => "ERROR";
+    public string GetLocalIPAddress() => "ERROR";
 
     /// <inheritdoc />
     public string GetHostname() => "ERROR";

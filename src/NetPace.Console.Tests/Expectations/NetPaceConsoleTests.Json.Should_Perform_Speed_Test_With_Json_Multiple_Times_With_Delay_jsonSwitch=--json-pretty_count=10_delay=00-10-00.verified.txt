@@ -21,7 +21,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -47,7 +47,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -73,7 +73,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -99,7 +99,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -125,7 +125,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -151,7 +151,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -177,7 +177,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -203,7 +203,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -229,7 +229,7 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 {
@@ -255,6 +255,6 @@
   "UploadLowestLatencyMilliseconds": 120,
   "UploadHighestLatencyMilliseconds": 200,
   "UploadJitterMilliseconds": 20,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }

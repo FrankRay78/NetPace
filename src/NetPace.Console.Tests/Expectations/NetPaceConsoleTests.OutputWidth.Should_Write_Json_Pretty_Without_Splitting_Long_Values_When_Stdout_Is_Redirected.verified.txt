@@ -13,6 +13,6 @@
   "UploadSucceeded": 32,
   "UploadFailed": 0,
   "UploadBytesProcessed": 1000,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
