@@ -40,7 +40,7 @@ public sealed partial class NetPaceConsoleTests
             "UploadLowestLatencyMilliseconds",
             "UploadHighestLatencyMilliseconds",
             "UploadJitterMilliseconds",
-            "IPAddress",
+            "LocalIPAddress",
             "Hostname",
             "ServerLocation",
             "ServerSponsor",
@@ -68,6 +68,39 @@ public sealed partial class NetPaceConsoleTests
             {
                 Assert.Equal(document.RootElement.GetProperty(field).GetString(), CsvOutput.Field(records, field));
             }
+        }
+
+        [Theory]
+        [InlineData("192.168.1.20", "127.0.0.1", "192.168.1.20")]
+        [InlineData("", "127.0.0.1", "::1")]
+        public async Task Should_Report_The_Local_Address_Under_LocalIPAddress_And_Never_Loopback(
+            string expected,
+            params string[] addresses)
+        {
+            // SCENARIO: The local address is reported under a new name, never as loopback
+
+            // Given a machine that lists a loopback address first.
+            ServiceCollection Services()
+            {
+                var services = StubServices();
+                services.AddSingleton<IClientInfoProvider>(
+                    new ClientInfoProvider(() => addresses.Select(System.Net.IPAddress.Parse)));
+                return services;
+            }
+
+            // When
+            var csv = await GetCommandLineTestHost(Services()).RunAsync(["--csv"]);
+            var json = await GetCommandLineTestHost(Services()).RunAsync(["--json"]);
+
+            // Then both formats carry the address as LocalIPAddress, and neither has an IPAddress.
+            Assert.Equal(0, csv.ExitCode);
+            Assert.Equal(0, json.ExitCode);
+            string[][] records = CsvOutput.Records(csv.Output);
+            using var document = JsonDocument.Parse(json.Output);
+            Assert.Equal(expected, CsvOutput.Field(records, "LocalIPAddress"));
+            Assert.Equal(expected, document.RootElement.GetProperty("LocalIPAddress").GetString());
+            Assert.DoesNotContain("IPAddress", records[0]);
+            Assert.False(document.RootElement.TryGetProperty("IPAddress", out _));
         }
 
         [Fact]
