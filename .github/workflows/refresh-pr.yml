@@ -1,0 +1,369 @@
+name: Refresh PR
+
+# Refreshes one pull request: merges main into its branch, has an agent resolve any conflict, and
+# pushes the result only when the suite passes on it. Called by refresh-prs.yml, once per pull
+# request, inside that workflow's per-pull-request concurrency group. It has no trigger of its own.
+#
+# Three jobs, so the agent that runs the pull request's code never holds a credential that can push:
+#   merge   the agent's job. Checks out the pull request's head with no credential, merges main, and
+#           on a conflict starts gaffer's /gaffer:refresh-pr. Its token reads and writes nothing.
+#   record  keeps what the agent session cost, as an artifact, for gaffer-publish.yml to put in the
+#           description when the pull request closes. It holds no credential either.
+#   push    runs nothing of the pull request's and no agent. It holds the push credential, and a
+#           token of its own for the comment.
+#
+# Two credentials in the push job, on purpose. A push made with the workflow's own token starts no
+# workflows, so the required checks would never run on it: the refresh pushes with the maintainer's
+# fine-grained token, REFRESH_PUSH_TOKEN, scoped to this repository with contents and workflows
+# write, and nothing else. It is a secret of the `refresh-push` environment, which only main may
+# deploy to, and no other job or workflow names it. The comment is posted with the job's own token,
+# as the Actions bot, so the maintainer's name is not on it and the token has no pull-request write.
+# To set it up, create the environment with a deployment branch policy of `main` only
+# (Settings → Environments), and add the secret to it.
+# Rationale: docs/change-intent-records/2026-12-06-a-refresh-pushes-with-a-credential-only-main-can-read.md
+#
+# The agent runs as review-pr.yml's does, for the same reasons (see there): user settings only, the
+# default permission mode, every subprocess scrubbed of the Claude token and sandboxed. It may edit
+# any file but the git folder, the workflows and .claude/, run the build and test commands and git
+# add and commit, and push nothing. Main's CLAUDE.md, CONVENTIONS.md and REVIEW.md replace the pull
+# request's before it starts, so a pull request cannot write the rules its refresh is judged by.
+# The suite runs the pull request's code in the merge job, which therefore holds nothing it must not
+# reach: the push job also refuses a resolution that changes a workflow file (scripts/refresh-guard.sh).
+
+on:
+  workflow_call:
+    inputs:
+      pr:
+        description: The pull request number
+        required: true
+        type: number
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+
+permissions: {}
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.pr.outputs.run }}
+    env:
+      PR_NUMBER: ${{ inputs.pr }}
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
+    steps:
+      # Read live, not from what refresh-prs.yml selected: the pull request may have been merged,
+      # closed or marked a draft while this waited for its place in the group, and the head may
+      # have moved. The checkout below is at the head read here.
+      - name: Resolve the PR head
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --json state,isDraft,isCrossRepository,baseRefName,headRefOid,author)
+          if jq -e '.state == "OPEN" and .isDraft == false and .isCrossRepository == false
+            and .baseRefName == "main" and .author.login == "FrankRay78"' <<<"$pr" >/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "head=$(jq -r .headRefOid <<<"$pr")" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::PR #$PR_NUMBER is no longer an open, ready pull request of the maintainer's into main; nothing to refresh."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Full history, so main is in the checkout, and no credential in git's config. The job's own
+      # token is still in the job; it reads, and nothing the agent may run can use it to write.
+      - name: Checkout the PR head
+        if: steps.pr.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.pr.outputs.head }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the tools refresh-pr.sh needs
+        if: steps.pr.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          version=$(git --version | awk '{ print $3 }')
+          [ "$(printf '%s\n2.43\n' "$version" | sort -V | head -n1)" = 2.43 ] \
+            || { echo "::error::git $version is older than the 2.43 refresh-pr.sh needs."; exit 1; }
+          jq --version
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      # The command comes from gaffer's main, as in review-pr.yml, and is made read-only before the
+      # agent starts: --add-dir makes the clone one of its working directories.
+      - name: Load gaffer from its main
+        if: steps.pr.outputs.run == 'true'
+        id: gaffer
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+          chmod -R a-w "$RUNNER_TEMP/gaffer"
+          echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET
+        if: steps.pr.outputs.run == 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # The sandbox the scrub runs each subprocess in, as in review-pr.yml: Ubuntu's runner image
+      # stops an unprivileged process making the user namespace bubblewrap needs, and the last line
+      # fails this step rather than the refresh when the sandbox cannot start.
+      - name: Install the subprocess sandbox
+        if: steps.pr.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -q bubblewrap socat > /dev/null
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          bwrap --ro-bind / / --proc /proc --dev /dev --unshare-pid true
+
+      # The CLI itself, pinned: much of the permission reasoning here rests on what it does today.
+      # Installed under the runner's temp directory, so no root is needed.
+      - name: Install claude
+        if: steps.pr.outputs.run == 'true'
+        env:
+          CLAUDE_CODE_VERSION: 2.1.337
+        run: |
+          set -euo pipefail
+          npm install --global --prefix "$RUNNER_TEMP/claude-cli" "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+          echo "$RUNNER_TEMP/claude-cli/bin" >> "$GITHUB_PATH"
+
+      # Run by refresh-pr.sh after a conflicting merge and before the agent: main's copies of the
+      # files that tell the agent how to work replace the pull request's, except where they are
+      # themselves conflicted (the command reads main's side of those from the merge). It is written
+      # here, from this workflow, because the checkout holds the pull request's scripts. Where main
+      # has no copy, the pull request's is removed. It stages nothing, so none of it is committed.
+      - name: Write the script that puts main's rules in place
+        if: steps.pr.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/before-agent.sh" <<'SCRIPT'
+          set -euo pipefail
+          conflicted=$(git diff --name-only --diff-filter=U)
+          for file in CLAUDE.md CONVENTIONS.md REVIEW.md .claude/memory/MEMORY.md; do
+            if grep -qxF -- "$file" <<<"$conflicted"; then continue; fi
+            if git cat-file -e "origin/main:$file" 2>/dev/null; then
+              mkdir -p "$(dirname "$file")"
+              git show "origin/main:$file" > "$file"
+            else
+              echo "::warning::main has no $file, so the agent runs without it."
+              rm -f "$file"
+            fi
+          done
+          SCRIPT
+
+      # What the agent may do is the three flags and two lists below, and each closes a hole the
+      # others leave (review-pr.yml gives the reasons):
+      # - `--setting-sources user` and `--permission-mode default`: the pull request's own
+      #   .claude/settings.json is never loaded, and what no rule allows is denied.
+      # - Edits anywhere under the checkout but the git folder, the workflows and .claude/. The
+      #   deny rules outrank the allow. A bare `Edit` would reach outside the checkout too.
+      # - The build and test commands, and git add and commit. No push, no gh, no network tool.
+      # - `git *--output*` denied: git diff, log and show take `--output=<path>`, which writes
+      #   anywhere.
+      # `--add-dir` lets the agent read the command and the defaults from outside the workspace.
+      # The Claude token is in this step's environment and nowhere else in the job; the scrub keeps
+      # it out of every subprocess, and `Read(//proc/**)` keeps the Read tool off /proc.
+      # refresh-pr.sh looks up the refresh-pr stage's model itself, so none is passed here.
+      - name: Merge main, resolving conflicts
+        if: steps.pr.outputs.run == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
+          GAFFER: ${{ steps.gaffer.outputs.dir }}
+        run: |
+          set -euo pipefail
+          allowed=(Read Glob Grep 'Edit(./**)'
+            'Bash(git status:*)' 'Bash(git diff:*)' 'Bash(git log:*)' 'Bash(git show:*)'
+            'Bash(git rev-parse:*)' 'Bash(git rev-list:*)' 'Bash(git merge-base:*)' 'Bash(git ls-files:*)'
+            'Bash(git add:*)' 'Bash(git commit:*)'
+            'Bash(dotnet build ./src:*)' 'Bash(dotnet test ./src:*)')
+          denied=('Bash(git *--output*)' 'Read(//proc/**)'
+            'Edit(./.git/**)' 'Edit(./.github/workflows/**)' 'Edit(./.claude/**)')
+          mkdir -p "$RUNNER_TEMP/refresh"
+          bash "$GAFFER/chain/refresh-pr.sh" merge "$PR_NUMBER" --out "$RUNNER_TEMP/refresh" \
+            --before-agent "$RUNNER_TEMP/before-agent.sh" -- \
+            --add-dir "$GAFFER" --permission-mode default --setting-sources user \
+            --allowedTools "$(IFS=,; echo "${allowed[*]}")" --disallowedTools "$(IFS=,; echo "${denied[*]}")"
+
+      # Kept whether or not the merge step passed: a failed session still cost what its record
+      # counts, and the push job needs refresh.json to say why a pull request needs the maintainer.
+      - name: Keep the result
+        if: always() && steps.pr.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-pr${{ inputs.pr }}
+          path: ${{ runner.temp }}/refresh
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true
+
+  record:
+    needs: merge
+    if: always() && needs.merge.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    env:
+      PR_NUMBER: ${{ inputs.pr }}
+    steps:
+      - name: Load gaffer from its main
+        id: gaffer
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+          echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the result
+        id: fetch
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: refresh-pr${{ inputs.pr }}
+          path: ${{ runner.temp }}/refresh
+
+      # Only a session the agent ran leaves a result.json; a pull request that was only out of date
+      # cost nothing. (`hashFiles` cannot say: it reads only inside the workspace.)
+      - name: Look for an agent session
+        id: session
+        if: steps.fetch.outcome == 'success'
+        run: |
+          if [ -f "$RUNNER_TEMP/refresh/result.json" ]; then echo "ran=true" >> "$GITHUB_OUTPUT"; fi
+
+      # The record is an artifact, where no review sees it. Nothing here changes the run's outcome.
+      - name: Make the record
+        id: record
+        if: steps.session.outputs.ran == 'true'
+        continue-on-error: true
+        env:
+          GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/record"
+          bash "$GAFFER_DIR/chain/pr-record.sh" make --run Refresh --result "$RUNNER_TEMP/refresh/result.json" \
+            --no-findings > "$RUNNER_TEMP/record.json"
+          file="$RUNNER_TEMP/record/record-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          bash "$GAFFER_DIR/chain/pr-record.sh" bundle "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$file"
+          bash "$GAFFER_DIR/chain/pr-record.sh" check "$file"
+
+      # The same artifact name the review workflows use, which gaffer-publish.yml reads when the
+      # pull request closes. `overwrite` for a re-run of this run, which keeps the same record again.
+      - name: Keep the record
+        id: keep
+        if: steps.record.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: gaffer-record-pr${{ inputs.pr }}
+          path: ${{ runner.temp }}/record
+          overwrite: true
+
+      - name: Say the record was not kept
+        if: steps.record.outcome == 'failure' || steps.keep.outcome == 'failure'
+        run: echo "::warning::This refresh's cost was not recorded; it will be missing from the tables published when the pull request closes."
+
+  push:
+    needs: merge
+    # `main` only, twice over: the environment admits only main, and this refuses any other ref
+    # before the environment is asked. A refresh that failed leaves no result to push.
+    if: github.ref == 'refs/heads/main' && needs.merge.outputs.run == 'true' && needs.merge.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: refresh-push
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR_NUMBER: ${{ inputs.pr }}
+    steps:
+      - name: Check the push credential is there
+        env:
+          REFRESH_PUSH_TOKEN: ${{ secrets.REFRESH_PUSH_TOKEN }}
+        run: |
+          if [ -z "$REFRESH_PUSH_TOKEN" ]; then
+            echo "::error::The refresh-push environment has no REFRESH_PUSH_TOKEN secret, so nothing can be pushed. See the header of .github/workflows/refresh-pr.yml."
+            exit 1
+          fi
+
+      # The repository as main has it, with full history and the push credential in git's config.
+      # Nothing of the pull request's is checked out or run here.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.REFRESH_PUSH_TOKEN }}
+
+      - name: Check the tools refresh-pr.sh needs
+        run: |
+          set -euo pipefail
+          version=$(git --version | awk '{ print $3 }')
+          [ "$(printf '%s\n2.43\n' "$version" | sort -V | head -n1)" = 2.43 ] \
+            || { echo "::error::git $version is older than the 2.43 refresh-pr.sh needs."; exit 1; }
+          jq --version
+          gh --version | head -n1
+
+      - name: Load gaffer from its main
+        id: gaffer
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+          echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+
+      # Outside the checkout, which the script reads and the pull request's result must not reach.
+      - name: Fetch the result
+        uses: actions/download-artifact@v8
+        with:
+          name: refresh-pr${{ inputs.pr }}
+          path: ${{ runner.temp }}/refresh
+
+      # Exit 1 is a refusal, whose files are said in a comment; any other failure fails the job. A
+      # refusal is commented with the marker gaffer's give-up comment carries, so refresh-prs.yml
+      # leaves the pull request alone until its head changes.
+      - name: Refuse a resolution that changes a workflow file
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          status=0
+          bash scripts/refresh-guard.sh "$RUNNER_TEMP/refresh" > "$RUNNER_TEMP/guard.txt" || status=$?
+          case $status in
+            0) echo "refused=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            1) ;;
+            *) echo "::error::The resolution could not be checked, so nothing was pushed."; exit 1 ;;
+          esac
+          echo "refused=true" >> "$GITHUB_OUTPUT"
+          head=$(jq -r '.head | strings' "$RUNNER_TEMP/refresh/refresh.json")
+          [[ $head =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || { echo "::error::The result names no starting head."; exit 1; }
+          {
+            printf '<!-- gaffer-refresh-failed head=%s -->\n' "$head"
+            printf 'The refresh resolved a conflict with `main` by changing a workflow file, which it may not push. Nothing was pushed. This branch needs a hand update. The workflow files:\n\n```text\n'
+            cat "$RUNNER_TEMP/guard.txt"
+            printf '```\n'
+          } > "$RUNNER_TEMP/guard-comment.md"
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/guard-comment.md"
+
+      # The script's git calls use the credential in git's config; its `gh` calls, the comment
+      # included, use this job's own token.
+      - name: Push the refresh
+        if: steps.guard.outputs.refused == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAFFER: ${{ steps.gaffer.outputs.dir }}
+        run: |
+          set -euo pipefail
+          bash "$GAFFER/chain/refresh-pr.sh" push "https://github.com/$GITHUB_REPOSITORY/pull/$PR_NUMBER" "$RUNNER_TEMP/refresh"
