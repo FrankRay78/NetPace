@@ -9,11 +9,11 @@
 **Constraints:**
 
 - `gaffer-record.yml`'s name and inputs, and the artifact name, are gaffer's contract.
-- `gaffer-publish.yml` holds a write token on `pull_request_target`, so it must never check out or run anything of the pull request's.
+- `gaffer-publish.yml` holds a write token, so it must never check out or run anything of the pull request's.
 
 **Decisions:**
 
-- Publish on `pull_request_target`. Rejected: `pull_request`, which does not run on a conflicted pull request, so an abandoned one would go unpublished.
+- Publish on `pull_request`, accepting that a pull request closed unmerged while it conflicts with main gets no tables, since GitHub starts no `pull_request` run on a conflicted pull request. Rejected: `pull_request_target`, which GitHub refuses to start on a public repository without an Actions policy; allowing it would loosen that default for one narrow case, a hazard [2026-10-18-merge-clears-issue-workflow-labels](2026-10-18-merge-clears-issue-workflow-labels.md) already declined. gaffer's own copy is being switched to match (FrankRay78/gaffer-claude#135).
 - Run gaffer's `pr-record.sh` from its `main`. Rejected: a NetPace copy, which would drift from the records the chain sends.
 
 **Date:** 2026-12-05

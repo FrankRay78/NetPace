@@ -6,15 +6,16 @@ name: Gaffer Publish
 # review-followup.yml. Reopening does nothing; a later close rebuilds the tables. A pull request
 # with no records is left as it is. scripts/pr-review-costs.sh reads the cost table from there.
 #
-# `pull_request_target`, because GitHub starts no `pull_request` run on a pull request with a merge
-# conflict, and an abandoned one often has one. It is safe only while this job checks out and runs
-# nothing of the pull request's: it holds a write token. The script comes from gaffer's main. A
-# failed run changes nothing else, and can be re-run from the Actions tab for 30 days, while the
-# records last.
+# `pull_request`, not `pull_request_target`: GitHub refuses to start the latter on a public
+# repository without an Actions policy. The cost is that GitHub starts no `pull_request` run on a
+# pull request with a merge conflict, so one closed unmerged while it conflicts with main gets no
+# tables; its records are kept regardless. The job holds a write token, so it checks out and runs
+# nothing of the pull request's: the script comes from gaffer's main. A failed run changes nothing
+# else, and can be re-run from the Actions tab for 30 days, while the records last.
 # Rationale: docs/change-intent-records/2026-12-05-review-costs-are-published-when-a-pr-closes.md
 
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 jobs:
