@@ -90,6 +90,25 @@ build '' ".github/workflows/a b@\`x\`.yml"
 run
 ok "names an unusual file without echoing its name" '[ "$RC" = 1 ] && [ "$OUTPUT" = ".github/workflows/<name not shown>" ]'
 
+echo "A workflow file conflicted without markers:"
+rm -rf "$W" "$DIR" "$CLONE"; mkdir -p "$W/.github/workflows" "$DIR"
+git init -q -b main "$W"
+echo base > "$W/.github/workflows/ci.yml"; g add -A; g commit -q -m base
+g checkout -q -b feature; echo feature > "$W/.github/workflows/ci.yml"; g commit -q -a -m feature
+g checkout -q main; g rm -q .github/workflows/ci.yml; g commit -q -m main
+g checkout -q feature
+HEAD_SHA=$(g rev-parse HEAD); MAIN_SHA=$(g rev-parse main)
+g merge -q --no-edit main >/dev/null 2>&1
+g add -A; g commit -q --no-edit # keeps the side git left in place
+COMMIT=$(g rev-parse HEAD)
+g bundle create -q "$DIR/refresh.bundle" HEAD "^$HEAD_SHA" "^$MAIN_SHA" 2>/dev/null
+g reset -q --hard "$HEAD_SHA"
+git clone -q --no-local "$W" "$CLONE" 2>/dev/null
+git -C "$CLONE" checkout -q -b scratch "$MAIN_SHA"
+refresh_json resolved
+run
+ok "is refused when it keeps one side of a modify/delete conflict" '[ "$RC" = 1 ] && [ "$OUTPUT" = ".github/workflows/ci.yml" ]'
+
 echo "What the result says it is does not decide whether it is checked:"
 build '' .github/workflows/ci.yml
 refresh_json updated

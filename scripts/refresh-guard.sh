@@ -6,10 +6,10 @@
 #
 # Only the resolution's own changes count, not what main brought in. A branch's merge with main
 # changes a workflow file whenever main has changed one since, and that is main's change, which the
-# credential has to be able to push. The resolution is whatever differs between the merge commit the
-# refresh made and git's own merge of the same two commits: the files the merge left conflicted, and
-# anything else a forged result carries. gaffer's refresh-pr.sh push refuses the latter itself, but
-# this guard does not rely on it.
+# credential has to be able to push. The resolution is every file git's own merge of the same two
+# commits leaves conflicted, whatever the refresh's merge commit now holds there, and anything else in
+# that commit which differs from git's merge, as a forged result would. gaffer's refresh-pr.sh push
+# refuses the latter itself, but this guard does not rely on it.
 #
 # The agent that makes the resolution cannot edit .github/workflows (refresh-pr.yml gives it no
 # permission to), so a conflicted workflow file normally comes back unresolved and nothing is
@@ -67,11 +67,16 @@ GIT_ATTR_SOURCE=$head git -c core.attributesFile=/dev/null merge-tree --write-tr
   --no-messages -z "$head" "$second" >"$tmp/merge-tree" 2>"$tmp/merge-tree.err"
 rc=$?
 [ "$rc" -le 1 ] || fail "git could not repeat the merge: $(tr -s '[:space:]' ' ' <"$tmp/merge-tree.err")"
-read -r -d '' tree <"$tmp/merge-tree" || true
+# The tree, then the files left conflicted. A modify/delete or binary conflict's file need not differ
+# from the tree, which already holds one side of it.
+mapfile -d '' merged <"$tmp/merge-tree"
+tree=${merged[0]-}
 [ -n "$tree" ] || fail "git could not repeat the merge."
 
 git diff-tree -r --no-renames --name-only -z "$tree" "$commit^{tree}" >"$tmp/differing" \
   || fail "git could not compare the result with the repeated merge."
+for path in "${merged[@]:1}"; do printf '%s\0' "$path"; done >>"$tmp/differing"
+LC_ALL=C sort -zu -o "$tmp/differing" "$tmp/differing" || fail "the file list could not be sorted."
 
 refused=0
 while IFS= read -r -d '' path; do

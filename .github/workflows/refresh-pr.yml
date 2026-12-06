@@ -17,7 +17,9 @@ name: Refresh PR
 # workflows, so the required checks would never run on it: the refresh pushes with the maintainer's
 # fine-grained token, REFRESH_PUSH_TOKEN, scoped to this repository with contents and workflows
 # write, and nothing else. It is a secret of the `refresh-push` environment, which only main may
-# deploy to, and no other job or workflow names it. The comment is posted with the job's own token,
+# deploy to, and no other job reads it. The caller passes it by name all the same: without that,
+# GitHub hands the push job an empty value. Never also make it a repository secret, which any job
+# could read. The comment is posted with the job's own token,
 # as the Actions bot, so the maintainer's name is not on it and REFRESH_PUSH_TOKEN needs no pull-request write.
 # To set it up, create the environment with a deployment branch policy of `main` only
 # (Settings → Environments), and add the secret to it.
@@ -26,8 +28,9 @@ name: Refresh PR
 # The agent runs as review-pr.yml's does, for the same reasons (see there): user settings only, the
 # default permission mode, every subprocess scrubbed of the Claude token and sandboxed. It may edit
 # any file of the checkout but the git folder, the workflows and .claude/, run the build and test
-# commands and git add and commit, and push nothing. Main's CLAUDE.md, CONVENTIONS.md and REVIEW.md
-# replace the pull request's before it starts, except one the merge left conflicted.
+# commands and git add and commit, and push nothing. Main's CLAUDE.md, CONVENTIONS.md, REVIEW.md and
+# .claude/memory/MEMORY.md replace the pull request's before it starts, except one the merge left
+# conflicted.
 # The suite runs the pull request's code in the merge job, so the push job does not trust that job's
 # result, and refuses a resolution that changes a workflow file (scripts/refresh-guard.sh).
 
@@ -40,6 +43,8 @@ on:
         type: number
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+      REFRESH_PUSH_TOKEN:
         required: true
 
 permissions: {}
@@ -57,9 +62,16 @@ jobs:
       PR_NUMBER: ${{ inputs.pr }}
       CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
     steps:
-      # Read live, not from what refresh-prs.yml selected: the pull request may have been merged,
-      # closed or marked a draft while this waited for its place in the group, and the head may
-      # have moved. The checkout below is at the head read here.
+      # The pushed commit of main, for its copy of the selection script.
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Read live, not from what refresh-prs.yml selected: while this waited for its place in the
+      # group the pull request may have been merged, closed or marked a draft, the head may have
+      # moved, and an earlier refresh may have given up on it, so the selection is made again. The
+      # checkout below is at the head read here.
       - name: Resolve the PR head
         id: pr
         env:
@@ -68,12 +80,14 @@ jobs:
           set -euo pipefail
           pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
             --json state,isDraft,isCrossRepository,baseRefName,headRefOid,author)
+          selected=$(GH_REPO="$GITHUB_REPOSITORY" bash scripts/refresh-select.sh)
           if jq -e '.state == "OPEN" and .isDraft == false and .isCrossRepository == false
-            and .baseRefName == "main" and .author.login == "FrankRay78"' <<<"$pr" >/dev/null; then
+            and .baseRefName == "main" and .author.login == "FrankRay78"' <<<"$pr" >/dev/null \
+            && jq -e --argjson pr "$PR_NUMBER" 'index($pr) != null' <<<"$selected" >/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "head=$(jq -r .headRefOid <<<"$pr")" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::PR #$PR_NUMBER is no longer an open, ready pull request of the maintainer's into main; nothing to refresh."
+            echo "::notice::PR #$PR_NUMBER no longer needs a refresh: it is not an open, ready pull request of the maintainer's into main, is level with main, or was given up on at this head."
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -98,17 +112,19 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-      # The command comes from gaffer's main, as in review-pr.yml, and is made read-only before the
-      # agent starts: --add-dir makes the clone one of its working directories.
+      # The command comes from gaffer's main, as in review-pr.yml, but cloned by root into a folder
+      # only root may change. A read-only mode is not enough here: the suite runs the pull request's
+      # code as the runner user, which could lift it, and the plugin's hooks run unsandboxed. Keep it
+      # out of the runner's own directories, whose owner could swap the folder for another.
       - name: Load gaffer from its main
         if: steps.pr.outputs.run == 'true'
         id: gaffer
         run: |
           set -euo pipefail
-          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
-          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
-          chmod -R a-w "$RUNNER_TEMP/gaffer"
-          echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+          dir=/gaffer
+          sudo git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$dir"
+          echo "gaffer $(sudo git -C "$dir" rev-parse HEAD)"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET
         if: steps.pr.outputs.run == 'true'
@@ -365,7 +381,17 @@ jobs:
           case $status in
             0) echo "refused=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
             1) ;;
-            *) echo "::error::The resolution could not be checked, so nothing was pushed."; exit 1 ;;
+            *)
+              # A head force-pushed or deleted while the merge ran is not in this checkout, so the
+              # guard cannot read the result. That is no fault, and `refused` stays unset.
+              start=$(jq -r '.head | strings' "$RUNNER_TEMP/refresh/refresh.json")
+              now=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,headRefOid)
+              if jq -e --arg start "$start" '$start != "" and (.state != "OPEN" or .headRefOid != $start)' <<<"$now" >/dev/null; then
+                echo "::notice::PR #$PR_NUMBER changed while the refresh ran, so nothing was pushed."
+                exit 0
+              fi
+              echo "::error::The resolution could not be checked, so nothing was pushed."
+              exit 1 ;;
           esac
           echo "refused=true" >> "$GITHUB_OUTPUT"
           head=$(jq -r '.head | strings' "$RUNNER_TEMP/refresh/refresh.json")

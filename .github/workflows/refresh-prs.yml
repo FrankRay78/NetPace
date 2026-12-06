@@ -8,8 +8,9 @@ name: Refresh PRs
 # gaffer's main (gaffer's docs/unattended.md → *A refresh workflow*).
 #
 # It never merges, never changes auto-merge and requests no review round. A pull request that
-# conflicts is resolved by an agent, pushed only when the suite passes on the result, and carries a
-# comment showing what was resolved; the maintainer reads that and merges by hand.
+# conflicts is resolved by an agent, pushed only when the agent reports the suite green on the
+# result, and carries a comment showing what was resolved; the maintainer reads that and merges by
+# hand.
 #
 # Trigger: a push to main and nothing else. refresh-pr.yml's push job reads the credential that
 # makes the refresh's push start the required checks, from an environment only main may deploy to.
@@ -59,8 +60,8 @@ jobs:
     if: needs.select.outputs.prs != '[]'
     strategy:
       fail-fast: false
-      # One at a time: a conflicted refresh runs the whole suite, and a usage limit reached on one
-      # is reached on the rest.
+      # One at a time within a run: a conflicted refresh runs the whole suite, and a usage limit
+      # reached on one is reached on the rest.
       max-parallel: 1
       matrix:
         pr: ${{ fromJSON(needs.select.outputs.prs) }}
@@ -81,3 +82,5 @@ jobs:
     # Named, not `inherit`, so the called workflow holds no secret it does not use.
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Empty here, where there is no environment; the push job gets the environment's value.
+      REFRESH_PUSH_TOKEN: ${{ secrets.REFRESH_PUSH_TOKEN }}

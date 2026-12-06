@@ -40,10 +40,23 @@ PRS=refresh-prs.yml; PR=refresh-pr.yml
 # The blocks are captured first and searched with here-strings: `grep -q` in a pipeline can end the
 # upstream command early, and under pipefail that reads as a failure that a negated rule mistakes
 # for a pass.
+# An environment secret reaches a called workflow's job only when the caller passes it by name, so
+# the declaration and the pass-through are required, and are the only mentions outside the push job.
+DECLARED='      REFRESH_PUSH_TOKEN:'
+PASSED='      REFRESH_PUSH_TOKEN: ${{ secrets.REFRESH_PUSH_TOKEN }}'
 rule_push_token_only_in_push_job() {
-  local elsewhere pushed prs; elsewhere=$(outside "$1/$PR" push); pushed=$(job "$1/$PR" push); prs=$(code "$1/$PRS")
-  ! grep -q 'REFRESH_PUSH_TOKEN' <<<"$elsewhere" && ! grep -q 'REFRESH_PUSH_TOKEN' <<<"$prs" \
-    && grep -q 'secrets.REFRESH_PUSH_TOKEN' <<<"$pushed"
+  local elsewhere pushed called prs rest
+  elsewhere=$(outside "$1/$PR" push); pushed=$(job "$1/$PR" push); called=$(code "$1/$PR"); prs=$(code "$1/$PRS")
+  rest=$(grep -vxF -- "$DECLARED" <<<"$elsewhere"; grep -vxF -- "$PASSED" <<<"$prs")
+  ! grep -q 'REFRESH_PUSH_TOKEN' <<<"$rest" \
+    && grep -qxF -- "$DECLARED" <<<"$called" && grep -qxF -- "$PASSED" <<<"$prs" \
+    && grep -qE '^ +token: \$\{\{ secrets\.REFRESH_PUSH_TOKEN \}\}$' <<<"$pushed"
+}
+# A read-only mode would not do: the suite runs as the runner user, which could lift it.
+rule_agent_cannot_rewrite_gaffer() {
+  local block; block=$(job "$1/$PR" merge)
+  grep -qE '^ +dir=/gaffer$' <<<"$block" && grep -qE '^ +sudo git clone .* "\$dir"$' <<<"$block" \
+    && ! grep -qF '$RUNNER_TEMP/gaffer' <<<"$block"
 }
 rule_claude_token_only_in_merge_job() {
   local elsewhere merged; elsewhere=$(outside "$1/$PR" merge); merged=$(job "$1/$PR" merge)
@@ -112,11 +125,13 @@ rule_one_refresh_per_pull_request_at_a_time() {
 }
 rule_secrets_are_named_not_inherited() {
   local prs named; prs=$(code "$1/$PRS"); named=$(grep -o 'secrets\.[A-Z_]*' <<<"$prs" | sort -u)
-  ! grep -q 'secrets: inherit' <<<"$prs" && [ "$named" = "secrets.CLAUDE_CODE_OAUTH_TOKEN" ]
+  ! grep -q 'secrets: inherit' <<<"$prs" && [ "$named" = "secrets.CLAUDE_CODE_OAUTH_TOKEN
+secrets.REFRESH_PUSH_TOKEN" ]
 }
 
 RULES=(
-  "the push credential is named by the push job alone:push_token_only_in_push_job"
+  "the push credential is passed by name and read by the push job alone:push_token_only_in_push_job"
+  "the pull request's code cannot rewrite the agent's gaffer clone:agent_cannot_rewrite_gaffer"
   "the Claude token is named by the merge job alone:claude_token_only_in_merge_job"
   "only the push job has an environment:environment_only_on_push_job"
   "the push job refuses any ref but main:push_job_runs_only_on_main"
@@ -127,7 +142,7 @@ RULES=(
   "the agent may not push, and may not edit git, the workflows or .claude:agent_cannot_push_or_touch_protected_paths"
   "the refresh starts on a push to main and nothing else:starts_only_on_a_push_to_main"
   "each pull request is refreshed once at a time:one_refresh_per_pull_request_at_a_time"
-  "the caller passes the one secret it needs, by name:secrets_are_named_not_inherited"
+  "the caller passes the two secrets it needs, by name:secrets_are_named_not_inherited"
 )
 
 echo "The refresh workflows as committed:"
@@ -149,7 +164,9 @@ mutate() { # mutate <description> <rule> <file> <job> <line to add after the job
   ok "$1" "! rule_$2 \"$d\""
 }
 mutate "the push credential read by the merge job"           push_token_only_in_push_job "$PR" merge '    env: { REFRESH_PUSH_TOKEN: "${{ secrets.REFRESH_PUSH_TOKEN }}" }' ''
-mutate "the Claude token read by the push job"               claude_token_only_in_merge_job "$PR" push '    env: { CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }' ''
+mutate "a caller that does not pass the push credential on"  push_token_only_in_push_job "$PRS" refresh '' "$PASSED"
+mutate "a gaffer clone the runner user owns"                 agent_cannot_rewrite_gaffer "$PR" merge '' 'sudo git clone'
+mutate "the Claude token read by the push job"              claude_token_only_in_merge_job "$PR" push '    env: { CLAUDE_CODE_OAUTH_TOKEN: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }' ''
 mutate "an environment on the merge job"                     environment_only_on_push_job "$PR" merge '    environment: refresh-push' ''
 mutate "the push job without its refusal of another ref"     push_job_runs_only_on_main "$PR" push '' "github.ref == 'refs/heads/main'"
 mutate "a write permission on the merge job"                 merge_job_cannot_write "$PR" merge '    permissions: { contents: write }' ''
@@ -193,17 +210,26 @@ chmod +x "$SB/bin/gh" "$SB/bin/git"
 export STUB_DIR="$SB/stub"; mkdir -p "$STUB_DIR"
 
 echo "The merge job reads the pull request again before refreshing it:"
-# resolve <jq edit> — run the step against an eligible pull request changed by the edit.
+head=$(printf '%040x' 7)
+# resolve <jq edit> — run the step against an eligible pull request changed by the edit. The
+# selection's listing keeps the unedited one, as a selection made before the change would.
 resolve() {
-  local pr
-  pr=$(jq -cn '{state: "OPEN", isDraft: false, isCrossRepository: false, baseRefName: "main",
-    headRefOid: "abc123", author: {login: "FrankRay78"}}' | jq -c "$1")
+  local pr eligible
+  eligible=$(jq -cn --arg head "$head" '{number: 7, state: "OPEN", isDraft: false, isCrossRepository: false,
+    baseRefName: "main", headRefOid: $head, author: {login: "FrankRay78"}}')
+  pr=$(jq -c "$1" <<<"$eligible")
   : > "$STUB_DIR/output"
-  OUTPUT=$(PR_JSON=$pr PR_NUMBER=7 GITHUB_REPOSITORY=example/repo GITHUB_OUTPUT="$STUB_DIR/output" \
-    PATH="$SB/bin:$PATH" bash -c "$(script 'Resolve the PR head')" 2>&1; cat "$STUB_DIR/output")
+  OUTPUT=$(cd "$REPO" && PR_JSON=$pr PR_LIST="[$eligible]" PR_NUMBER=7 GITHUB_REPOSITORY=example/repo \
+    GITHUB_OUTPUT="$STUB_DIR/output" PATH="$SB/bin:$PATH" bash -c "$(script 'Resolve the PR head')" 2>&1
+    cat "$STUB_DIR/output")
 }
+: > "$STUB_DIR/comment.md"
 resolve .
-ok "an eligible one is refreshed from the head just read" 'grep -qx "run=true" <<<"$OUTPUT" && grep -qx "head=abc123" <<<"$OUTPUT"'
+ok "an eligible one is refreshed from the head just read" 'grep -qx "run=true" <<<"$OUTPUT" && grep -qx "head=$head" <<<"$OUTPUT"'
+printf '<!-- gaffer-refresh-failed head=%s -->\n' "$head" > "$STUB_DIR/comment.md"
+resolve .
+ok "one given up on while this refresh waited is left alone" 'grep -qx "run=false" <<<"$OUTPUT" && ! grep -q "run=true" <<<"$OUTPUT"'
+: > "$STUB_DIR/comment.md"
 for edit in '.state = "MERGED"' '.isDraft = true' '.isCrossRepository = true' '.baseRefName = "release"' '.author.login = "someone"'; do
   resolve "$edit"
   ok "one with $edit is left alone" 'grep -qx "run=false" <<<"$OUTPUT" && ! grep -q "run=true" <<<"$OUTPUT"'
@@ -215,8 +241,10 @@ RUNNER_TEMP="$RUNNER_TEMP" bash -c "$(script "Write the script that puts main's 
 R="$SB/rules"
 r() { GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git -C "$R" -c user.name=t -c user.email=t@example.test "$@"; }
 git init -q -b main "$R"
+mkdir -p "$R/.claude/memory"; echo base > "$R/.claude/memory/MEMORY.md"
 echo base > "$R/CLAUDE.md"; echo base > "$R/CONVENTIONS.md"; r add -A; r commit -q -m base
 r checkout -q -b feature
+r rm -q .claude/memory/MEMORY.md
 echo theirs > "$R/CLAUDE.md"; echo theirs > "$R/CONVENTIONS.md"; echo theirs > "$R/REVIEW.md"
 r add -A; r commit -q -m feature
 r checkout -q main
@@ -229,6 +257,7 @@ OUTPUT=$(cd "$R" && bash "$RUNNER_TEMP/before-agent.sh" 2>&1)
 ok "the pull request's copy gives way to main's" '[ "$(cat "$R/CLAUDE.md")" = base ]'
 ok "a conflicted file is left as the merge left it" 'grep -q "^<<<<<<<" "$R/CONVENTIONS.md" && grep -qx theirs "$R/CONVENTIONS.md"'
 ok "one main does not have is removed" '[ ! -e "$R/REVIEW.md" ]'
+ok "the memory index is main's, even where the pull request deleted its folder" '[ "$(cat "$R/.claude/memory/MEMORY.md")" = base ]'
 ok "nothing is staged" '[ "$(r ls-files --stage)" = "$staged" ]'
 
 echo "A refused resolution is not refreshed again until its head changes:"
@@ -247,10 +276,19 @@ ok "it is refused with a comment naming the file" '[ "$rc" = 0 ] && grep -qx "re
 list=$(jq -cn --arg head "$head" '[{number: 7, headRefOid: $head, baseRefName: "main", isDraft: false, isCrossRepository: false, author: {login: "FrankRay78"}}]')
 OUTPUT=$(PR_LIST=$list GH_REPO=example/repo PATH="$SB/bin:$PATH" bash "$HERE/refresh-select.sh" 2>&1)
 ok "the selection reads that comment and leaves the pull request out" '[ "$OUTPUT" = "[]" ]'
-printf 'exit 2\n' > "$G/scripts/refresh-guard.sh"
+printf 'exit 0\n' > "$G/scripts/refresh-guard.sh"
 guard_step; rc=$?
 OUTPUT=$(cat "$STUB_DIR/output")
+ok "a resolution the guard accepts is let through with no comment" '[ "$rc" = 0 ] && [ "$OUTPUT" = "refused=false" ] && [ ! -e "$STUB_DIR/comment.md" ]'
+printf 'exit 2\n' > "$G/scripts/refresh-guard.sh"
+PR_JSON=$(jq -cn --arg head "$head" '{state: "OPEN", headRefOid: $head}') guard_step; rc=$?
+OUTPUT=$(cat "$STUB_DIR/output")
 ok "a guard that cannot decide fails the step and lets nothing through" '[ "$rc" != 0 ] && ! grep -q refused <<<"$OUTPUT"'
+for now in '{state: "OPEN", headRefOid: "moved"}' '{state: "MERGED", headRefOid: $head}'; do
+  PR_JSON=$(jq -cn --arg head "$head" "$now") guard_step; rc=$?
+  OUTPUT=$(cat "$STUB_DIR/output")
+  ok "one that cannot decide about $now ends quietly and lets nothing through" '[ "$rc" = 0 ] && ! grep -q refused <<<"$OUTPUT"'
+done
 
 # The refresh's push has to start the required checks, which only the workflows that trigger on a
 # pull request being pushed to do.
