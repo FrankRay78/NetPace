@@ -25,8 +25,9 @@
 # that pull request again, so a row corrected by hand stays corrected, and a run costs one API
 # call per new pull request rather than one per pull request ever closed. Only the text around the
 # table is regenerated. A closed pull request with no cost footer is not listed — it was closed
-# before footers existed, never reviewed, or not yet published (a later run picks it up), and a row
-# of blanks would read as a free review.
+# before footers existed, never reviewed, closed unmerged while it conflicted with main (never
+# published), or not yet published (a later run picks it up), and a row of blanks would read as a
+# free review.
 #
 # WHOSE FIGURES. Only the maintainer's pull requests from a branch of this repository are listed,
 # and only reviews the review bot posted are read: those are the only ones the review workflows

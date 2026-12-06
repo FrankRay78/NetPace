@@ -1,13 +1,13 @@
 name: Gaffer Record
 
 # Keeps the records a chain run sends for a pull request it opened. The records are uploaded as an
-# artifact, where no reviewing run reads them, and gaffer-publish.yml puts them in the pull
+# artifact, where no review sees them, and gaffer-publish.yml puts them in the pull
 # request's description when it closes. Nothing is written to the pull request or the repository
 # here.
 #
 # gaffer's chain dispatches this workflow by this file's name, with these two inputs (gaffer's
-# docs/chain.md → *The record*). Rename either, or the artifact, and the chain's rows are lost. A
-# dispatch reaches only a workflow that is on main.
+# docs/chain.md → *The record*). Rename the file, an input or the artifact, and the chain's rows
+# are lost. A dispatch reaches only a workflow that is on main.
 #
 # A dispatch needs write access to the repository. The input is still checked before it is kept,
 # since the publish puts it in a description, and a record this refuses fails the run.

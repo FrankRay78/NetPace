@@ -317,7 +317,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: gaffer-record-pr${{ env.PR_NUMBER }}
+          pattern: gaffer-record-pr${{ env.PR_NUMBER }}
           path: ${{ runner.temp }}/record
 
       - name: Keep the record
