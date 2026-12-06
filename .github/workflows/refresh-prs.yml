@@ -12,8 +12,9 @@ name: Refresh PRs
 # comment showing what was resolved; the maintainer reads that and merges by hand.
 #
 # Trigger: a push to main and nothing else. refresh-pr.yml's push job reads the credential that
-# makes the refresh's push start the required checks, from an environment only main may deploy to,
-# so no other trigger, and no `workflow_dispatch`, may start it.
+# makes the refresh's push start the required checks, from an environment only main may deploy to.
+# A run of this workflow on main reaches that credential however it was started, so add no other
+# trigger, `workflow_dispatch` included.
 # Rationale: docs/change-intent-records/2026-12-06-a-refresh-pushes-with-a-credential-only-main-can-read.md
 
 on:
@@ -58,8 +59,8 @@ jobs:
     if: needs.select.outputs.prs != '[]'
     strategy:
       fail-fast: false
-      # One at a time: a refresh runs the whole suite, and a usage limit reached on one is reached
-      # on the rest.
+      # One at a time: a conflicted refresh runs the whole suite, and a usage limit reached on one
+      # is reached on the rest.
       max-parallel: 1
       matrix:
         pr: ${{ fromJSON(needs.select.outputs.prs) }}

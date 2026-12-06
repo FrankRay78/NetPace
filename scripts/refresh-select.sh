@@ -4,13 +4,14 @@
 # should refresh. Used by .github/workflows/refresh-prs.yml, which refreshes each one it names.
 #
 # A pull request is named when it is open, ready for review, into main, from a branch of this
-# repository, opened by the maintainer, and its head lacks commits main has. Any other pull request
-# is never read further, so none is touched on a push to main. Whether the head conflicts is not
-# decided here: gaffer's chain/refresh-pr.sh finds that out, and starts an agent only where it does.
+# repository, opened by the maintainer, and its head lacks commits main has, save one given up on
+# (below). A draft, a fork's, anyone else's or one into another branch is never read further.
+# Whether the head conflicts is not decided here: gaffer's chain/refresh-pr.sh finds that out, and
+# starts an agent only where it does.
 #
-# Behind is read from the compare API, not from a pull request's `mergeStateStatus`: GitHub works
-# that out lazily after a push, and reports BLOCKED, not BEHIND, for a pull request that is behind
-# while a required check is still running.
+# Do not read behind from `mergeStateStatus`: it reports BLOCKED, not BEHIND, for a pull request
+# that is behind while a required check is running.
+# Rationale: docs/change-intent-records/2026-12-06-a-refresh-pushes-with-a-credential-only-main-can-read.md
 #
 # A pull request the refresh gave up on is skipped for as long as its head is the one its latest
 # give-up comment names, so the maintainer's next push to it makes it eligible again. The comment is

@@ -57,7 +57,7 @@ build() {
   COMMIT=$(g rev-parse HEAD)
   g bundle create -q "$DIR/refresh.bundle" HEAD "^$HEAD_SHA" "^$MAIN_SHA" 2>/dev/null
   g reset -q --hard "$HEAD_SHA"
-  git clone -q "$W" "$CLONE" 2>/dev/null
+  git clone -q --no-local "$W" "$CLONE" 2>/dev/null
   git -C "$CLONE" checkout -q -b scratch "$MAIN_SHA"
   refresh_json resolved
 }
@@ -90,8 +90,36 @@ build '' ".github/workflows/a b@\`x\`.yml"
 run
 ok "names an unusual file without echoing its name" '[ "$RC" = 1 ] && [ "$OUTPUT" = ".github/workflows/<name not shown>" ]'
 
-echo "What main brought in is not the resolution's:"
+echo "What the result says it is does not decide whether it is checked:"
+build '' .github/workflows/ci.yml
+refresh_json updated
+run
+ok "a resolution calling itself updated is still refused" '[ "$RC" = 1 ] && [ "$OUTPUT" = ".github/workflows/ci.yml" ]'
+build '' .github/workflows/ci.yml
+refresh_json bogus
+run
+ok "an outcome the guard does not know is an error" '[ "$RC" = 2 ] && [ -n "$OUTPUT" ]'
+build '' .github/workflows/ci.yml
+jq 'del(.outcome)' "$DIR/refresh.json" > "$DIR/x" && mv "$DIR/x" "$DIR/refresh.json"
+run
+ok "a result with no outcome is an error" '[ "$RC" = 2 ] && [ -n "$OUTPUT" ]'
+
+echo "A merge of something that is not main:"
 build '' src/a.txt
+g checkout -q -b rogue main
+echo sneaky > "$W/.github/workflows/rogue.yml"
+g add -A; g commit -q -m rogue
+g checkout -q feature
+g merge -q --no-edit -X theirs rogue >/dev/null 2>&1
+COMMIT=$(g rev-parse HEAD)
+g bundle create -q "$DIR/refresh.bundle" HEAD "^$HEAD_SHA" "^$MAIN_SHA" 2>/dev/null
+g reset -q --hard "$HEAD_SHA"
+refresh_json updated
+run
+ok "is an error, not a pass" '[ "$RC" = 2 ] && grep -qF "not a commit of main" <<<"$OUTPUT"'
+
+echo "What main brought in is not the resolution's:"
+build ''
 refresh_json updated
 run
 main_changed=$(g diff --name-only "$HEAD_SHA" "$MAIN_SHA")

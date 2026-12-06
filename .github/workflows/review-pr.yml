@@ -38,7 +38,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # review-followup.yml and gaffer-publish.yml share this group name on purpose: a follow-up
+    # review-followup.yml, gaffer-publish.yml and refresh-prs.yml share this group name on purpose: a follow-up
     # started while the review is still posting would find no round to follow up, and a publish
     # must wait for a review in flight to keep its record. `cancel-in-progress: false` keeps a
     # running job from being cancelled, and `queue: max` keeps a *pending* one: by default GitHub

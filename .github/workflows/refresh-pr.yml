@@ -1,12 +1,13 @@
 name: Refresh PR
 
-# Refreshes one pull request: merges main into its branch, has an agent resolve any conflict, and
-# pushes the result only when the suite passes on it. Called by refresh-prs.yml, once per pull
-# request, inside that workflow's per-pull-request concurrency group. It has no trigger of its own.
+# Refreshes one pull request: merges main into its branch and has an agent resolve any conflict. A
+# resolution is pushed only when the agent reports the suite green on it; a clean merge is pushed
+# untested, for the required checks to judge. Called by refresh-prs.yml, once per pull request,
+# inside that workflow's per-pull-request concurrency group. It has no trigger of its own.
 #
 # Three jobs, so the agent that runs the pull request's code never holds a credential that can push:
 #   merge   the agent's job. Checks out the pull request's head with no credential, merges main, and
-#           on a conflict starts gaffer's /gaffer:refresh-pr. Its token reads and writes nothing.
+#           on a conflict starts gaffer's /gaffer:refresh-pr. Its token can only read.
 #   record  keeps what the agent session cost, as an artifact, for gaffer-publish.yml to put in the
 #           description when the pull request closes. It holds no credential either.
 #   push    runs nothing of the pull request's and no agent. It holds the push credential, and a
@@ -17,18 +18,18 @@ name: Refresh PR
 # fine-grained token, REFRESH_PUSH_TOKEN, scoped to this repository with contents and workflows
 # write, and nothing else. It is a secret of the `refresh-push` environment, which only main may
 # deploy to, and no other job or workflow names it. The comment is posted with the job's own token,
-# as the Actions bot, so the maintainer's name is not on it and the token has no pull-request write.
+# as the Actions bot, so the maintainer's name is not on it and REFRESH_PUSH_TOKEN needs no pull-request write.
 # To set it up, create the environment with a deployment branch policy of `main` only
 # (Settings → Environments), and add the secret to it.
 # Rationale: docs/change-intent-records/2026-12-06-a-refresh-pushes-with-a-credential-only-main-can-read.md
 #
 # The agent runs as review-pr.yml's does, for the same reasons (see there): user settings only, the
 # default permission mode, every subprocess scrubbed of the Claude token and sandboxed. It may edit
-# any file but the git folder, the workflows and .claude/, run the build and test commands and git
-# add and commit, and push nothing. Main's CLAUDE.md, CONVENTIONS.md and REVIEW.md replace the pull
-# request's before it starts, so a pull request cannot write the rules its refresh is judged by.
-# The suite runs the pull request's code in the merge job, which therefore holds nothing it must not
-# reach: the push job also refuses a resolution that changes a workflow file (scripts/refresh-guard.sh).
+# any file of the checkout but the git folder, the workflows and .claude/, run the build and test
+# commands and git add and commit, and push nothing. Main's CLAUDE.md, CONVENTIONS.md and REVIEW.md
+# replace the pull request's before it starts, except one the merge left conflicted.
+# The suite runs the pull request's code in the merge job, so the push job does not trust that job's
+# result, and refuses a resolution that changes a workflow file (scripts/refresh-guard.sh).
 
 on:
   workflow_call:
@@ -142,7 +143,7 @@ jobs:
 
       # Run by refresh-pr.sh after a conflicting merge and before the agent: main's copies of the
       # files that tell the agent how to work replace the pull request's, except where they are
-      # themselves conflicted (the command reads main's side of those from the merge). It is written
+      # themselves conflicted (the command reads main's side of CONVENTIONS.md only). It is written
       # here, from this workflow, because the checkout holds the pull request's scripts. Where main
       # has no copy, the pull request's is removed. It stages nothing, so none of it is committed.
       - name: Write the script that puts main's rules in place
@@ -164,8 +165,7 @@ jobs:
           done
           SCRIPT
 
-      # What the agent may do is the three flags and two lists below, and each closes a hole the
-      # others leave (review-pr.yml gives the reasons):
+      # What the agent may do is set by the flags and lists below (review-pr.yml gives the reasons):
       # - `--setting-sources user` and `--permission-mode default`: the pull request's own
       #   .claude/settings.json is never loaded, and what no rule allows is denied.
       # - Edits anywhere under the checkout but the git folder, the workflows and .claude/. The
@@ -199,7 +199,7 @@ jobs:
             --allowedTools "$(IFS=,; echo "${allowed[*]}")" --disallowedTools "$(IFS=,; echo "${denied[*]}")"
 
       # Kept whether or not the merge step passed: a failed session still cost what its record
-      # counts, and the push job needs refresh.json to say why a pull request needs the maintainer.
+      # counts.
       - name: Keep the result
         if: always() && steps.pr.outputs.run == 'true'
         uses: actions/upload-artifact@v7
@@ -221,6 +221,7 @@ jobs:
     steps:
       - name: Load gaffer from its main
         id: gaffer
+        continue-on-error: true
         run: |
           set -euo pipefail
           git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
@@ -259,8 +260,21 @@ jobs:
           bash "$GAFFER_DIR/chain/pr-record.sh" bundle "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$file"
           bash "$GAFFER_DIR/chain/pr-record.sh" check "$file"
 
+      # A re-run is the same workflow run, whose artifact the upload below replaces, so what an
+      # earlier attempt kept is fetched to be kept with this one. By `pattern`, not `name`, so an
+      # attempt that kept nothing is not an error.
+      - name: Fetch what an earlier attempt recorded
+        id: earlier
+        if: github.run_attempt > 1 && steps.record.outcome == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gaffer-record-pr${{ inputs.pr }}
+          path: ${{ runner.temp }}/record
+          merge-multiple: true
+
       # The same artifact name the review workflows use, which gaffer-publish.yml reads when the
-      # pull request closes. `overwrite` for a re-run of this run, which keeps the same record again.
+      # pull request closes.
       - name: Keep the record
         id: keep
         if: steps.record.outcome == 'success'
@@ -269,11 +283,15 @@ jobs:
         with:
           name: gaffer-record-pr${{ inputs.pr }}
           path: ${{ runner.temp }}/record
-          overwrite: true
+          overwrite: ${{ steps.earlier.outcome == 'success' }}
 
       - name: Say the record was not kept
         if: steps.record.outcome == 'failure' || steps.keep.outcome == 'failure'
         run: echo "::warning::This refresh's cost was not recorded; it will be missing from the tables published when the pull request closes."
+
+      - name: Say the result was not fetched
+        if: steps.fetch.outcome == 'failure'
+        run: echo "::warning::This refresh's result could not be fetched, or none was left, so any agent session's cost is not recorded."
 
   push:
     needs: merge
@@ -339,6 +357,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # The checkout can leave origin/main at the commit that started this run, behind the one
+          # the merge job merged.
+          git fetch -q origin main
           status=0
           bash scripts/refresh-guard.sh "$RUNNER_TEMP/refresh" > "$RUNNER_TEMP/guard.txt" || status=$?
           case $status in

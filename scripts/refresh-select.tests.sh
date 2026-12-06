@@ -4,9 +4,9 @@
 #
 # The script decides which open pull requests a push to main refreshes, so what is provable from
 # outside is which numbers it prints for a given set of pull requests, and which it never reads
-# further. A stub `gh` first on PATH serves the open pull requests from prs.json, how far each head
-# is behind main from behind-<sha>, and each pull request's comments from comments-<n>.json, running
-# the script's own `--jq` filters against them so the filters under test are the real ones. Every
+# further. A stub `gh` first on PATH serves the open pull requests from prs.json, holding only the
+# `--json` fields asked for, the compare reply from compare-<sha>, and each pull request's comments
+# from comments-<n>.json, running the script's own `--jq` filters so those under test are the real ones. Every
 # call is logged, which is how a case proves a pull request that is not refreshed was not looked
 # into. A gh-fail file makes every call fail. Exits non-zero on any failure.
 #
@@ -28,10 +28,11 @@ cat > "$SB/bin/gh" <<'STUB'
 args=("$@")
 opt() { local i; for ((i = 0; i < ${#args[@]}; i++)); do [ "${args[i]}" = "$1" ] && printf '%s\n' "${args[i+1]}"; done; }
 case "$1 $2" in
-  "pr list") cat "$STUB_DIR/prs.json" ;;
+  "pr list") jq -c --arg fields "$(opt --json)" '($fields | split(",")) as $f
+      | map(with_entries(select(.key as $k | $f | index($k))))' "$STUB_DIR/prs.json" ;;
   "api repos/"*)
     case "$2" in
-      */compare/main...*) cat "$STUB_DIR/behind-${2##*...}" ;;
+      */compare/main...*) jq -r "$(opt --jq)" "$STUB_DIR/compare-${2##*...}" ;;
       *) echo "stub gh: unexpected call: $*" >&2; exit 1 ;;
     esac ;;
   "api --paginate")
@@ -67,7 +68,7 @@ pr() {
 }
 prs() { jq -s . > "$STUB_DIR/prs.json"; }
 # behind <n> <commits> — how far pull request <n>'s head is behind main.
-behind() { printf '%s\n' "$2" > "$STUB_DIR/behind-$(sha "$1")"; }
+behind() { printf '{"ahead_by":5,"behind_by":%s}\n' "$2" > "$STUB_DIR/compare-$(sha "$1")"; }
 comments() { printf '%s' "$2" > "$STUB_DIR/comments-$1.json"; }
 # comment <body> <login> <created_at> — one comment, as the comments API gives it.
 comment() { jq -cn --arg b "$(printf "$1")" --arg u "$2" --arg t "$3" '{user: {login: $u}, body: $b, created_at: $t}'; }
@@ -102,10 +103,10 @@ fresh
 { pr 30; pr 31; pr 32; pr 33; pr 34; } | prs
 for n in 30 31 32 33 34; do behind "$n" 2; done
 comments 30 "[$(gave_up 30)]"
-comments 31 "[$(comment "<!-- gaffer-refresh-failed head=$(sha 99) -->\nThe refresh could not bring this branch up to date." github-actions[bot] 2027-01-01T00:00:00Z)]"
+comments 31 "[$(gave_up 99)]"
 comments 32 "[$(gave_up 32 stranger)]"
-comments 33 "[$(gave_up 33 github-actions[bot] 2027-01-01T00:00:00Z),$(comment "<!-- gaffer-refresh-failed head=$(sha 98) -->\nA later give-up, on another head." github-actions[bot] 2027-01-02T00:00:00Z)]"
-comments 34 "[$(comment "A note that quotes <!-- gaffer-refresh-failed head=$(sha 34) --> mid-sentence." github-actions[bot] 2027-01-01T00:00:00Z)]"
+comments 33 "[$(gave_up 33 'github-actions[bot]' 2027-01-01T00:00:00Z),$(comment "<!-- gaffer-refresh-failed head=$(sha 98) -->\nA later give-up, on another head." 'github-actions[bot]' 2027-01-02T00:00:00Z)]"
+comments 34 "[$(comment "A note that quotes <!-- gaffer-refresh-failed head=$(sha 34) --> mid-sentence." 'github-actions[bot]' 2027-01-01T00:00:00Z)]"
 run
 ok "skips one whose head is the one its latest give-up comment names" '! echo "$OUTPUT" | jq -e "index(30)" >/dev/null'
 ok "refreshes it again once its head is not the one the comment names" 'echo "$OUTPUT" | jq -e "index(31)" >/dev/null'

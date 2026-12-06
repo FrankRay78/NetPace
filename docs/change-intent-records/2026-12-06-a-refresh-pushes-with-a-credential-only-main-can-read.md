@@ -9,7 +9,7 @@
 **Decisions:**
 
 - Push with the maintainer's fine-grained token, in an environment only `main` may deploy to, named by the push job alone. Rejected: the `@claude` app's token, which no environment keeps from other branches.
-- Post the comment with the job's own token, so the token has no pull-request write. Rejected: commenting as the maintainer, whose comments a mention workflow trusts.
+- Post the comment with the job's own token, so the push token needs no pull-request write. Rejected: commenting as the maintainer, whose comments a mention workflow trusts.
 - Give the token workflow write, and refuse in the push job a resolution that changes a workflow file (`scripts/refresh-guard.sh`). Rejected: no workflow write, since main's own workflow changes would then fail the push.
 - Select by how far a head is behind main. Rejected: `mergeStateStatus`, which GitHub works out lazily and reports as `BLOCKED` while a required check runs.
 

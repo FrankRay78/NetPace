@@ -2,8 +2,8 @@ name: Gaffer Publish
 
 # When a pull request from a branch of this repository closes, merged or not, puts the records kept
 # for it into its description: the findings table and the cost table (gaffer's docs/chain.md → *The
-# record*). The records come from the chain, through gaffer-record.yml, and from review-pr.yml and
-# review-followup.yml. Reopening does nothing; a later close rebuilds the tables. A pull request
+# record*). The records come from the chain, through gaffer-record.yml, and from review-pr.yml,
+# review-followup.yml and refresh-pr.yml. Reopening does nothing; a later close rebuilds the tables. A pull request
 # with no records is left as it is. scripts/pr-review-costs.sh reads the cost table from there.
 #
 # `pull_request`, not `pull_request_target`: GitHub refuses to start the latter on a public
@@ -25,8 +25,8 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # review-pr.yml's and review-followup.yml's group, with the queue kept, so a review in flight
-    # posts and keeps its record before the tables are written.
+    # The group review-pr.yml, review-followup.yml and refresh-prs.yml use, with the queue kept, so
+    # a review or refresh in flight posts and keeps its record before the tables are written.
     concurrency:
       group: review-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false

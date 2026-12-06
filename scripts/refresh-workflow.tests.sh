@@ -3,13 +3,14 @@
 # refresh-workflow.tests.sh — standalone check of the wiring that keeps the push credential out of
 # the refresh agent's reach, and starts the refresh only where it should start.
 #
-# No tool reads a workflow file and says which job can read which secret, so this matrix does, from
-# the working tree, for .github/workflows/refresh-prs.yml and refresh-pr.yml. It reads text, not
-# what GitHub resolves, and stands in for neither the `refresh-push` environment's deployment branch
-# policy, which lives in the repository's settings, nor a real refresh. Comment lines are ignored, so
-# a header that names a secret is not a use of it. Each rule also runs against a copy of the files
-# with the rule's own violation written in, so a rule that has stopped looking fails here, not
-# silently. Exits non-zero on any failure.
+# This matrix reads the working tree. Its wiring rules read .github/workflows/refresh-prs.yml and
+# refresh-pr.yml as text, not as GitHub resolves them, and stand in for neither the `refresh-push`
+# environment's deployment branch policy, which lives in the repository's settings, nor a real
+# refresh. Comment lines are ignored, so a header that names a secret is not a use of it. Each wiring
+# rule also runs against a copy of the files with the rule's own violation written in, so a rule that
+# has stopped looking fails here, not silently. It then runs some of refresh-pr.yml's own `run:`
+# blocks, and checks that the required checks' workflows start on a push to a pull request. Exits
+# non-zero on any failure.
 #
 #   Usage:  bash scripts/refresh-workflow.tests.sh
 
@@ -30,6 +31,8 @@ code() { grep -vE '^[[:space:]]*#' "$1"; }
 job() { code "$1" | awk -v header="  $2:" '$0 == header { on = 1; next } on && /^  [A-Za-z_-]+:/ { exit } on { print }'; }
 # outside <file> <job> — every line of the file that is not in that job.
 outside() { code "$1" | awk -v header="  $2:" '$0 == header { skip = 1; next } skip && /^  [A-Za-z_-]+:/ { skip = 0 } !skip { print }'; }
+# triggers <file> — the lines under the file's `on:`, without comment lines.
+triggers() { code "$1" | awk '/^on:/ { on = 1; next } on && /^[a-z]/ { exit } on { print }'; }
 
 # Each rule takes a directory holding both workflows and succeeds when the wiring is right.
 PRS=refresh-prs.yml; PR=refresh-pr.yml
@@ -56,7 +59,7 @@ rule_push_job_runs_only_on_main() {
 }
 rule_merge_job_cannot_write() {
   local block others; block=$(job "$1/$PR" merge); others=$(grep -v 'secrets.CLAUDE_CODE_OAUTH_TOKEN' <<<"$block")
-  grep -qE '^      contents: read$' <<<"$block" && ! grep -q 'write' <<<"$block" \
+  grep -qE '^      contents: read$' <<<"$block" && ! grep -qE ':[[:space:]]*write\b|write-all' <<<"$block" \
     && grep -q 'persist-credentials: false' <<<"$block" && ! grep -q 'environment:' <<<"$block" \
     && ! grep -qE 'secrets\.[A-Z_]+' <<<"$others"
 }
@@ -66,19 +69,41 @@ rule_record_job_holds_no_credential() {
 }
 rule_push_job_runs_no_agent() {
   local block; block=$(job "$1/$PR" push | sed 's/gaffer-claude//g')
-  ! grep -qiE 'claude|anthropic|npm |dotnet ' <<<"$block"
+  ! grep -qiE 'claude|anthropic|npm |dotnet ' <<<"$block" && ! grep -qE '^ +ref:' <<<"$block"
 }
+# The whole of what the agent is granted: a rule that only looked for the denials would pass a
+# widened allow list.
+GRANTED=$(cat <<'GRANTED'
+allowed=(Read Glob Grep 'Edit(./**)'
+'Bash(git status:*)' 'Bash(git diff:*)' 'Bash(git log:*)' 'Bash(git show:*)'
+'Bash(git rev-parse:*)' 'Bash(git rev-list:*)' 'Bash(git merge-base:*)' 'Bash(git ls-files:*)'
+'Bash(git add:*)' 'Bash(git commit:*)'
+'Bash(dotnet build ./src:*)' 'Bash(dotnet test ./src:*)')
+denied=('Bash(git *--output*)' 'Read(//proc/**)'
+'Edit(./.git/**)' 'Edit(./.github/workflows/**)' 'Edit(./.claude/**)')
+bash "$GAFFER/chain/refresh-pr.sh" merge "$PR_NUMBER" --out "$RUNNER_TEMP/refresh" \
+--before-agent "$RUNNER_TEMP/before-agent.sh" -- \
+--add-dir "$GAFFER" --permission-mode default --setting-sources user \
+--allowedTools "$(IFS=,; echo "${allowed[*]}")" --disallowedTools "$(IFS=,; echo "${denied[*]}")"
+GRANTED
+)
 rule_agent_cannot_push_or_touch_protected_paths() {
-  local block all; block=$(job "$1/$PR" merge); all=$(code "$1/$PR")
-  ! grep -qE "git push|Bash\(gh " <<<"$block" \
-    && grep -qF "'Edit(./.git/**)'" <<<"$block" && grep -qF "'Edit(./.github/workflows/**)'" <<<"$block" \
-    && grep -qF "'Edit(./.claude/**)'" <<<"$block" && grep -qF -- '--setting-sources user' <<<"$block" \
-    && grep -qF -- '--permission-mode default' <<<"$block" && grep -qE "^ +CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'$" <<<"$all"
+  local block all granted; block=$(job "$1/$PR" merge); all=$(code "$1/$PR")
+  granted=$(awk '/^ +(allowed|denied)=\(/ { list = 1 } list { print } list && /\)$/ { list = 0 }
+    /refresh-pr\.sh" merge/ { call = 1 } call { print } call && !/\\$/ { call = 0 }' <<<"$block" | sed 's/^ *//')
+  [ "$granted" = "$GRANTED" ] && ! grep -qE "git push|Bash\(gh " <<<"$block" \
+    && grep -qE "^ +CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'$" <<<"$all"
+}
+rule_guard_gates_the_push() {
+  local pushed guard gate push; pushed=$(job "$1/$PR" push)
+  guard=$(grep -nF 'bash scripts/refresh-guard.sh' <<<"$pushed" | cut -d: -f1)
+  gate=$(grep -nF "if: steps.guard.outputs.refused == 'false'" <<<"$pushed" | cut -d: -f1)
+  push=$(grep -nF 'refresh-pr.sh" push' <<<"$pushed" | cut -d: -f1)
+  [ -n "$guard" ] && [ -n "$gate" ] && [ -n "$push" ] && [ "$guard" -lt "$gate" ] && [ "$gate" -lt "$push" ]
 }
 rule_starts_only_on_a_push_to_main() {
-  local prs pr; prs=$(code "$1/$PRS"); pr=$(code "$1/$PR")
-  [ "$(awk '/^on:/ { on = 1; next } on && /^[a-z]/ { exit } on { print }' <<<"$prs" | tr -d ' \n')" = 'push:branches:[main]' ] \
-    && [ "$(awk '/^on:/ { on = 1; next } on && /^[a-z]/ { exit } on && /^  [a-z_]+:/ { print $1 }' <<<"$pr" | tr -d '\n')" = 'workflow_call:' ]
+  [ "$(triggers "$1/$PRS" | tr -d ' \n')" = 'push:branches:[main]' ] \
+    && [ "$(triggers "$1/$PR" | awk '/^  [a-z_]+:/ { print $1 }' | tr -d '\n')" = 'workflow_call:' ]
 }
 rule_one_refresh_per_pull_request_at_a_time() {
   local block; block=$(job "$1/$PRS" refresh)
@@ -98,6 +123,7 @@ RULES=(
   "the merge job has a token that cannot write and no credential in git:merge_job_cannot_write"
   "the record job holds no credential:record_job_holds_no_credential"
   "the push job runs no agent and no pull request code:push_job_runs_no_agent"
+  "nothing is pushed unless the guard let it through:guard_gates_the_push"
   "the agent may not push, and may not edit git, the workflows or .claude:agent_cannot_push_or_touch_protected_paths"
   "the refresh starts on a push to main and nothing else:starts_only_on_a_push_to_main"
   "each pull request is refreshed once at a time:one_refresh_per_pull_request_at_a_time"
@@ -130,16 +156,108 @@ mutate "a write permission on the merge job"                 merge_job_cannot_wr
 mutate "a credential on the record job"                      record_job_holds_no_credential "$PR" record '    env: { T: "${{ github.token }}" }' ''
 mutate "an agent in the push job"                            push_job_runs_no_agent "$PR" push '    env: { X: "claude" }' ''
 mutate "the agent allowed to edit the workflows"             agent_cannot_push_or_touch_protected_paths "$PR" merge '' "'Edit(./.github/workflows/**)'"
+mutate "a changed allow list"                                agent_cannot_push_or_touch_protected_paths "$PR" merge '' "'Bash(git add:*)'"
+mutate "the push job checking out the pull request"          push_job_runs_no_agent "$PR" push '          ref: refs/pull/1/head' ''
+mutate "a push that does not wait on the guard"              guard_gates_the_push "$PR" push '' "steps.guard.outputs.refused == 'false'"
 mutate "the caller's push trigger without its branch limit"  starts_only_on_a_push_to_main "$PRS" select '' '    branches: [ main ]'
 mutate "a refresh that is cancelled by the next one"         one_refresh_per_pull_request_at_a_time "$PRS" refresh '' '      queue: max'
 mutate "a caller that passes every secret on"                secrets_are_named_not_inherited "$PRS" refresh '    secrets: inherit' ''
+
+# script <step name> — that step's `run: |` block of refresh-pr.yml, unindented.
+script() {
+  awk -v name="- name: $1" '
+    { line = $0; sub(/^ +/, "", line) }
+    line == name { step = 1; next }
+    step && line == "run: |" { run = 1; step = 0; match($0, /^ */); base = RLENGTH; next }
+    run { match($0, /^ */); if (NF && RLENGTH <= base) exit; print substr($0, base + 3) }
+  ' "$REPO/.github/workflows/$PR"
+}
+
+mkdir -p "$SB/bin"
+cat > "$SB/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "pr view") printf '%s' "$PR_JSON" ;;
+  "pr comment") while [ "$1" != --body-file ]; do shift; done; cp "$2" "$STUB_DIR/comment.md" ;;
+  "pr list") printf '%s' "$PR_LIST" ;;
+  "api repos/"*) echo 1 ;;
+  "api --paginate")
+    while [ "$1" != --jq ]; do shift; done
+    jq -n --rawfile body "$STUB_DIR/comment.md" \
+      '[{user: {login: "github-actions[bot]"}, body: $body, created_at: "2027-01-01T00:00:00Z"}]' | jq -r "$2" ;;
+  *) echo "stub gh: unexpected call: $*" >&2; exit 1 ;;
+esac
+STUB
+printf '#!/usr/bin/env bash\nexit 0\n' > "$SB/bin/git"
+chmod +x "$SB/bin/gh" "$SB/bin/git"
+export STUB_DIR="$SB/stub"; mkdir -p "$STUB_DIR"
+
+echo "The merge job reads the pull request again before refreshing it:"
+# resolve <jq edit> — run the step against an eligible pull request changed by the edit.
+resolve() {
+  local pr
+  pr=$(jq -cn '{state: "OPEN", isDraft: false, isCrossRepository: false, baseRefName: "main",
+    headRefOid: "abc123", author: {login: "FrankRay78"}}' | jq -c "$1")
+  : > "$STUB_DIR/output"
+  OUTPUT=$(PR_JSON=$pr PR_NUMBER=7 GITHUB_REPOSITORY=example/repo GITHUB_OUTPUT="$STUB_DIR/output" \
+    PATH="$SB/bin:$PATH" bash -c "$(script 'Resolve the PR head')" 2>&1; cat "$STUB_DIR/output")
+}
+resolve .
+ok "an eligible one is refreshed from the head just read" 'grep -qx "run=true" <<<"$OUTPUT" && grep -qx "head=abc123" <<<"$OUTPUT"'
+for edit in '.state = "MERGED"' '.isDraft = true' '.isCrossRepository = true' '.baseRefName = "release"' '.author.login = "someone"'; do
+  resolve "$edit"
+  ok "one with $edit is left alone" 'grep -qx "run=false" <<<"$OUTPUT" && ! grep -q "run=true" <<<"$OUTPUT"'
+done
+
+echo "Main's rules are put in place before the agent starts:"
+RUNNER_TEMP="$SB/runner"; mkdir -p "$RUNNER_TEMP"
+RUNNER_TEMP="$RUNNER_TEMP" bash -c "$(script "Write the script that puts main's rules in place")"
+R="$SB/rules"
+r() { GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git -C "$R" -c user.name=t -c user.email=t@example.test "$@"; }
+git init -q -b main "$R"
+echo base > "$R/CLAUDE.md"; echo base > "$R/CONVENTIONS.md"; r add -A; r commit -q -m base
+r checkout -q -b feature
+echo theirs > "$R/CLAUDE.md"; echo theirs > "$R/CONVENTIONS.md"; echo theirs > "$R/REVIEW.md"
+r add -A; r commit -q -m feature
+r checkout -q main
+echo main > "$R/CONVENTIONS.md"; r add -A; r commit -q -m main
+r update-ref refs/remotes/origin/main main
+r checkout -q feature
+r merge -q --no-edit main >/dev/null 2>&1
+staged=$(r ls-files --stage)
+OUTPUT=$(cd "$R" && bash "$RUNNER_TEMP/before-agent.sh" 2>&1)
+ok "the pull request's copy gives way to main's" '[ "$(cat "$R/CLAUDE.md")" = base ]'
+ok "a conflicted file is left as the merge left it" 'grep -q "^<<<<<<<" "$R/CONVENTIONS.md" && grep -qx theirs "$R/CONVENTIONS.md"'
+ok "one main does not have is removed" '[ ! -e "$R/REVIEW.md" ]'
+ok "nothing is staged" '[ "$(r ls-files --stage)" = "$staged" ]'
+
+echo "A refused resolution is not refreshed again until its head changes:"
+G="$SB/guard"; mkdir -p "$G/scripts" "$G/temp/refresh"
+head=$(printf '%040x' 7)
+printf '{"head":"%s"}' "$head" > "$G/temp/refresh/refresh.json"
+printf 'echo .github/workflows/ci.yml\nexit 1\n' > "$G/scripts/refresh-guard.sh"
+guard_step() {
+  : > "$STUB_DIR/output"; rm -f "$STUB_DIR/comment.md"
+  (cd "$G" && PR_NUMBER=7 GITHUB_REPOSITORY=example/repo GITHUB_OUTPUT="$STUB_DIR/output" RUNNER_TEMP="$G/temp" \
+    PATH="$SB/bin:$PATH" bash -c "$(script 'Refuse a resolution that changes a workflow file')" >/dev/null 2>&1)
+}
+guard_step; rc=$?
+OUTPUT=$(cat "$STUB_DIR/output" "$STUB_DIR/comment.md" 2>&1)
+ok "it is refused with a comment naming the file" '[ "$rc" = 0 ] && grep -qx "refused=true" <<<"$OUTPUT" && grep -qx ".github/workflows/ci.yml" <<<"$OUTPUT"'
+list=$(jq -cn --arg head "$head" '[{number: 7, headRefOid: $head, baseRefName: "main", isDraft: false, isCrossRepository: false, author: {login: "FrankRay78"}}]')
+OUTPUT=$(PR_LIST=$list GH_REPO=example/repo PATH="$SB/bin:$PATH" bash "$HERE/refresh-select.sh" 2>&1)
+ok "the selection reads that comment and leaves the pull request out" '[ "$OUTPUT" = "[]" ]'
+printf 'exit 2\n' > "$G/scripts/refresh-guard.sh"
+guard_step; rc=$?
+OUTPUT=$(cat "$STUB_DIR/output")
+ok "a guard that cannot decide fails the step and lets nothing through" '[ "$rc" != 0 ] && ! grep -q refused <<<"$OUTPUT"'
 
 # The refresh's push has to start the required checks, which only the workflows that trigger on a
 # pull request being pushed to do.
 echo "The required checks start on a push to a pull request:"
 for f in dotnet traceability link-check pr-issue-link shell-tests; do
   file="$REPO/.github/workflows/$f.yml"
-  on=$(code "$file" | awk '/^on:/ { on = 1; next } on && /^[a-z]/ { exit } on { print }')
+  on=$(triggers "$file")
   OUTPUT=$on
   ok "$f.yml runs on a pull request into main, whatever files it changes" 'grep -qE "^  pull_request:" <<<"$on" && ! grep -qE "paths(-ignore)?:" <<<"$on"'
   types=$(grep -E '^    types:' <<<"$on" || true)

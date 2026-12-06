@@ -239,7 +239,6 @@ fresh
   pr 143 2027-01-02T09:00:00Z '"2027-01-02T09:00:00Z"' $'\n| Refresh | unknown | unknown |\n| PR Review | 1,000,000 | $1.00 |\n| Total | 1,000,000 + unknown | $1.00 + unknown |'; } | prs
 for n in 140 141 142 143; do files $n '[]'; reviews $n "$VERDICT"; done
 run
-CSV="${PAGE%.md}.csv"
 ok "a refresh's cost lands in its own column" '[ "$(col 140 19)" = "\$0.80" ] && [ "$(col 140 15)" = "\$5.00" ] && [ "$(col 140 10)" = "\$3.00" ]'
 ok "a refresh is in neither the chain's subtotal nor the review subtotal" '[ "$(col 140 14)" = "\$3.00" ] && [ "$(col 140 18)" = "\$5.00" ]'
 ok "total cost adds the refresh to the chain and review subtotals, and tokens are the footer's" '[ "$(col 140 20)" = "\$8.80" ] && [ "$(col 140 21)" = "6.8M" ]'
@@ -247,8 +246,8 @@ ok "refreshes repeated in one footer are summed into the one column" '[ "$(col 1
 ok "a pull request with no refresh has an empty cell, not zero, and the total is unchanged" '[ -z "$(col 142 19)" ] && [ "$(col 142 20)" = "\$2.00" ]'
 ok "a refresh whose figure is unknown is an empty cell, and the total keeps what is known" '[ -z "$(col 143 19)" ] && [ "$(col 143 20)" = "\$1.00" ]'
 ok "a row keeps every cell in its column" '[ "$(row 142 | grep -o "|" | wc -l)" = 22 ]'
-ok "the bottom row sums the refresh column and the total cost with it" '[ "$(grep -F "| **Total" "$PAGE" | cells_of 19)" = "**\$1.80**" ] && [ "$(grep -F "| **Total" "$PAGE" | cells_of 20)" = "**\$14.80**" ]'
-ok "the CSV carries the refresh cost beside the review subtotal" '[ "$(grep -E "^140," "$CSV")" = "140,https://example.test/pull/140,\"Change 140\",true,\"2027-01-05\",,,,\"High\",\"no\",\"\",3.00,,,,3.00,5.00,,,5.00,0.80,8.80,6.8" ]'
+ok "the bottom row sums the refresh column and the total cost with it" '[ "$(TOTAL 19)" = "**\$1.80**" ] && [ "$(TOTAL 20)" = "**\$14.80**" ]'
+ok "the CSV carries the refresh cost beside the review subtotal" '[ "$(csvline 140)" = "140,https://example.test/pull/140,\"Change 140\",true,\"2027-01-05\",,,,\"High\",\"no\",\"\",3.00,,,,3.00,5.00,,,5.00,0.80,8.80,6.8" ]'
 ok "the key under the table describes the Refresh column" 'grep -E "^- \*\*Refresh\*\*" "$PAGE" | grep -qF "main"'
 
 echo "Where the page starts:"

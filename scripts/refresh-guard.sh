@@ -15,8 +15,9 @@
 # permission to), so a conflicted workflow file normally comes back unresolved and nothing is
 # pushed. This is the check that holds when the result is not trustworthy.
 #
-#   Usage:  refresh-guard.sh <dir>     run in a checkout holding the starting head and main; <dir> is
-#                                      what refresh-pr.sh merge left: refresh.json and refresh.bundle
+#   Usage:  refresh-guard.sh <dir>     run in a checkout holding the starting head and an up-to-date
+#                                      origin/main; <dir> is what refresh-pr.sh merge left: refresh.json
+#                                      and refresh.bundle
 #   Output: one line per workflow file the resolution changes. A name with anything beyond letters,
 #           digits and `._/-` is not echoed, because the name comes from the pull request.
 #   Exit:   0 let through (nothing printed); 1 refused (the files, printed); 2 not decidable, which
@@ -36,8 +37,13 @@ file="$dir/refresh.json"
 [ -f "$file" ] || fail "$dir holds no refresh result."
 jq -e '.schema == 1' "$file" >/dev/null 2>&1 || fail "$file is not a refresh result."
 
+# gaffer's push treats `updated` as it does `resolved`, so the claimed label cannot excuse either.
 outcome=$(jq -r '.outcome | strings' "$file")
-[ "$outcome" = resolved ] || exit 0
+case $outcome in
+  current|unresolved) exit 0 ;;
+  updated|resolved) ;;
+  *) fail "$file names no known outcome." ;;
+esac
 
 head=$(jq -r '.head | strings' "$file")
 [[ $head =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || fail "$file names no starting head."
@@ -53,6 +59,8 @@ read -r -a words <<<"$parents"
 [ "${#words[@]}" = 3 ] && [ "${words[1]}" = "$head" ] \
   || fail "the result is not one merge commit of the starting head."
 second=${words[2]}
+git merge-base --is-ancestor "$second" origin/main \
+  || fail "the merge's second parent is not a commit of main."
 
 # The same repeat of the merge gaffer's refresh-pr.sh makes, with the branch's own attributes.
 GIT_ATTR_SOURCE=$head git -c core.attributesFile=/dev/null merge-tree --write-tree --name-only \
