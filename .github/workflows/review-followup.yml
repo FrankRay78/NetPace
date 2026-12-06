@@ -319,6 +319,7 @@ jobs:
         with:
           pattern: gaffer-record-pr${{ env.PR_NUMBER }}
           path: ${{ runner.temp }}/record
+          merge-multiple: true
 
       - name: Keep the record
         id: keep
