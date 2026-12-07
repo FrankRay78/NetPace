@@ -52,9 +52,11 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     private const int LiveFigureIntervalMilliseconds = 250;
 
     private readonly HttpClient httpClient;
+    private readonly bool ownsHttpClient;
     private readonly SpeedTestSettings settings;
     private readonly IDelayProvider delayProvider;
     private readonly TimeProvider timeProvider;
+    private bool disposed;
 
     /// <summary>
     /// Constructs the measurement core with the settings and seams a derived provider was given.
@@ -63,7 +65,11 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// <param name="httpClientOverride">An HTTP client to use in place of the one this class would construct.</param>
     /// <param name="delayProviderOverride">A delay provider to use in place of real waiting.</param>
     /// <param name="timeProviderOverride">The clock every elapsed time is measured on; the system clock when omitted.</param>
-    internal SpeedTestProviderBase(SpeedTestSettings speedtestSettings, HttpClient? httpClientOverride, IDelayProvider? delayProviderOverride, TimeProvider? timeProviderOverride)
+    /// <param name="ownedHandlerOverride">
+    /// A handler to put under the client this class constructs, and so owns, in place of the one it
+    /// would build. Ignored where <paramref name="httpClientOverride"/> is given.
+    /// </param>
+    internal SpeedTestProviderBase(SpeedTestSettings speedtestSettings, HttpClient? httpClientOverride, IDelayProvider? delayProviderOverride, TimeProvider? timeProviderOverride, HttpMessageHandler? ownedHandlerOverride)
     {
         ArgumentNullException.ThrowIfNull(speedtestSettings);
 
@@ -81,13 +87,14 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
             LocalIPAddressBinding.ThrowIfNotOnThisMachine(localAddress);
         }
 
-        httpClient = httpClientOverride ?? CreateHttpClient(settings.UseProxy, settings.ProxyAddress, settings.ProxyCredential, settings.LocalIPAddress);
+        ownsHttpClient = httpClientOverride is null;
+        httpClient = httpClientOverride ?? CreateHttpClient(ownedHandlerOverride ?? CreateHandler(settings.UseProxy, settings.ProxyAddress, settings.ProxyCredential, settings.LocalIPAddress));
         delayProvider = delayProviderOverride ?? new DelayProvider();
         timeProvider = timeProviderOverride ?? TimeProvider.System;
     }
 
     /// <summary>The HTTP client every request of this provider travels on.</summary>
-    private protected HttpClient Client => httpClient;
+    internal HttpClient Client => httpClient;
 
     /// <summary>The shared half of the provider's settings.</summary>
     private protected SpeedTestSettings SharedSettings => settings;
@@ -158,6 +165,31 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
 
     #endregion
 
+    #region --- Disposal ---
+
+    /// <summary>
+    /// Releases the HTTP client this provider created, and with it the connections it holds open.
+    /// A client supplied to the constructor is not disposed.
+    /// </summary>
+    /// <remarks>
+    /// Every other method of a disposed provider throws <see cref="ObjectDisposedException"/>. Disposing
+    /// a second time does nothing. Disposing while a call is still running is not supported.
+    /// </remarks>
+    public void Dispose()
+    {
+        disposed = true;
+
+        if (ownsHttpClient)
+        {
+            httpClient.Dispose();
+        }
+    }
+
+    /// <summary>Refuses a call on a disposed provider. A derived <c>GetServersAsync</c> must call this itself.</summary>
+    private protected void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(disposed, this);
+
+    #endregion
+
     #region --- Latency ---
 
     /// <inheritdoc/>
@@ -175,6 +207,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// <inheritdoc/>
     public async Task<LatencyTestResult> GetServerLatencyAsync(string serverUrl, IProgress<LatencyTestProgress>? progress, IProgress<RequestDiagnostic>? diagnostics, CancellationToken cancellationToken = default, CancellationToken stopAndReportToken = default)
     {
+        ThrowIfDisposed();
         ArgumentException.ThrowIfNullOrWhiteSpace(serverUrl);
 
         var server = new Server { Sponsor = Server.UnknownSponsor, Url = serverUrl };
@@ -196,6 +229,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// <inheritdoc/>
     public async Task<LatencyTestResult> GetServerLatencyAsync(IServer server, IProgress<LatencyTestProgress>? progress, IProgress<RequestDiagnostic>? diagnostics, CancellationToken cancellationToken = default, CancellationToken stopAndReportToken = default)
     {
+        ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(server);
         ArgumentException.ThrowIfNullOrWhiteSpace(server.Url);
 
@@ -393,6 +427,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// <inheritdoc/>
     public async Task<LatencyTestResult> GetFastestServerByLatencyAsync(IServer[] servers, IProgress<SpeedTestProgress>? progress, IProgress<RequestDiagnostic>? diagnostics, CancellationToken cancellationToken = default)
     {
+        ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(servers);
         if (servers.Length == 0)
         {
@@ -692,6 +727,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// </remarks>
     public async Task<SpeedTestResult> GetDownloadSpeedAsync(IServer server, IProgress<SpeedTestProgress>? progress, IProgress<RequestDiagnostic>? diagnostics, CancellationToken cancellationToken = default, CancellationToken stopAndReportToken = default)
     {
+        ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(server);
         ArgumentException.ThrowIfNullOrWhiteSpace(server.Url);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.DownloadTest.DownloadSizeMb, nameof(settings.DownloadTest.DownloadSizeMb));
@@ -759,6 +795,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// </remarks>
     public async Task<SpeedTestResult> GetUploadSpeedAsync(IServer server, IProgress<SpeedTestProgress>? progress, IProgress<RequestDiagnostic>? diagnostics, CancellationToken cancellationToken = default, CancellationToken stopAndReportToken = default)
     {
+        ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(server);
         ArgumentException.ThrowIfNullOrWhiteSpace(server.Url);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.UploadTest.UploadSizeMb, nameof(settings.UploadTest.UploadSizeMb));
@@ -1528,7 +1565,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     private protected (DateTime StartedAt, long StartTimestamp) StartRequest() =>
         (timeProvider.GetLocalNow().DateTime, timeProvider.GetTimestamp());
 
-    private static HttpClient CreateHttpClient(bool useProxy, Uri? proxyAddress, NetworkCredential? proxyCredential, IPAddress? localAddress)
+    private static HttpMessageHandler CreateHandler(bool useProxy, Uri? proxyAddress, NetworkCredential? proxyCredential, IPAddress? localAddress)
     {
         var proxy = useProxy && proxyAddress != null
             ? new WebProxy { Address = proxyAddress, Credentials = proxyCredential }
@@ -1536,7 +1573,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
 
         // HttpClientHandler offers no say in how a connection is opened, so a chosen local address
         // needs the sockets handler underneath it.
-        HttpMessageHandler handler = localAddress is null
+        return localAddress is null
             ? new HttpClientHandler { Proxy = proxy, UseProxy = proxy is not null }
             : new SocketsHttpHandler
             {
@@ -1544,7 +1581,10 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
                 UseProxy = proxy is not null,
                 ConnectCallback = (context, cancellationToken) => LocalIPAddressBinding.ConnectAsync(localAddress, context.DnsEndPoint, cancellationToken)
             };
+    }
 
+    private static HttpClient CreateHttpClient(HttpMessageHandler handler)
+    {
         var httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36");

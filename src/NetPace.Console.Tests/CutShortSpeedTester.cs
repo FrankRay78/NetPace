@@ -88,6 +88,10 @@ public sealed class CutShortSpeedTester(RecordingRunTimeLimit limit) : ISpeedTes
     /// <summary>How many times the upload test was asked for, so a test can assert it was not.</summary>
     public int UploadCalls { get; private set; }
 
+    public void Dispose()
+    {
+    }
+
     /// <summary>
     /// Counted here, so every stage below reads the same run index: a run always looks for a
     /// server before it measures anything.
