@@ -67,7 +67,7 @@ public sealed class OoklaSpeedtest : SpeedTestProviderBase
     public override async Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
-        var serversXml =await Client.GetStringAsync(settings.ServersUrl, cancellationToken).ConfigureAwait(false);
+        var serversXml = await Client.GetStringAsync(settings.ServersUrl, cancellationToken).ConfigureAwait(false);
         var servers = serversXml.DeserializeFromXml()?.Servers ?? Array.Empty<OoklaServer>();
         return servers.Where(s =>
                 !string.IsNullOrWhiteSpace(s.Location) &&
