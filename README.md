@@ -219,7 +219,7 @@ Then use the `ISpeedTestService` interface:
 using NetPace.Core;
 using NetPace.Core.Clients.Ookla;
 
-var speedTester = new OoklaSpeedtest() as ISpeedTestService;
+using var speedTester = new OoklaSpeedtest() as ISpeedTestService;
 
 var servers = await speedTester.GetServersAsync();
 var fastest = await speedTester.GetFastestServerByLatencyAsync(servers);

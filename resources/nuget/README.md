@@ -12,7 +12,7 @@ Fan of NetPace? Consider giving the [repo](https://github.com/FrankRay78/NetPace
 using NetPace.Core;
 using NetPace.Core.Clients.Ookla;
 
-var speedTester = new OoklaSpeedtest() as ISpeedTestService;
+using var speedTester = new OoklaSpeedtest() as ISpeedTestService;
 
 var servers = await speedTester.GetServersAsync();
 var fastest = await speedTester.GetFastestServerByLatencyAsync(servers);
@@ -34,7 +34,7 @@ Each server `OoklaSpeedtest` discovers carries Ookla's ID for it in `IServer.Id`
 ```csharp
 using NetPace.Core.Clients.LibreSpeed;
 
-var speedTester = new LibreSpeedtest() as ISpeedTestService;
+using var speedTester = new LibreSpeedtest() as ISpeedTestService;
 
 var latency = await speedTester.GetServerLatencyAsync("http://pi.local:8080/");
 var downloadResult = await speedTester.GetDownloadSpeedAsync(latency.Server);
@@ -47,7 +47,7 @@ See the [full example](https://github.com/FrankRay78/NetPace/tree/main/examples/
 `ISpeedTestService` is the primary interface you will interact with.
 
 ```csharp
-public interface ISpeedTestService
+public interface ISpeedTestService : IDisposable
 {
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default);
 
