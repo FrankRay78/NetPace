@@ -5,10 +5,11 @@
 # collecting what each one's whole automated cycle cost, stage by stage, beside how big and how
 # risky it was.
 #
-# Every pull request the cycle touched carries its stages' cost in a footer at the end of its
-# description: the chain's build, verify, raise-pr and pre-review rows, and the review workflows'
-# rows, all written by gaffer's pr-cost-footer.sh. One pull request at a time cannot show whether
-# a change to a stage's rules or model paid for itself, or how cost tracks with size and risk.
+# Once closed, every pull request the cycle touched carries its stages' cost in a footer at the end
+# of its description: the chain's build, verify, raise-pr and pre-review rows, and the review
+# workflows' rows, published by .github/workflows/gaffer-publish.yml with gaffer's pr-record.sh.
+# One pull request at a time cannot show whether a change to a stage's rules or model paid for
+# itself, or how cost tracks with size and risk.
 # This gathers the footers into one table, newest first, with the lines each pull request changed
 # and the risk tier and review verdict its first review gave.
 #
@@ -24,13 +25,15 @@
 # that pull request again, so a row corrected by hand stays corrected, and a run costs one API
 # call per new pull request rather than one per pull request ever closed. Only the text around the
 # table is regenerated. A closed pull request with no cost footer is not listed — it was closed
-# before footers existed, or never reviewed, and a row of blanks would read as a free review.
+# before footers existed, never reviewed, closed unmerged while it conflicted with main (never
+# published), or not yet published (a later run picks it up), and a row of blanks would read as a
+# free review.
 #
 # WHOSE FIGURES. Only the maintainer's pull requests from a branch of this repository are listed,
 # and only reviews the review bot posted are read: those are the only ones the review workflows
 # run on, and anyone can open a pull request, or post a review, that types a footer or a risk line
-# by hand. A footer is recognised by the shape gaffer's pr-cost-footer.sh writes it in, so a
-# description that merely quotes the marker is not mistaken for one.
+# by hand. A footer is recognised by the shape gaffer's pr-cost-footer.sh writes it in, which the
+# publish shares, so a description that merely quotes the marker is not mistaken for one.
 #
 # WHY THE FIRST REVIEW'S RISK. The tier is judged on the whole pull request against main and
 # rarely moves between rounds; the first review's tier is the one the change arrived with, before
