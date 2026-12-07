@@ -66,6 +66,15 @@ refresh_json() {
     '{schema: 1, pr: 7, outcome: $outcome, head: $head, main: $main, commit: $commit, reason: null}' > "$DIR/refresh.json"
 }
 run() { OUTPUT="$(cd "$CLONE" && bash "$SCRIPT" "$DIR" 2>&1)"; RC=$?; }
+# reshape <parent>... — replace the bundled result with a commit of the same tree and these parents.
+reshape() {
+  local parent args=()
+  for parent in "$@"; do args+=(-p "$parent"); done
+  g reset -q --hard "$(g commit-tree "$COMMIT^{tree}" "${args[@]}" -m reshaped)"
+  g bundle create -q "$DIR/refresh.bundle" HEAD "^$HEAD_SHA" "^$MAIN_SHA" 2>/dev/null
+  g reset -q --hard "$HEAD_SHA"
+}
+NOT_ONE_MERGE='not one merge commit of the starting head'
 
 echo "A resolution that leaves the workflows alone:"
 build '' src/a.txt
@@ -137,6 +146,22 @@ refresh_json updated
 run
 ok "is an error, not a pass" '[ "$RC" = 2 ] && grep -qF "not a commit of main" <<<"$OUTPUT"'
 
+echo "A result that is not one merge commit of the starting head:"
+build '' src/a.txt
+reshape "$HEAD_SHA"
+run
+ok "a commit with one parent is an error" '[ "$RC" = 2 ] && grep -qF "$NOT_ONE_MERGE" <<<"$OUTPUT"'
+build '' src/a.txt
+g checkout -q -b third "$MAIN_SHA"; echo third > "$W/src/third.txt"; g add -A; g commit -q -m third
+g checkout -q feature
+reshape "$HEAD_SHA" "$MAIN_SHA" "$(g rev-parse third)"
+run
+ok "a merge of three commits is an error" '[ "$RC" = 2 ] && grep -qF "$NOT_ONE_MERGE" <<<"$OUTPUT"'
+build '' src/a.txt
+reshape "$MAIN_SHA" "$HEAD_SHA"
+run
+ok "a merge whose first parent is not the starting head is an error" '[ "$RC" = 2 ] && grep -qF "$NOT_ONE_MERGE" <<<"$OUTPUT"'
+
 echo "What main brought in is not the resolution's:"
 build ''
 refresh_json updated
@@ -164,7 +189,7 @@ ok "a result that is not JSON is an error" '[ "$RC" = 2 ] && [ -n "$OUTPUT" ]'
 build '' src/a.txt
 jq '.head = "0000000000000000000000000000000000000001"' "$DIR/refresh.json" > "$DIR/x" && mv "$DIR/x" "$DIR/refresh.json"
 run
-ok "a result naming a head the commit does not merge into is an error" '[ "$RC" = 2 ] && [ -n "$OUTPUT" ]'
+ok "a result naming a head the commit does not merge into is an error" '[ "$RC" = 2 ] && grep -qF "$NOT_ONE_MERGE" <<<"$OUTPUT"'
 OUTPUT="$(cd "$CLONE" && bash "$SCRIPT" 2>&1)"; RC=$?
 ok "no directory is refused" '[ "$RC" = 2 ] && grep -qF usage <<<"$OUTPUT"'
 
