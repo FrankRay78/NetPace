@@ -1,6 +1,6 @@
-﻿                 
+﻿
   Choosing server
-                 
+
 Test Sponsor 1
 http://test1.com
 
