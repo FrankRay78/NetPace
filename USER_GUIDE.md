@@ -45,9 +45,14 @@ Bound a run to two minutes instead of the default ten:
 netpace --time-limit 2m
 ```
 
-List the nearest speed test servers:  
+List the nearest speed test servers, with the ID, location, sponsor and URL of each:  
 ```bash
 netpace servers
+```
+
+Test against one of them by its ID:  
+```bash
+netpace --server-id 1234
 ```
 
 Use a specific server URL for testing:  
@@ -170,7 +175,9 @@ A log an earlier version of NetPace started keeps the byte-order mark it already
 
 **CSV and JSON carry the same fields under the same names.** A field one of them records, the other records too, spelled identically, so a log in either format reads the same way and neither has to be interpreted against the other. Only the shape for something missing differs: CSV always has every built-in column and leaves the cell empty, while JSON leaves the field out.
 
-Every result in both formats says which server it was measured against — `ServerLocation`, `ServerSponsor` and `ServerUrl` — so a drop in speed part-way through a long log can be told apart from a change of server.
+Every result in both formats says which server it was measured against — `ServerId`, `ServerLocation`, `ServerSponsor` and `ServerUrl` — so a drop in speed part-way through a long log can be told apart from a change of server.
+
+`ServerId` is the number identifying the server: Ookla's ID for a server taken from the nearby list, or the `id` your `--server-file` entry gave it. A LibreSpeed server, a server named with `--server-url` and a file entry with no `id` have none, so the CSV cell is empty and the JSON field is left out.
 
 #### A label for the machine: `--device-id`
 
@@ -228,8 +235,8 @@ CSV is read by spreadsheets, importers and logs, so every measurement is a plain
 netpace --csv
 ```
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerLocation,ServerSponsor,ServerUrl,DeviceId
-1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
 **The two byte figures count the test transfers only.** Each is every byte that direction's own requests moved, the bytes of a request that then failed or was cut off included, so it is the same count the speed beside it is built from. Server discovery, server screening, the latency measurements and protocol overhead such as HTTP headers are not in it. Totalling the two tells you roughly what a scheduled run costs on a capped or metered line, give or take that overhead and the upload's ceiling.
@@ -248,8 +255,8 @@ The built-in columns are the same columns in the same order on every run, whiche
 netpace --csv --no-upload
 ```
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerLocation,ServerSponsor,ServerUrl,DeviceId
-1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,,,,,,,,,192.168.1.1,test-host,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,,,,,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
 A download or upload test that ran but failed entirely reports the speed of whatever its requests moved before they failed, which is `0` only where nothing arrived, with its request counts and the bytes it moved beside it. See [Detecting failed measurements](#detecting-failed-measurements).
@@ -268,9 +275,9 @@ netpace --csv --file /var/log/netpace.csv
 After two runs, `/var/log/netpace.csv` holds:
 
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerLocation,ServerSponsor,ServerUrl,DeviceId
-1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
-1980-01-01T10:20:00+01:00,14,4,498300000,150,0,105381888,61,34,148,14,47100000,32,0,26476544,58,35,121,12,192.168.1.1,test-host,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
+1980-01-01T10:20:00+01:00,14,4,498300000,150,0,105381888,61,34,148,14,47100000,32,0,26476544,58,35,121,12,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
 The terminal is a fresh stream on every run, so it still labels its columns even when the file does not: the two destinations differ by exactly that one line. `--file-mode overwrite` replaces the file rather than adding to it, so an overwritten log always starts with the header.
@@ -310,6 +317,7 @@ NetPace --json-pretty
 ```
 ```json
 {
+  "ServerId": 1234,
   "ServerLocation": "London",
   "ServerSponsor": "Foo Telecom",
   "ServerUrl": "http://speedtest.foo.example:8080/speedtest/upload.php",
@@ -368,10 +376,25 @@ The offset is what makes the machine-readable timestamp one unambiguous instant,
 
 | Value | What it tests against |
 |---|---|
-| `ookla` | Ookla's Speedtest servers, discovered for you, listed in a `--server-file`, or named with `--server-url`. The default. |
+| `ookla` | Ookla's Speedtest servers, discovered for you, listed in a `--server-file`, or named with `--server-id` or `--server-url`. The default. |
 | `librespeed` | A [LibreSpeed](https://github.com/librespeed/speedtest) server, named with `--server-url` or listed in a `--server-file`. |
 
 Leave `--provider` out and a run behaves exactly as it always has: Ookla, with a server chosen for you.
+
+### Testing against one server by its ID
+
+`netpace servers` lists Ookla's nearby servers with the ID of each. `--server-id` runs the test against the server with that ID:
+
+```bash
+netpace servers
+netpace --server-id 1234
+```
+
+The server is not screened against any other, and its sponsor and location are reported as they are for a server NetPace chose itself. With `--no-latency` it is still the server tested, and only the latency test is skipped.
+
+The ID is looked up in that nearby list and nowhere else, so a server the list does not offer cannot be named by ID. If the list holds no server with the ID, no test runs, NetPace says so on standard error and exits `1`. If the list cannot be fetched, or comes back empty, that is a network outcome like any other (see [Exit codes](#exit-codes)). A `--count` or `--loop` run looks the ID up once and reuses the server, and one whose lookup failed on the network tries again at its next test.
+
+`--server-id` takes one whole number, 1 or more. It cannot be combined with `--server-url`, `--server-file` or `--provider librespeed`. A value that is not an ID, or any of those combinations, is refused before any test runs and exits `2`.
 
 ### Testing against your own list of servers
 
@@ -381,15 +404,17 @@ Leave `--provider` out and a run behaves exactly as it always has: Ookla, with a
 netpace --server-file servers.json
 ```
 
-The file is a JSON array. Each entry gives the server's `url`, and may give a `name` that NetPace shows wherever it shows a server's sponsor:
+The file is a JSON array. Each entry gives the server's `url`, and may give a `name` that NetPace shows wherever it shows a server's sponsor. An Ookla entry may also give an `id`, which CSV and JSON record as `ServerId`:
 
 ```json
 [
-  { "url": "http://ffm.wsqm.telekom-dienste.de:8080/speedtest/upload.php", "name": "Telekom Frankfurt" },
+  { "url": "http://ffm.wsqm.telekom-dienste.de:8080/speedtest/upload.php", "name": "Telekom Frankfurt", "id": 1 },
   { "url": "http://speedtest.example.net:8080/speedtest/upload.php" },
   { "url": "http://pi.local:8080/speedtest/upload.php", "name": "Home Pi" }
 ]
 ```
+
+The `id` is a label of your own. It is a whole number written without quotes, it need not match Ookla's ID for that server, and nothing is looked up with it: the `url` is still what is tested. A LibreSpeed run refuses an entry that gives one.
 
 Two things it is for. A run on a schedule compares one week's figures with the next only if every run picked from the same servers, and Ookla's nearby list can differ from one call to the next. And a server you host yourself has no sponsor for NetPace to show, so without a name it reads as `[Unknown]`; with one it reads as you called it.
 
@@ -399,11 +424,11 @@ The entries must be servers of the kind `--provider` selects, which defaults to 
 netpace --provider librespeed --server-file my-librespeed-servers.json
 ```
 
-NetPace reads and checks the whole file before it contacts anything. A file that is missing, unreadable, empty, or not a JSON array of entries fails the run, and so does an entry with no `url`, with any field besides `url` and `name`, with a field given twice, or with a `url` or `name` that is not a quoted string (`"name": null` included). The message names the file and, where there is one, the entry at fault, and the run exits `1`: the file is part of what the run met rather than part of the command line (see [Exit codes](#exit-codes)).
+NetPace reads and checks the whole file before it contacts anything. A file that is missing, unreadable, empty, or not a JSON array of entries fails the run, and so does an entry with no `url`, with any field besides `url`, `name` and, in an Ookla run, `id`, with a field given twice, with a `url` or `name` that is not a quoted string (`"name": null` included), or with an `id` that is not a whole number. The message names the file and, where there is one, the entry at fault, and the run exits `1`: the file is part of what the run met rather than part of the command line (see [Exit codes](#exit-codes)).
 
 What the values say is not checked. An entry whose URL is wrong, unreachable, or a server of the other kind is simply passed over when the run tries it, the way an unreachable discovered server is. If no entry can be reached, the run reports `Error: No servers available`, exactly as a run that discovered no reachable server does. The exception is `--no-latency`, which tries nothing first: the first entry is tested as it stands, so a bad first entry fails the run as that test fails.
 
-`--server-file` and `--server-url` both say which server to test, so a run that gives both is rejected, before the file is opened, and exits `2`. The file is read once, when the run starts, so an edit made part-way through a `--loop` run is not picked up. `netpace servers` lists Ookla's nearby servers and takes no `--server-file`: write the file yourself.
+`--server-file`, `--server-url` and `--server-id` each say which server to test, so a run that gives `--server-file` with either of the others is rejected, before the file is opened, and exits `2`. The file is read once, when the run starts, so an edit made part-way through a `--loop` run is not picked up. `netpace servers` lists Ookla's nearby servers and takes no `--server-file`: write the file yourself.
 
 ### Testing against a LibreSpeed server
 
@@ -559,9 +584,9 @@ sudo firewall-cmd --reload
 
 ## How a server is chosen
 
-This is how a run picks a server when it was not handed one. A run naming its server with `--server-url` skips all of it.
+This is how a run picks a server when it was not handed one. A run naming its server with `--server-url` or `--server-id` skips all of it.
 
-With no `--server-url`, NetPace picks the server for you in two steps. The candidates are the entries of a `--server-file` where one was given, and Ookla's nearby servers otherwise.
+With neither, NetPace picks the server for you in two steps. The candidates are the entries of a `--server-file` where one was given, and Ookla's nearby servers otherwise.
 
 **Screening.** Every candidate is sent a few quick requests, all at the same time, to answer one question: did it answer, and roughly how fast? Screening normally ends within about two seconds, no matter how many candidates there are or how many of them never answer. If no server has been ranked by then — as on a satellite link or a congested mobile connection — it waits up to ten seconds, so a slow link can still have a server chosen. A server that answers slowly is not thrown out — it is simply ranked below the quicker ones. Only a server that has not answered by the time screening ends drops out of the running.
 
@@ -571,9 +596,9 @@ With no `--server-url`, NetPace picks the server for you in two steps. The candi
 
 If nothing answered during screening, the run reports `Error: No servers available` on standard error. That is a network outcome rather than a fault in NetPace, so the exit code stays `0`, unless you set a target: a run that reached no server misses every target it was given, and exits `3` (see [Exit codes](#exit-codes)).
 
-The cap on screening exists to stop a single pathological server stalling a run: before it was introduced, a server taking 20–60 seconds to answer each request could hold up a test for minutes. If you want a particular server regardless, `--server-url <url>` skips selection entirely.
+The cap on screening exists to stop a single pathological server stalling a run: before it was introduced, a server taking 20–60 seconds to answer each request could hold up a test for minutes. If you want a particular server regardless, `--server-id <id>` or `--server-url <url>` skips selection entirely.
 
-`netpace servers -l` lists each discovered server with its screening latency, the same figure auto-selection ranks on. It gives every server the full ten seconds to answer, though, where a run stops waiting after about two seconds once a quicker server has answered, so a server that is slow to answer can show a latency here and still be passed over by a run. A server shown with `-` could not be reached at all, and a run would not have used it either. Rows stay in their listed order rather than being re-sorted by latency. Press Ctrl+C part-way through and the rows that had not answered yet stay blank instead: nothing had been decided about those servers.
+`netpace servers -l` lists each discovered server, with its ID, and its screening latency, the same figure auto-selection ranks on. It gives every server the full ten seconds to answer, though, where a run stops waiting after about two seconds once a quicker server has answered, so a server that is slow to answer can show a latency here and still be passed over by a run. A server shown with `-` could not be reached at all, and a run would not have used it either. Rows stay in their listed order rather than being re-sorted by latency. Press Ctrl+C part-way through and the rows that had not answered yet stay blank instead: nothing had been decided about those servers.
 
 ## Choosing a profile
 
@@ -764,8 +789,8 @@ Upload: 0 bps (32 of 32 requests failed)
 
 **CSV** — a `Succeeded` and `Failed` column sits next to each speed column, and a test where nothing arrived reports a speed of `0` beside the counts that say so. Its latency-under-load cells are empty rather than `0`: a transfer whose every request failed never loaded the line, so there was nothing to measure.
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerLocation,ServerSponsor,ServerUrl,DeviceId
-1980-01-01T10:05:00+01:00,24,5,512600000,150,0,106430464,61,34,148,14,0,0,32,0,,,,,192.168.1.1,test-host,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+1980-01-01T10:05:00+01:00,24,5,512600000,150,0,106430464,61,34,148,14,0,0,32,0,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
 **JSON** — each test that ran gains integer `…Succeeded` / `…Failed` fields alongside its speed. A test where nothing arrived reports `0` with the counts beside it, exactly as the other formats do, and leaves out its latency-under-load fields, since nothing was measured. Only a test you skipped (`--no-download`, `--no-upload`) omits its fields entirely:
@@ -796,7 +821,7 @@ Each line is one record, as `key=value` pairs (an excerpt — a real run also ca
 ```
 ts=1980-01-01T10:05:00.000 event=run.start version=0.25.0 runtime=".NET 10.0.0" os="Linux 6.8.0-137-generic" arch=x64
 ts=1980-01-01T10:05:00.000 event=run.invocation args="--json --diagnostics"
-ts=1980-01-01T10:05:05.000 event=server.selected sponsor="Foo Telecom" location="London, GB" url=http://speedtest.foo.example:8080/speedtest/upload.php selection=auto-latency latency_ms=12
+ts=1980-01-01T10:05:05.000 event=server.selected id=1234 sponsor="Foo Telecom" location="London, GB" url=http://speedtest.foo.example:8080/speedtest/upload.php selection=auto-latency latency_ms=12
 ts=1980-01-01T10:05:10.000 event=test.start test=upload
 ts=1980-01-01T10:05:11.412 event=request test=upload seq=1 url=http://speedtest.foo.example:8080/speedtest/upload.php status=failed bytes=0 duration_ms=1203 reason="The SSL connection could not be established, see inner exception. <- Authentication failed because the remote party sent a TLS alert: 'HandshakeFailure'." exception=HttpRequestException
 ts=1980-01-01T10:05:11.662 event=probe test=upload seq=1 url=http://speedtest.foo.example:8080/speedtest/latency.txt status=ok bytes=9 duration_ms=58
@@ -810,7 +835,7 @@ What the records cover:
 | --- | --- |
 | `run.start` | The NetPace version, the .NET runtime, the operating system and the architecture. |
 | `run.invocation` | How NetPace was invoked. |
-| `server.selected` | The server used, and `selection=` — `auto-latency`, `specified` or `first-in-list`. `latency_ms` is the screening figure that chose it, and is absent when latency played no part in choosing. |
+| `server.selected` | The server used, its `id=` where it has one, and `selection=`: `auto-latency`, `server-id`, `server-url` or `first-in-list`. `latency_ms` is the screening figure that chose it, and is absent when latency played no part in choosing. |
 | `test.start` / `test.end` | Which tests ran — `screening`, `latency`, `download`, `upload` — and, on `test.end`, the total `requests`, how many `succeeded`, `failed` or were `cancelled`, and the `bytes` they moved between them, whatever their outcome. Those totals cover exactly the `request` lines above them, so the two always reconcile, and the `bytes` figure is the one the reported speed is built from. `probe` lines are not among them. |
 | `request` | One per request, with its sequence number, address, outcome, bytes, duration and — where it did not succeed — the `reason` and, if an exception was involved, its `exception` type. `status=` is `ok`, `failed` or `cancelled`. `bytes=` is what that request moved before it ended, so a request the server cut off partway reports what had arrived rather than nothing. |
 | `probe` | One per latency probe sent *during* a download or upload, to measure the latency of the line while it is loaded. It carries a `request` line's fields, `status=` included, and is numbered in its own run of `seq` numbers, so it never displaces one of the transfer's requests — `event=` and `seq=` together identify a record within a test, since a probe and a transfer request can share a number. `--minimal`, `--simple` and `--no-latency` all send no under-load probes, so a run with any of them carries no `probe` line at all. |
@@ -848,12 +873,12 @@ Each kind of non-zero outcome has a code of its own, so a cron line or a monitor
 | Code | Meaning |
 |---|---|
 | `0` | NetPace ran, and met every opt-in condition that was asked for |
-| `1` | Operational fault: the command line was usable, but NetPace could not do its job. The `--file` or `--diagnostics-file` output could not be written, or the `--server-file` list could not be read |
+| `1` | Operational fault: the command line was usable, but NetPace could not do its job. The `--file` or `--diagnostics-file` output could not be written, the `--server-file` list could not be read, or the `--server-id` given is not among the nearby servers |
 | `2` | Usage error: the command line itself cannot be run. An unknown option, a missing or unusable value, or a forbidden combination such as two output formats at once. Decided before any test runs |
 | `3` | A `--min-download`, `--min-upload` or `--max-latency` target was missed |
 | `4` | `--fail-on` was triggered by a failed measurement, or by a measurement that never ran |
 
-What separates `1` from `2` is whether the command line alone decides it. A refusal you would get on any machine for the same arguments is a usage error. A failure that depends on what the run met, a file system or a permission, is an operational fault.
+What separates `1` from `2` is whether the command line alone decides it. A refusal you would get on any machine for the same arguments is a usage error. A failure that depends on what the run met, such as a file system, a permission or the list of nearby servers, is an operational fault.
 
 Where more than one applies to a run, the most serious is reported: a usage error (`2`) over an operational fault (`1`) over a `--fail-on` trigger (`4`) over a missed target (`3`). A usage error is decided before any test, so it is reported ahead of an operational fault the run would otherwise have met: a command line that is refused on its own terms and also names an unreadable `--server-file` exits `2`.
 

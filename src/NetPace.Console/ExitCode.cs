@@ -25,8 +25,8 @@ internal static class ExitCode
 
     /// <summary>
     /// The command line was usable, but NetPace could not do its job: the <c>--file</c> or
-    /// <c>--diagnostics-file</c> output could not be written, or the <c>--server-file</c> list
-    /// could not be read.
+    /// <c>--diagnostics-file</c> output could not be written, the <c>--server-file</c> list could
+    /// not be read, or the <c>--server-id</c> given is not among the nearby servers.
     /// </summary>
     public const int OperationalFault = 1;
 
