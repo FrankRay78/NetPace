@@ -8,6 +8,7 @@
 
 - `SpeedTestSettings.LocalIPAddress` is public API and `--local-ipaddress` is a contract. A provider given the setting builds its own HTTP client, so a supplied one is refused.
 - The address is the connection's source only. The host's routing still picks the interface.
+- The `LocalIPAddress` field reports the given address as given, loopback included. Its never-loopback rule ([`2026-12-05-the-local-address-says-it-is-local`](2026-12-05-the-local-address-says-it-is-local.md)) holds only when no address is given.
 
 **Decisions:**
 
