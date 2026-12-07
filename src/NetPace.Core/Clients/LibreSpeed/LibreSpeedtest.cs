@@ -80,7 +80,7 @@ public sealed class LibreSpeedtest : SpeedTestProviderBase
     /// <param name="cancellationToken">Unused.</param>
     /// <returns>Never returns.</returns>
     /// <exception cref="ObjectDisposedException">The provider has been disposed.</exception>
-    /// <exception cref="NotSupportedException">Thrown by every provider not yet disposed.</exception>
+    /// <exception cref="NotSupportedException">Thrown on every call until the provider is disposed.</exception>
     public override Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();

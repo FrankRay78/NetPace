@@ -26,7 +26,7 @@ namespace NetPace.Core;
 /// <para>
 /// Dispose of a provider once you have finished with it, so that what it opened for itself is released. An
 /// <see cref="System.Net.Http.HttpClient"/> you supplied to a provider is left to you: the provider never disposes it.
-/// NetPace's providers throw <see cref="ObjectDisposedException"/> from every method once disposed, whereas its test
+/// NetPace's providers throw <see cref="ObjectDisposedException"/> from every method but <c>Dispose</c> once disposed, whereas its test
 /// doubles hold nothing and keep answering. Disposing a provider while one of its calls is still running is not
 /// supported. An implementation with nothing to release implements <see cref="IDisposable.Dispose"/> as doing nothing.
 /// </para>

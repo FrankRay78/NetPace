@@ -5,8 +5,7 @@ namespace NetPace.Core.Tests;
 
 /// <summary>
 /// Disposing a provider: what it releases, what it leaves to its owner, and what a disposed provider
-/// refuses. Ownership is decided in <see cref="SpeedTestProviderBase"/>, so every test runs against
-/// both providers.
+/// refuses.
 /// </summary>
 public sealed class SpeedTestProviderBaseTests
 {
@@ -25,6 +24,7 @@ public sealed class SpeedTestProviderBaseTests
         { "latency by URL", provider => provider.GetServerLatencyAsync(ServerUrl) },
         { "latency by URL with progress", provider => provider.GetServerLatencyAsync(ServerUrl, new NullProgress<LatencyTestProgress>()) },
         { "latency by URL with diagnostics", provider => provider.GetServerLatencyAsync(ServerUrl, null, null) },
+        // The only row that fails if the by-URL overload loses its own disposed check.
         { "latency by blank URL", provider => provider.GetServerLatencyAsync(string.Empty) },
         { "screening", provider => provider.GetFastestServerByLatencyAsync([TestServer]) },
         { "screening with progress", provider => provider.GetFastestServerByLatencyAsync([TestServer], new NullProgress<SpeedTestProgress>()) },

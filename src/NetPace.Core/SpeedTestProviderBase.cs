@@ -172,7 +172,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     /// A client supplied to the constructor is not disposed.
     /// </summary>
     /// <remarks>
-    /// Every method of a disposed provider throws <see cref="ObjectDisposedException"/>. Disposing
+    /// Every other method of a disposed provider throws <see cref="ObjectDisposedException"/>. Disposing
     /// a second time does nothing. Disposing while a call is still running is not supported.
     /// </remarks>
     public void Dispose()
@@ -185,7 +185,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         }
     }
 
-    /// <summary>Refuses a call on a disposed provider.</summary>
+    /// <summary>Refuses a call on a disposed provider. A derived <c>GetServersAsync</c> must call this itself.</summary>
     private protected void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(disposed, this);
 
     #endregion
