@@ -10,6 +10,10 @@ namespace NetPace.Core.Clients.Ookla;
 /// provider. What is here is what an Ookla server needs that another kind does not: the
 /// <c>latency.txt</c> probe and the answer it must give, the <c>random{N}x{N}.jpg</c> download
 /// requests, the upload endpoint, and the server feed.
+/// <para>
+/// Dispose of the provider once you have finished with it: that releases the HTTP client it created.
+/// A client you supplied to the constructor is left to you.
+/// </para>
 /// </remarks>
 public sealed class OoklaSpeedtest : SpeedTestProviderBase
 {
@@ -22,7 +26,7 @@ public sealed class OoklaSpeedtest : SpeedTestProviderBase
     /// Constructs a new instance of the <see cref="OoklaSpeedtest"/> class.
     /// </summary>
     /// <param name="speedtestSettings">Per-request sizing, iteration and parallelism settings; the defaults are used when omitted.</param>
-    /// <param name="httpClientOverride">An HTTP client to use in place of the one this class would construct.</param>
+    /// <param name="httpClientOverride">An HTTP client to use in place of the one this class would construct. This class never disposes it.</param>
     /// <param name="delayProviderOverride">A delay provider to use in place of real waiting.</param>
     /// <param name="timeProviderOverride">
     /// The clock every elapsed time is measured on - every <c>ElapsedMilliseconds</c> this class
@@ -48,7 +52,13 @@ public sealed class OoklaSpeedtest : SpeedTestProviderBase
     /// machine, or is set alongside <paramref name="httpClientOverride"/>.
     /// </exception>
     public OoklaSpeedtest(OoklaSpeedtestSettings? speedtestSettings = null, HttpClient? httpClientOverride = null, IDelayProvider? delayProviderOverride = null, TimeProvider? timeProviderOverride = null)
-        : base(speedtestSettings ?? new OoklaSpeedtestSettings(), httpClientOverride, delayProviderOverride, timeProviderOverride)
+        : this(speedtestSettings, httpClientOverride, delayProviderOverride, timeProviderOverride, ownedHandlerOverride: null)
+    {
+    }
+
+    /// <summary>The same, with the handler under a client of the provider's own, which lets a test supply it.</summary>
+    internal OoklaSpeedtest(OoklaSpeedtestSettings? speedtestSettings, HttpClient? httpClientOverride, IDelayProvider? delayProviderOverride, TimeProvider? timeProviderOverride, HttpMessageHandler? ownedHandlerOverride)
+        : base(speedtestSettings ?? new OoklaSpeedtestSettings(), httpClientOverride, delayProviderOverride, timeProviderOverride, ownedHandlerOverride)
     {
         settings = (OoklaSpeedtestSettings)SharedSettings;
     }
@@ -56,7 +66,8 @@ public sealed class OoklaSpeedtest : SpeedTestProviderBase
     /// <inheritdoc/>
     public override async Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {
-        var serversXml = await Client.GetStringAsync(settings.ServersUrl, cancellationToken).ConfigureAwait(false);
+        ThrowIfDisposed();
+        var serversXml =await Client.GetStringAsync(settings.ServersUrl, cancellationToken).ConfigureAwait(false);
         var servers = serversXml.DeserializeFromXml()?.Servers ?? Array.Empty<OoklaServer>();
         return servers.Where(s =>
                 !string.IsNullOrWhiteSpace(s.Location) &&

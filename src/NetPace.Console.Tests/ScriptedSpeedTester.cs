@@ -74,6 +74,10 @@ public sealed class ScriptedSpeedTester : ISpeedTestService
     private static LatencyTestResult LatencyFor(IServer server) =>
         new() { Server = server, LatencyMilliseconds = 24, MinimumLatencyMilliseconds = null, MaximumLatencyMilliseconds = null, JitterMilliseconds = 3 };
 
+    public void Dispose()
+    {
+    }
+
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {
         Thread.Sleep(ServerSelectionPause);

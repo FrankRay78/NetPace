@@ -94,6 +94,13 @@ public sealed class SpeedTestStub : ISpeedTestService
             : 10;
     }
 
+    /// <summary>
+    /// Does nothing: the stub holds nothing to release, and keeps answering afterwards.
+    /// </summary>
+    public void Dispose()
+    {
+    }
+
     /// <inheritdoc/>
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {

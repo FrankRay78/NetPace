@@ -70,6 +70,11 @@ public sealed class DiagnosticSpeedTester : ISpeedTestService
     public Exception? SelectionFault { get; init; }
 
     /// <inheritdoc />
+    public void Dispose()
+    {
+    }
+
+    /// <inheritdoc />
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IServer[]>([defaultServer]);
 

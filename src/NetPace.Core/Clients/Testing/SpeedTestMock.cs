@@ -53,6 +53,13 @@ public sealed class SpeedTestMock : ISpeedTestService
     /// </summary>
     public Func<IServer, IProgress<SpeedTestProgress>?, CancellationToken, Task<SpeedTestResult>>? GetUploadSpeedAsyncFunc { get; set; }
 
+    /// <summary>
+    /// Does nothing: the mock holds nothing to release, and goes on calling its delegates afterwards.
+    /// </summary>
+    public void Dispose()
+    {
+    }
+
     /// <inheritdoc/>
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {

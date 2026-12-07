@@ -23,8 +23,15 @@ namespace NetPace.Core;
 /// stop gives it a figure measured over the time the test was allowed. A caller that wants only
 /// the first passes nothing for the second, and nothing changes for it.
 /// </para>
+/// <para>
+/// Dispose of a provider once you have finished with it, so that what it opened for itself is released. An
+/// <see cref="System.Net.Http.HttpClient"/> you supplied to a provider is left to you: the provider never disposes it.
+/// NetPace's providers throw <see cref="ObjectDisposedException"/> from every method once disposed, whereas its test
+/// doubles hold nothing and keep answering. Disposing a provider while one of its calls is still running is not
+/// supported. An implementation with nothing to release implements <see cref="IDisposable.Dispose"/> as doing nothing.
+/// </para>
 /// </remarks>
-public interface ISpeedTestService
+public interface ISpeedTestService : IDisposable
 {
     /// <summary>
     /// Retrieves a list of available test servers.

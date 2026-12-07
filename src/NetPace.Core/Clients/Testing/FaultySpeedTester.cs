@@ -76,6 +76,14 @@ public class FaultySpeedTester : ISpeedTestService
         }
     }
 
+    /// <summary>
+    /// Does nothing: the tester keeps answering afterwards, and a service handed to it is not
+    /// disposed, so it stays its caller's to dispose.
+    /// </summary>
+    public void Dispose()
+    {
+    }
+
     /// <inheritdoc/>
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {

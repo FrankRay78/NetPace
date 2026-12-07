@@ -1,3 +1,4 @@
+using NetPace.Core.Clients.Ookla;
 using NetPace.Core.Clients.Testing;
 
 namespace NetPace.Core.Tests;
@@ -301,5 +302,37 @@ public sealed class FaultySpeedTesterTests
         // Then the under-load figures are the wrapped service's own, unchanged.
         Assert.Equal(expected.Latency, download.Latency);
         Assert.Equal(expected.Latency, upload.Latency);
+    }
+
+    [Fact]
+    public async Task Dispose_TheFaultyTester_KeepsAnswering()
+    {
+        // Given
+        ISpeedTestService tester = new FaultySpeedTester();
+
+        // When disposed, twice over
+        tester.Dispose();
+        tester.Dispose();
+        var servers = await tester.GetServersAsync();
+
+        // Then it holds nothing to release, so it answers as before
+        Assert.NotEmpty(servers);
+    }
+
+    [Fact]
+    public async Task Dispose_TheFaultyTesterOverASuppliedService_LeavesThatServiceUndisposed()
+    {
+        // Given a real provider, which refuses further use once disposed, wrapped by the faulty tester
+        var handler = new DisposalTrackingHandler("<settings><servers /></settings>");
+        using var client = new HttpClient(handler);
+        using var inner = new OoklaSpeedtest(httpClientOverride: client);
+        var tester = new FaultySpeedTester(inner);
+
+        // When
+        tester.Dispose();
+        await inner.GetServersAsync();
+
+        // Then the service answered, so it is still its owner's to dispose
+        Assert.Equal(1, handler.RequestCount);
     }
 }

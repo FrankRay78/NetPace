@@ -132,6 +132,13 @@ public class VariableSpeedTester : ISpeedTestService
         };
     }
 
+    /// <summary>
+    /// Does nothing: the tester holds nothing to release, and keeps answering afterwards.
+    /// </summary>
+    public void Dispose()
+    {
+    }
+
     /// <inheritdoc/>
     public Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
     {
