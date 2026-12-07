@@ -1,0 +1,86 @@
+name: Refresh PRs
+
+# After every push to main, brings each of the maintainer's other open pull requests level with it,
+# so that merging one leaves the rest mergeable without a hand rebase: the `Main CI/CD` ruleset
+# requires a branch to be up to date, and the pull requests the chain leaves waiting together are
+# all branched from the same main. This file picks the pull requests; .github/workflows/refresh-pr.yml
+# refreshes one. The refresh is gaffer's chain/refresh-pr.sh and /gaffer:refresh-pr, loaded from
+# gaffer's main (gaffer's docs/unattended.md → *A refresh workflow*).
+#
+# It never merges, never changes auto-merge and requests no review round. A pull request that
+# conflicts is resolved by an agent, pushed only when the agent reports the suite green on the
+# result, and carries a comment showing what was resolved; the maintainer reads that and merges by
+# hand.
+#
+# Trigger: a push to main and nothing else. refresh-pr.yml's push job reads the credential that
+# makes the refresh's push start the required checks, from an environment only main may deploy to.
+# A run of this workflow on main reaches that credential however it was started, so add no other
+# trigger, `workflow_dispatch` included.
+# Rationale: docs/change-intent-records/2026-12-06-a-refresh-pushes-with-a-credential-only-main-can-read.md
+
+on:
+  push:
+    branches: [ main ]
+
+permissions: {}
+
+jobs:
+  select:
+    # A fork's own main has no pull requests of the maintainer's to refresh and none of the secrets.
+    if: github.repository_owner == 'FrankRay78'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    outputs:
+      prs: ${{ steps.select.outputs.prs }}
+    steps:
+      # The pushed commit's own scripts: this runs on main, so they are main's.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Select the pull requests to refresh
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          prs=$(bash scripts/refresh-select.sh)
+          echo "Refreshing: $prs"
+          echo "prs=$prs" >> "$GITHUB_OUTPUT"
+
+  refresh:
+    needs: select
+    # An empty matrix is an error to GitHub, not a job that runs nothing.
+    if: needs.select.outputs.prs != '[]'
+    strategy:
+      fail-fast: false
+      # One at a time within a run: a conflicted refresh runs the whole suite, and a usage limit
+      # reached on one is reached on the rest.
+      max-parallel: 1
+      matrix:
+        pr: ${{ fromJSON(needs.select.outputs.prs) }}
+    # review-pr.yml's group, held across the whole refresh, merge and push both: two refreshes of a
+    # pull request, one from each of two quick merges, never run at once, and the second starts
+    # from the head the first pushed. A review in flight posts first. `queue: max` keeps a pending
+    # run; by default GitHub cancels it when another joins the group.
+    concurrency:
+      group: review-pr-${{ matrix.pr }}
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/refresh-pr.yml
+    with:
+      pr: ${{ matrix.pr }}
+    # Named, not `inherit`, so the called workflow holds no secret it does not use.
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      # Empty here, where there is no environment; the push job gets the environment's value.
+      REFRESH_PUSH_TOKEN: ${{ secrets.REFRESH_PUSH_TOKEN }}

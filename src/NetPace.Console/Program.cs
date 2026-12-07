@@ -122,7 +122,7 @@ public static class Program
 
         var noLatencyOption = new Option<bool>("--no-latency")
         {
-            Description = "Do not perform latency test.\nWhen used without --server-url, the first server listed is selected.",
+            Description = "Do not perform latency test.\nWhen used without --server-url or --server-id, the first server listed is selected.",
             DefaultValueFactory = _ => false
         };
 
@@ -151,9 +151,17 @@ public static class Program
             DefaultValueFactory = _ => string.Empty
         };
 
+        // Read by ServerIdOption rather than by int's own conversion, which takes 0 and -1.
+        var serverIdOption = new Option<int?>("--server-id")
+        {
+            Description = "The ID of an Ookla server to test against, from the nearby list 'netpace servers' shows.\nNot with --server-url, --server-file or --provider librespeed.",
+            DefaultValueFactory = _ => null,
+            CustomParser = result => ServerIdOption.Parse(result, "--server-id")
+        };
+
         var serverFileOption = new Option<string>("--server-file")
         {
-            Description = "A JSON file listing the servers to choose from, in place of Ookla's nearby list.\nEach entry gives a 'url' and an optional 'name', shown as the server's sponsor.\nNot with --server-url, which names one server outright.",
+            Description = "A JSON file listing the servers to choose from, in place of Ookla's nearby list.\nEach entry gives a 'url' and an optional 'name', shown as the server's sponsor.\nAn Ookla entry may also give a numeric 'id' of your choosing, recorded in CSV and JSON.\nNot with --server-url or --server-id, which each name one server outright.",
             DefaultValueFactory = _ => string.Empty
         };
         serverFileOption.Validators.Add(result =>
@@ -261,18 +269,6 @@ public static class Program
                 }
             }
         });
-
-        // --server has been renamed --server-url, but the old name stays registered so that a
-        // script still passing it is told what to use rather than getting a generic
-        // unrecognised-option error. It takes an optional string so that a bare --server lands on
-        // the same message instead of a built-in missing-argument failure. Hidden, and
-        // CustomHelpProvider strips hidden options, so --help advertises only the new name.
-        var serverOption = new Option<string>("--server")
-        {
-            Arity = ArgumentArity.ZeroOrOne,
-            Hidden = true
-        };
-        serverOption.Validators.Add(result => result.AddError("--server has been renamed --server-url, see --help."));
 
         // --verbosity is retired, but stays registered so that a script still passing it gets a
         // message naming the removal rather than a generic unrecognised-option error. It takes an
@@ -391,6 +387,7 @@ public static class Program
         command.Options.Add(noUploadOption);
         command.Options.Add(providerOption);
         command.Options.Add(serverUrlOption);
+        command.Options.Add(serverIdOption);
         command.Options.Add(serverFileOption);
         command.Options.Add(profileOption);
         command.Options.Add(downloadSizeOption);
@@ -401,7 +398,6 @@ public static class Program
         command.Options.Add(unitSystemOption);
         command.Options.Add(deviceIdOption);
         command.Options.Add(customFieldOption);
-        command.Options.Add(serverOption);
         command.Options.Add(verbosityOption);
         command.Options.Add(fileOption);
         command.Options.Add(fileModeOption);
@@ -442,6 +438,7 @@ public static class Program
                     Provider = parseResult.GetValue(providerOption),
                     ServerUrl = parseResult.GetValue(serverUrlOption) ?? string.Empty,
                     ServerFile = parseResult.GetValue(serverFileOption) ?? string.Empty,
+                    ServerById = parseResult.GetValue(serverIdOption) is int serverId ? new ServerById(serverId) : null,
                     ListedServers = [],
                     Profile = parseResult.GetValue(profileOption),
                     DownloadSizeMb = parseResult.GetValue(downloadSizeOption),
@@ -471,7 +468,7 @@ public static class Program
                 // names an unreadable file reports the usage error any machine would have given
                 // it. Why the file is a fault rather than a usage error:
                 // docs/change-intent-records/2026-11-26-each-outcome-exits-with-its-own-code.md
-                settings = settings with { ListedServers = ServerFileReader.Read(settings.ServerFile) };
+                settings = settings with { ListedServers = ServerFileReader.Read(settings.ServerFile, settings.Provider) };
 
                 // Build the provider's settings from --provider, --profile and the per-cap
                 // overrides. The settings accessor is the test seam: production resolves the

@@ -19,6 +19,7 @@ public sealed class JsonConsoleWriter : IConsoleWriter
         // latency is a plain number in a fixed unit and the unit options do not reach here.
         var jsonResult = new JsonResult
         {
+            ServerId = chosen.Server.Id,
             ServerLocation = chosen.Server.Location,
             ServerSponsor = chosen.Server.Sponsor,
             ServerUrl = chosen.Server.Url,

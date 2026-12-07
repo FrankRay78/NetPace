@@ -5,10 +5,11 @@
 # collecting what each one's whole automated cycle cost, stage by stage, beside how big and how
 # risky it was.
 #
-# Every pull request the cycle touched carries its stages' cost in a footer at the end of its
-# description: the chain's build, verify, raise-pr and pre-review rows, and the review workflows'
-# rows, all written by gaffer's pr-cost-footer.sh. One pull request at a time cannot show whether
-# a change to a stage's rules or model paid for itself, or how cost tracks with size and risk.
+# Once closed, every pull request the cycle touched carries its stages' cost in a footer at the end
+# of its description: the chain's build, verify, raise-pr and pre-review rows, and the review and
+# refresh workflows' rows, published by .github/workflows/gaffer-publish.yml with gaffer's pr-record.sh.
+# One pull request at a time cannot show whether a change to a stage's rules or model paid for
+# itself, or how cost tracks with size and risk.
 # This gathers the footers into one table, newest first, with the lines each pull request changed
 # and the risk tier and review verdict its first review gave.
 #
@@ -24,13 +25,15 @@
 # that pull request again, so a row corrected by hand stays corrected, and a run costs one API
 # call per new pull request rather than one per pull request ever closed. Only the text around the
 # table is regenerated. A closed pull request with no cost footer is not listed — it was closed
-# before footers existed, or never reviewed, and a row of blanks would read as a free review.
+# before footers existed, never reviewed, closed unmerged while it conflicted with main (never
+# published), or not yet published (a later run picks it up), and a row of blanks would read as a
+# free review.
 #
 # WHOSE FIGURES. Only the maintainer's pull requests from a branch of this repository are listed,
 # and only reviews the review bot posted are read: those are the only ones the review workflows
 # run on, and anyone can open a pull request, or post a review, that types a footer or a risk line
-# by hand. A footer is recognised by the shape gaffer's pr-cost-footer.sh writes it in, so a
-# description that merely quotes the marker is not mistaken for one.
+# by hand. A footer is recognised by the shape gaffer's pr-cost-footer.sh writes it in, which the
+# publish shares, so a description that merely quotes the marker is not mistaken for one.
 #
 # WHY THE FIRST REVIEW'S RISK. The tier is judged on the whole pull request against main and
 # rarely moves between rounds; the first review's tier is the one the change arrived with, before
@@ -76,8 +79,8 @@ REVIEW_BOT='github-actions[bot]'
 # The first day a closed pull request is listed from: the day after the change that put the page in
 # this format merged.
 FIRST_CLOSED='2026-12-03'
-HEADER='| PR | Title | Closed | Code | Tests | Docs | Risk | No-human merge | Human review | Build | Verify | Raise PR | Pre-review | Chain subtotal | Review | Follow-up 1 | Follow-up 2+ | Review subtotal | Total cost | Total tokens |'
-SEPARATOR='| --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
+HEADER='| PR | Title | Closed | Code | Tests | Docs | Risk | No-human merge | Human review | Build | Verify | Raise PR | Pre-review | Chain subtotal | Review | Follow-up 1 | Follow-up 2+ | Review subtotal | Refresh | Total cost | Total tokens |'
+SEPARATOR='| --- | --- | --- | ---: | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'
 
 # The awk helpers every reader of a row shares. A row is split on its pipes once escaped pipes in a
 # title are set aside, so an empty cell is still a cell; cells(row, c) fills c[1..] with the trimmed
@@ -119,10 +122,10 @@ lines_changed() {
 }
 
 # footer_costs <body> — <build>, <verify>, <raise pr>, <pre-review>, <chain subtotal>, <review>,
-# <follow-up 1>, <follow-up 2+>, <review subtotal>, <total cost> and <total tokens>, read from the
-# cost footer. A row is added to the column its name belongs to: the chain's stage names to their
-# own, `PR Review` to Review, `Review 1` to Follow-up 1 and every later `Review <n>` to Follow-up
-# 2+. A name that is not one of those has no column and is not counted.
+# <follow-up 1>, <follow-up 2+>, <review subtotal>, <refresh>, <total cost> and <total tokens>, read
+# from the cost footer. A row is added to the column its name belongs to: the chain's stage names to
+# their own, `PR Review` to Review, `Review 1` to Follow-up 1, every later `Review <n>` to Follow-up
+# 2+ and `Refresh` to Refresh. A name that is not one of those has no column and is not counted.
 #
 # A figure the footer could not report (its `unknown`) is an empty cell, and a sum keeps only the
 # figures that were reported: the table records what was measured and leaves out what was not,
@@ -162,13 +165,15 @@ footer_costs() {
         else if (name == "PR Review") add(6, price)
         else if (name == "Review 1") add(7, price)
         else if (name ~ /^Review [0-9]+$/ && substr(name, 8) + 0 >= 2) add(8, price)
+        else if (name == "Refresh") add(10, price)
         else if (name == "Total") tt = tokens(trim(c[3]))
       }
       for (k = 1; k <= 4; k++) if (seen[k]) { sum[5] += sum[k]; seen[5] = 1 }
       for (k = 6; k <= 8; k++) if (seen[k]) { sum[9] += sum[k]; seen[9] = 1 }
-      if (seen[5]) { sum[10] += sum[5]; seen[10] = 1 }
-      if (seen[9]) { sum[10] += sum[9]; seen[10] = 1 }
-      for (k = 1; k <= 10; k++) printf "%s\037", money(k)
+      if (seen[5]) { sum[11] += sum[5]; seen[11] = 1 }
+      if (seen[9]) { sum[11] += sum[9]; seen[11] = 1 }
+      if (seen[10]) { sum[11] += sum[10]; seen[11] = 1 }
+      for (k = 1; k <= 11; k++) printf "%s\037", money(k)
       printf "%s\n", tt
     }
   '
@@ -206,15 +211,15 @@ build_row() {
 
   IFS=$'\037' read -r code tests docs < <(printf '%s' "$files" | lines_changed)
   IFS=$'\037' read -r risk human level < <(first_verdict "$review")
-  local build verify raise prerev chain r0 r1 r2 revsub total tokens
-  IFS=$'\037' read -r build verify raise prerev chain r0 r1 r2 revsub total tokens < <(footer_costs "$(jq -r .body <<<"$pr")")
+  local build verify raise prerev chain r0 r1 r2 revsub refresh total tokens
+  IFS=$'\037' read -r build verify raise prerev chain r0 r1 r2 revsub refresh total tokens < <(footer_costs "$(jq -r .body <<<"$pr")")
 
   local title_cell; title_cell=$(cell "$title")
   [ -n "$merged" ] || title_cell+=" *(not merged)*"
 
-  printf '| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n' \
+  printf '| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n' \
     "[#$n]($url)" "$title_cell" "$closed" "$code" "$tests" "$docs" "$risk" "$human" "$level" \
-    "$build" "$verify" "$raise" "$prerev" "$chain" "$r0" "$r1" "$r2" "$revsub" "$total" "$tokens"
+    "$build" "$verify" "$raise" "$prerev" "$chain" "$r0" "$r1" "$r2" "$revsub" "$refresh" "$total" "$tokens"
 }
 
 # totals_row <rows> — the bold Total row under the table, summed from the rows as they stand on
@@ -236,13 +241,13 @@ totals_row() {
     {
       cells($0, c)
       for (k = 4; k <= 6; k++) if (c[k] != "") { seen[k] = 1; v = c[k]; gsub(/,/, "", v); size[k] += v }
-      for (k = 10; k <= 19; k++) money(c[k], k)
-      if (c[20] ~ /^[0-9]+(\.[0-9]+)?M$/) { mtok += substr(c[20], 1, length(c[20]) - 1); seen[20] = 1 }
+      for (k = 10; k <= 20; k++) money(c[k], k)
+      if (c[21] ~ /^[0-9]+(\.[0-9]+)?M$/) { mtok += substr(c[21], 1, length(c[21]) - 1); seen[21] = 1 }
     }
     END {
       printf "| **Total** | | | %s | %s | %s | | | |", fmtsize(4), fmtsize(5), fmtsize(6)
-      for (k = 10; k <= 19; k++) printf " %s |", fmtmoney(k)
-      printf " %s |\n", seen[20] ? bold(sprintf("%.1fM", mtok)) : ""
+      for (k = 10; k <= 20; k++) printf " %s |", fmtmoney(k)
+      printf " %s |\n", seen[21] ? bold(sprintf("%.1fM", mtok)) : ""
     }
   '
 }
@@ -257,7 +262,7 @@ totals_row() {
 # Derived from the page's rows,
 # so a correction made to a row by hand reaches the CSV too.
 write_csv() {
-  printf '%s\n' 'PR,Url,Title,Merged,Closed,CodeLines,TestLines,DocsLines,Risk,NoHumanMerge,HumanReview,BuildCost,VerifyCost,RaisePrCost,PreReviewCost,ChainSubtotalCost,ReviewCost,FollowUp1Cost,FollowUp2Cost,ReviewSubtotalCost,TotalCost,TotalTokensMillions'
+  printf '%s\n' 'PR,Url,Title,Merged,Closed,CodeLines,TestLines,DocsLines,Risk,NoHumanMerge,HumanReview,BuildCost,VerifyCost,RaisePrCost,PreReviewCost,ChainSubtotalCost,ReviewCost,FollowUp1Cost,FollowUp2Cost,ReviewSubtotalCost,RefreshCost,TotalCost,TotalTokensMillions'
   [ -z "$1" ] || printf '%s\n' "$1" | awk "$AWK_LIB"'
     function q(s) { if (s ~ /^[=+@-]/) s = "\047" s; gsub(/"/, "\"\"", s); return "\"" s "\"" }
     function num(s) { gsub(/,/, "", s); return s ~ /^[0-9]+$/ ? s : "" }
@@ -269,10 +274,10 @@ write_csv() {
       title = c[2]; merged = "true"
       if (sub(/ \*\(not merged\)\*$/, "", title)) merged = "false"
       gsub(/\\\|/, "|", title)
-      tok = (c[20] ~ /^[0-9]+(\.[0-9]+)?M$/) ? substr(c[20], 1, length(c[20]) - 1) : ""
+      tok = (c[21] ~ /^[0-9]+(\.[0-9]+)?M$/) ? substr(c[21], 1, length(c[21]) - 1) : ""
       printf "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s", n, url, q(title), merged, q(c[3]),
         num(c[4]), num(c[5]), num(c[6]), q(c[7]), q(c[8]), q(c[9])
-      for (k = 10; k <= 19; k++) printf ",%s", money(c[k])
+      for (k = 10; k <= 20; k++) printf ",%s", money(c[k])
       printf ",%s\n", tok
     }
   '
@@ -302,7 +307,8 @@ Generated by [`scripts/pr-review-costs.sh`](../../scripts/pr-review-costs.sh). E
 - **Risk**, **No-human merge** and **Human review** — the risk tier from the first `/gaffer:review-pr` round, with the yes/no merge-with-no-human-review verdict that round gave in reviews written before the human-review level, or the level (Optional, Light or Detailed) it gives in reviews written since. A row fills whichever of the two its first review states.
 - **Build**, **Verify**, **Raise PR** and **Pre-review** — each chain stage's API cost; **Chain subtotal** is those four added. A pull request the chain did not build has these cells empty.
 - **Review** — the first review's API cost; **Follow-up 1** — the next round's; **Follow-up 2+** — every round after that, added together; **Review subtotal** is the three added. A round run by hand records nothing, so is in none of them.
-- **Total cost** — the chain and review subtotals added. Every subtotal and Total cost is the sum of the cells beside it on the page, not the footer's own total; a stage that ran more than once is summed into its column. **Total tokens** is the footer's figure, covering every row.
+- **Refresh** — the API cost of the agent sessions that worked on this pull request's conflicts with `main`, resolved or not, added together; a pull request never refreshed, or only brought up to date with no conflict, has it empty.
+- **Total cost** — the chain and review subtotals and Refresh added. Every subtotal and Total cost is the sum of the cells beside it on the page, not the footer's own total; a stage that ran more than once is summed into its column. **Total tokens** is the footer's figure, covering every row.
 - **Total (bottom row)** — size and every cost column summed from the rows above as they stand, recomputed on every run; pull requests closed unmerged are included, since their cycles were paid for.
 - An empty cell means there was nothing to record: a kind of file not touched, a stage or round not run, a figure the cost footer could not report, a review that gave no risk tier, or the one of No-human merge and Human review that its review did not state. Where the footer could report only some figures, a sum is the part it did report.
 
