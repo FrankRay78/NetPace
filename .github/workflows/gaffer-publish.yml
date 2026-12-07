@@ -1,0 +1,50 @@
+name: Gaffer Publish
+
+# When a pull request from a branch of this repository closes, merged or not, puts the records kept
+# for it into its description: the findings table and the cost table (gaffer's docs/chain.md → *The
+# record*). The records come from the chain, through gaffer-record.yml, and from review-pr.yml,
+# review-followup.yml and refresh-pr.yml. Reopening does nothing; a later close rebuilds the tables. A pull request
+# with no records is left as it is. scripts/pr-review-costs.sh reads the cost table from there.
+#
+# `pull_request`, not `pull_request_target`: GitHub refuses to start the latter on a public
+# repository without an Actions policy. The cost is that GitHub starts no `pull_request` run on a
+# pull request with a merge conflict, so one closed unmerged while it conflicts with main gets no
+# tables; its records are kept regardless. On `pull_request` this file runs as the pull request
+# has it, so its write token is safe only because forks are skipped and a branch here needs push
+# access; the job checks out nothing of the pull request's, and the script comes from gaffer's
+# main. A failed run changes nothing else, and can be re-run from the Actions tab within 30 days,
+# while the records' artifacts last.
+# Rationale: docs/change-intent-records/2026-12-05-review-costs-are-published-when-a-pr-closes.md
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  publish:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The group review-pr.yml, review-followup.yml and refresh-prs.yml use, with the queue kept, so
+    # a review or refresh in flight posts and keeps its record before the tables are written.
+    concurrency:
+      group: review-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Load gaffer from its main
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+
+      - name: Publish the records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/gaffer/chain/pr-record.sh" publish "$PR_URL"
