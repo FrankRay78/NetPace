@@ -24,6 +24,11 @@
     <ProjectReference Include="..\NetPace.Console\NetPace.Console.csproj" />
   </ItemGroup>
 
+  <!-- The loopback speed test server, shared with the Core tests. -->
+  <ItemGroup>
+    <Compile Include="..\NetPace.Core.Tests\LoopbackSpeedTestServer.cs" Link="LoopbackSpeedTestServer.cs" />
+  </ItemGroup>
+
   <!-- The repository README reproduces the help output; copy it beside the test assembly so the
        test that compares the two can read it. -->
   <ItemGroup>

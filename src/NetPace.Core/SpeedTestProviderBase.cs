@@ -68,7 +68,20 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         ArgumentNullException.ThrowIfNull(speedtestSettings);
 
         settings = speedtestSettings;
-        httpClient = httpClientOverride ?? CreateHttpClient(settings.UseProxy, settings.ProxyAddress, settings.ProxyCredential);
+
+        if (settings.LocalIPAddress is { } localAddress)
+        {
+            if (httpClientOverride is not null)
+            {
+                throw new ArgumentException(
+                    $"{nameof(SpeedTestSettings.LocalIPAddress)} cannot be applied to a supplied {nameof(HttpClient)}. Leave one of the two out.",
+                    nameof(httpClientOverride));
+            }
+
+            LocalIPAddressBinding.ThrowIfNotOnThisMachine(localAddress);
+        }
+
+        httpClient = httpClientOverride ?? CreateHttpClient(settings.UseProxy, settings.ProxyAddress, settings.ProxyCredential, settings.LocalIPAddress);
         delayProvider = delayProviderOverride ?? new DelayProvider();
         timeProvider = timeProviderOverride ?? TimeProvider.System;
     }
@@ -1515,23 +1528,22 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     private protected (DateTime StartedAt, long StartTimestamp) StartRequest() =>
         (timeProvider.GetLocalNow().DateTime, timeProvider.GetTimestamp());
 
-    private static HttpClient CreateHttpClient(bool useProxy, Uri? proxyAddress, NetworkCredential? proxyCredential)
+    private static HttpClient CreateHttpClient(bool useProxy, Uri? proxyAddress, NetworkCredential? proxyCredential, IPAddress? localAddress)
     {
-        var handler = new HttpClientHandler();
+        var proxy = useProxy && proxyAddress != null
+            ? new WebProxy { Address = proxyAddress, Credentials = proxyCredential }
+            : null;
 
-        if (useProxy && proxyAddress != null)
-        {
-            handler.Proxy = new WebProxy
+        // HttpClientHandler offers no say in how a connection is opened, so a chosen local address
+        // needs the sockets handler underneath it.
+        HttpMessageHandler handler = localAddress is null
+            ? new HttpClientHandler { Proxy = proxy, UseProxy = proxy is not null }
+            : new SocketsHttpHandler
             {
-                Address = proxyAddress,
-                Credentials = proxyCredential
+                Proxy = proxy,
+                UseProxy = proxy is not null,
+                ConnectCallback = (context, cancellationToken) => LocalIPAddressBinding.ConnectAsync(localAddress, context.DnsEndPoint, cancellationToken)
             };
-            handler.UseProxy = true;
-        }
-        else
-        {
-            handler.UseProxy = false;
-        }
 
         var httpClient = new HttpClient(handler);
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(

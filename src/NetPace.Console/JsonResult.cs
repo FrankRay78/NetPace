@@ -160,9 +160,10 @@ public sealed record JsonResult
     // Device identity
 
     /// <summary>
-    /// Gets the local address of the device running the speed test; no public address is looked up.
-    /// Never a loopback address, empty where the device has no other, and <c>"ERROR"</c> where the
-    /// addresses could not be read.
+    /// Gets the local IP address of the run: the one given with <c>--local-ipaddress</c>, as
+    /// given. Otherwise it is one of the device's own addresses, never a loopback one: empty where
+    /// the device has no other, and <c>"ERROR"</c> where the addresses could not be read. No
+    /// public address is looked up.
     /// </summary>
     public required string LocalIPAddress { get; init; }
 

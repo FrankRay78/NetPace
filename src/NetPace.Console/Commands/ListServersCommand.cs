@@ -35,7 +35,7 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
         {
             // The listing itself is the result; what went wrong while fetching it is not, so it
             // goes to the error stream.
-            errorOutput.WriteLine(theme, e.Message);
+            errorOutput.WriteLine(theme, LocalIPAddressOption.NameOnError(e.Message, settings.LocalIPAddress));
         }
 
         return ExitCode.Success;

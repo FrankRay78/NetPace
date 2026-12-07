@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.CommandLine.Parsing;
 using System.Globalization;
+using System.Net;
 
 using Microsoft.Extensions.DependencyInjection;
 using NetPace.Console.Commands;
@@ -173,6 +174,12 @@ public static class Program
                 result.AddError("--server-file needs a path: the value given names no file.");
             }
         });
+
+        var localIPAddressOption = new Option<IPAddress?>(LocalIPAddressOption.Name)
+        {
+            Description = "Connect from this IP address, one of this machine's own, to use one uplink of several.\nThe host still decides the route, and name lookups are not made from this address.",
+            CustomParser = LocalIPAddressOption.Parse
+        };
 
         var profileOption = new Option<Profile>("--profile")
         {
@@ -389,6 +396,7 @@ public static class Program
         command.Options.Add(serverUrlOption);
         command.Options.Add(serverIdOption);
         command.Options.Add(serverFileOption);
+        command.Options.Add(localIPAddressOption);
         command.Options.Add(profileOption);
         command.Options.Add(downloadSizeOption);
         command.Options.Add(uploadSizeOption);
@@ -440,6 +448,7 @@ public static class Program
                     ServerFile = parseResult.GetValue(serverFileOption) ?? string.Empty,
                     ServerById = parseResult.GetValue(serverIdOption) is int serverId ? new ServerById(serverId) : null,
                     ListedServers = [],
+                    LocalIPAddress = parseResult.GetValue(localIPAddressOption),
                     Profile = parseResult.GetValue(profileOption),
                     DownloadSizeMb = parseResult.GetValue(downloadSizeOption),
                     UploadSizeMb = parseResult.GetValue(uploadSizeOption),
@@ -469,6 +478,7 @@ public static class Program
                 // it. Why the file is a fault rather than a usage error:
                 // docs/change-intent-records/2026-11-26-each-outcome-exits-with-its-own-code.md
                 settings = settings with { ListedServers = ServerFileReader.Read(settings.ServerFile, settings.Provider) };
+                LocalIPAddressOption.ThrowIfZoneIsNotOnThisMachine(parseResult.GetResult(localIPAddressOption));
 
                 // Build the provider's settings from --provider, --profile and the per-cap
                 // overrides. The settings accessor is the test seam: production resolves the
@@ -569,7 +579,7 @@ public static class Program
         }));
 
         // Add list servers command
-        var listServersCommand = CreateListServersCommand(serviceProvider, theme);
+        var listServersCommand = CreateListServersCommand(serviceProvider, localIPAddressOption, theme);
         command.Subcommands.Add(listServersCommand);
 
         return command;
@@ -592,6 +602,8 @@ public static class Program
             Provider.LibreSpeed => new LibreSpeedtestSettings(settings.Profile),
             _ => new OoklaSpeedtestSettings(settings.Profile),
         };
+
+        speedTestSettings = speedTestSettings with { LocalIPAddress = settings.LocalIPAddress };
 
         if (settings.DownloadSizeMb != int.MaxValue)
         {
@@ -681,7 +693,7 @@ public static class Program
     /// <summary>
     /// Create the list servers command.
     /// </summary>
-    private static Command CreateListServersCommand(IServiceProvider serviceProvider, Theme theme)
+    private static Command CreateListServersCommand(IServiceProvider serviceProvider, Option<IPAddress?> localIPAddressOption, Theme theme)
     {
         var command = new Command("servers", "Show the nearest speed test servers.");
 
@@ -702,6 +714,10 @@ public static class Program
         command.Options.Add(latencyOption);
         command.Options.Add(fastestOption);
 
+        // The root command's own instance rather than a second one, so the address is read
+        // whichever side of "servers" it was typed, and never silently dropped.
+        command.Options.Add(localIPAddressOption);
+
         // Set command action
         command.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -711,8 +727,15 @@ public static class Program
                 var settings = new ListServersCommandSettings
                 {
                     ShowLatency = parseResult.GetValue(latencyOption),
-                    Fastest = parseResult.GetValue(fastestOption)
+                    Fastest = parseResult.GetValue(fastestOption),
+                    LocalIPAddress = parseResult.GetValue(localIPAddressOption)
                 };
+
+                LocalIPAddressOption.ThrowIfZoneIsNotOnThisMachine(parseResult.GetResult(localIPAddressOption));
+
+                // Ahead of resolving the speed test service, which is built from these settings.
+                var accessor = serviceProvider.GetRequiredService<SpeedTestSettingsAccessor>();
+                accessor.Settings = accessor.Settings with { LocalIPAddress = settings.LocalIPAddress };
 
                 // Get services from DI
                 var ansiConsole = serviceProvider.GetRequiredService<IAnsiConsole>();

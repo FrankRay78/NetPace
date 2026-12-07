@@ -110,7 +110,7 @@ public sealed class CSVConsoleWriter : IConsoleWriter
             outcome.Upload?.Latency?.MinimumLatencyMilliseconds?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             outcome.Upload?.Latency?.MaximumLatencyMilliseconds?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             outcome.Upload?.Latency?.JitterMilliseconds.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
-            clientInfoProvider.GetLocalIPAddress(),
+            settings.LocalIPAddress?.ToString() ?? clientInfoProvider.GetLocalIPAddress(),
             clientInfoProvider.GetHostname(),
             chosen.Server.Id?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             chosen.Server.Location,

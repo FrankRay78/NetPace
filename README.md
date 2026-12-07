@@ -141,6 +141,8 @@ OPTIONS:
                                                 Each entry gives a 'url' and an optional 'name', shown as the server's sponsor.
                                                 An Ookla entry may also give a numeric 'id' of your choosing, recorded in CSV and JSON.
                                                 Not with --server-url or --server-id, which each name one server outright.
+        --local-ipaddress                       Connect from this IP address, one of this machine's own, to use one uplink of several.
+                                                The host still decides the route, and name lookups are not made from this address.
         --profile                  medium       Profile bundle of payload settings. <tiny, small, medium, large, mega>
         --downloadsize                          Stop the download test after this many megabytes (IEC MiB).
         --uploadsize                            Stop the upload test after this many megabytes (IEC MiB).

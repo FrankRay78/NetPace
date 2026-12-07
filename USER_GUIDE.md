@@ -70,6 +70,11 @@ Always choose from your own list of servers, rather than from Ookla's nearby lis
 netpace --server-file servers.json
 ```
 
+Test over one uplink of several, by giving that connection's local address ([how this works](#testing-over-a-chosen-connection)):  
+```bash
+netpace --local-ipaddress 192.168.1.20
+```
+
 Show speeds in bytes/sec, using IEC units (KiB, MiB, GiB):  
 ```bash
 netpace --unit bytes --unit-system IEC
@@ -453,6 +458,46 @@ There is nothing to discover: LibreSpeed publishes no server list, so `--provide
 If the address answers but not as a LibreSpeed server, the run says which URL answered wrongly and what to check. If it answers with a server error, the run names the URL and the status, since the address is likely right but the server is failing. If it cannot be reached at all, the run reports that the same way an Ookla run does. Either way nothing is reported as measured, and the exit code stays `0` unless you opt in with `--fail-on` or set a target, which a run that measured nothing misses (see [Exit codes](#exit-codes)).
 
 If you do not have a LibreSpeed server yet, [Running your own test server](#running-your-own-test-server) sets one up.
+
+---
+
+## Testing over a chosen connection
+
+On a machine with more than one uplink (two ISPs, or a wired line with cellular backup), `--local-ipaddress` says which of the machine's addresses the run connects from. Server discovery, the latency probe, the download test and the upload test all leave from that address. Without it, the host chooses, as it always has.
+
+One run per uplink, each with its own log:
+
+```bash
+netpace --csv --local-ipaddress 192.168.1.20 --file /var/log/netpace-fibre.csv
+netpace --csv --local-ipaddress 10.64.0.5 --file /var/log/netpace-cellular.csv
+```
+
+Or one log for both, with a label on each row:
+
+```bash
+netpace --csv --local-ipaddress 192.168.1.20 --device-id fibre --file /var/log/netpace.csv
+netpace --csv --local-ipaddress 10.64.0.5 --device-id cellular --file /var/log/netpace.csv
+```
+
+The `LocalIPAddress` field in CSV and JSON reports the address you gave, so every row says which uplink it came from. `ip -br address` on Linux, `ifconfig` on macOS and `ipconfig` on Windows list the addresses a machine has.
+
+`netpace servers` takes the option too. Two ISPs may see different nearby servers, so list them per uplink before pinning one with `--server-url`:
+
+```bash
+netpace servers --local-ipaddress 10.64.0.5
+```
+
+**NetPace chooses the address, and your host chooses the route.** Connecting from an address does not by itself send the traffic out of that address's interface. The host's routing has to do that, and on Linux it usually takes a source-based routing rule. Without one, a run may fail, or may cross the default uplink while reporting the other address. NetPace changes no routing, so check the route before trusting the comparison.
+
+**Name lookups are not bound to the address.** Server names are looked up by the host's resolver in the usual way, which may use another uplink.
+
+What can go wrong:
+
+- A value that is not an IP address is refused, and the run exits `2`. The option takes an address, not an interface name such as `eth0`.
+- An address that belongs to no interface on this machine is refused before any test runs, and the run exits `1`. An address handed out by DHCP can change, which a scheduled script will meet this way.
+- An address that cannot reach the server fails the way any unreachable server does, and the error the run writes names the address. A download or upload whose requests all fail is reported by its counts, as ever. The exit code stays `0` unless you opt in with `--fail-on` or set a target.
+- An IPv4 address reaches only servers with an IPv4 address, and an IPv6 address only servers with an IPv6 one.
+- An IPv6 link-local address needs its zone, such as `fe80::1%2`.
 
 ---
 
@@ -875,12 +920,12 @@ Each kind of non-zero outcome has a code of its own, so a cron line or a monitor
 | Code | Meaning |
 |---|---|
 | `0` | NetPace ran, and met every opt-in condition that was asked for |
-| `1` | Operational fault: the command line was usable, but NetPace could not do its job. The `--file` or `--diagnostics-file` output could not be written, the `--server-file` list could not be read, or the `--server-id` given is not among the nearby servers |
+| `1` | Operational fault: the command line was usable, but NetPace could not do its job. The `--file` or `--diagnostics-file` output could not be written, the `--server-file` list could not be read, the `--server-id` given is not among the nearby servers, or the `--local-ipaddress` address is not one of this machine's |
 | `2` | Usage error: the command line itself cannot be run. An unknown option, a missing or unusable value, or a forbidden combination such as two output formats at once. Decided before any test runs |
 | `3` | A `--min-download`, `--min-upload` or `--max-latency` target was missed |
 | `4` | `--fail-on` was triggered by a failed measurement, or by a measurement that never ran |
 
-What separates `1` from `2` is whether the command line alone decides it. A refusal you would get on any machine for the same arguments is a usage error. A failure that depends on what the run met, such as a file system, a permission or the list of nearby servers, is an operational fault.
+What separates `1` from `2` is whether the command line alone decides it. A refusal you would get on any machine for the same arguments is a usage error. A failure that depends on what the run met, such as a file system, a permission, the list of nearby servers or the machine's addresses, is an operational fault.
 
 Where more than one applies to a run, the most serious is reported: a usage error (`2`) over an operational fault (`1`) over a `--fail-on` trigger (`4`) over a missed target (`3`). A usage error is decided before any test, so it is reported ahead of an operational fault the run would otherwise have met: a command line that is refused on its own terms and also names an unreadable `--server-file` exits `2`.
 

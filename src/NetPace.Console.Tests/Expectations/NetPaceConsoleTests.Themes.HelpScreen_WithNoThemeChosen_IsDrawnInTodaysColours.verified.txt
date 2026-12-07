@@ -88,6 +88,12 @@ and upload speed testing.
                                                 Not with --server-url or        
                                                 --server-id, which each name one
                                                 server outright.                
+    \e[38;5;7m    --local-ipaddress\e[0m                       Connect from this IP address,   
+                                                one of this machine's own, to   
+                                                use one uplink of several.      
+                                                The host still decides the      
+                                                route, and name lookups are not 
+                                                made from this address.         
     \e[38;5;7m    --profile\e[0m                  \e[1mmedium\e[0m       Profile bundle of payload       
                                                 settings. <tiny, small, medium, 
                                                 large, mega>                    

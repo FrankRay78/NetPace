@@ -1,3 +1,4 @@
+using System.Net;
 using NetPace.Core;
 
 namespace NetPace.Console.Commands;
@@ -94,6 +95,12 @@ public sealed record SpeedTestCommandSettings
     /// leaves this empty tests against discovered servers rather than the listed ones.
     /// </remarks>
     public required IReadOnlyList<IServer> ListedServers { get; init; }
+
+    /// <summary>
+    /// The address of this machine the run connects from, or <see langword="null"/> when none was
+    /// given.
+    /// </summary>
+    public required IPAddress? LocalIPAddress { get; init; }
 
     /// <summary>
     /// Which kind of speed test server the run tests against.
