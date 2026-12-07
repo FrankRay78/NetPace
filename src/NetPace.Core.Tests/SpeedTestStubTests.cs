@@ -668,4 +668,19 @@ public sealed class SpeedTestStubTests
         Assert.Equal(result.Latency!.LatencyMilliseconds, reports[^1].LatencyMilliseconds);
         Assert.Equal(result.Latency.JitterMilliseconds, reports[^1].JitterMilliseconds);
     }
+
+    [Fact]
+    public async Task Dispose_TheStub_KeepsAnswering()
+    {
+        // Given
+        ISpeedTestService tester = new SpeedTestStub();
+
+        // When disposed, twice over
+        tester.Dispose();
+        tester.Dispose();
+        var servers = await tester.GetServersAsync();
+
+        // Then it holds nothing to release, so it answers as before
+        Assert.NotEmpty(servers);
+    }
 }

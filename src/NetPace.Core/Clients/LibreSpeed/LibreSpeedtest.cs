@@ -17,6 +17,10 @@ namespace NetPace.Core.Clients.LibreSpeed;
 /// because LibreSpeed publishes no server list NetPace reads. Screening a caller-supplied list
 /// works as it does for Ookla.
 /// </para>
+/// <para>
+/// Dispose of the provider once you have finished with it: that releases the HTTP client it created.
+/// A client you supplied to the constructor is left to you.
+/// </para>
 /// </remarks>
 public sealed class LibreSpeedtest : SpeedTestProviderBase
 {
@@ -38,7 +42,7 @@ public sealed class LibreSpeedtest : SpeedTestProviderBase
     /// Constructs a new instance of the <see cref="LibreSpeedtest"/> class.
     /// </summary>
     /// <param name="speedtestSettings">Per-request sizing, iteration and parallelism settings; the defaults are used when omitted.</param>
-    /// <param name="httpClientOverride">An HTTP client to use in place of the one this class would construct.</param>
+    /// <param name="httpClientOverride">An HTTP client to use in place of the one this class would construct. This class never disposes it.</param>
     /// <param name="delayProviderOverride">A delay provider to use in place of real waiting.</param>
     /// <param name="timeProviderOverride">
     /// The clock every elapsed time is measured on - every <c>ElapsedMilliseconds</c> this class
@@ -58,7 +62,13 @@ public sealed class LibreSpeedtest : SpeedTestProviderBase
     /// machine, or is set alongside <paramref name="httpClientOverride"/>.
     /// </exception>
     public LibreSpeedtest(LibreSpeedtestSettings? speedtestSettings = null, HttpClient? httpClientOverride = null, IDelayProvider? delayProviderOverride = null, TimeProvider? timeProviderOverride = null)
-        : base(speedtestSettings ?? new LibreSpeedtestSettings(), httpClientOverride, delayProviderOverride, timeProviderOverride)
+        : this(speedtestSettings, httpClientOverride, delayProviderOverride, timeProviderOverride, ownedHandlerOverride: null)
+    {
+    }
+
+    /// <summary>The same, with the handler under a client of the provider's own, which lets a test supply it.</summary>
+    internal LibreSpeedtest(LibreSpeedtestSettings? speedtestSettings, HttpClient? httpClientOverride, IDelayProvider? delayProviderOverride, TimeProvider? timeProviderOverride, HttpMessageHandler? ownedHandlerOverride)
+        : base(speedtestSettings ?? new LibreSpeedtestSettings(), httpClientOverride, delayProviderOverride, timeProviderOverride, ownedHandlerOverride)
     {
         settings = (LibreSpeedtestSettings)SharedSettings;
     }
@@ -69,11 +79,15 @@ public sealed class LibreSpeedtest : SpeedTestProviderBase
     /// </summary>
     /// <param name="cancellationToken">Unused.</param>
     /// <returns>Never returns.</returns>
-    /// <exception cref="NotSupportedException">Always thrown.</exception>
-    public override Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default) =>
+    /// <exception cref="ObjectDisposedException">The provider has been disposed.</exception>
+    /// <exception cref="NotSupportedException">Thrown on every call until the provider is disposed.</exception>
+    public override Task<IServer[]> GetServersAsync(CancellationToken cancellationToken = default)
+    {
+        ThrowIfDisposed();
         throw new NotSupportedException(
             $"{nameof(LibreSpeedtest)} discovers no servers: LibreSpeed publishes no server list, so the server to test must be named by its URL. " +
             $"Screening a list you supply yourself works as it does for any provider - see {nameof(GetFastestServerByLatencyAsync)}.");
+    }
 
     /// <inheritdoc/>
     private protected override string LatencyProbeUrl(string serverUrl) => InstallDirectory(serverUrl) + PingPath;

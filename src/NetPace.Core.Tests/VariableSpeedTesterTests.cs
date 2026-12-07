@@ -278,4 +278,19 @@ public sealed class VariableSpeedTesterTests
 
         return (latency.LatencyMilliseconds, latency.JitterMilliseconds, download.BytesProcessed, upload.BytesProcessed);
     }
+
+    [Fact]
+    public async Task Dispose_TheVariableTester_KeepsAnswering()
+    {
+        // Given
+        ISpeedTestService tester = new VariableSpeedTester();
+
+        // When disposed, twice over
+        tester.Dispose();
+        tester.Dispose();
+        var servers = await tester.GetServersAsync();
+
+        // Then it holds nothing to release, so it answers as before
+        Assert.NotEmpty(servers);
+    }
 }

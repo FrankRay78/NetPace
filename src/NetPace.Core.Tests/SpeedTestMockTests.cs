@@ -350,4 +350,22 @@ public sealed class SpeedTestMockTests
         // Then the configured figures come back untouched: the mock invents nothing of its own.
         Assert.Same(loaded, result.Latency);
     }
+
+    [Fact]
+    public async Task Dispose_TheMock_KeepsAnswering()
+    {
+        // Given
+        ISpeedTestService tester = new SpeedTestMock
+        {
+            GetServersAsyncFunc = _ => Task.FromResult(new IServer[] { new Server { Sponsor = "Test", Url = "http://test.com" } })
+        };
+
+        // When disposed, twice over
+        tester.Dispose();
+        tester.Dispose();
+        var servers = await tester.GetServersAsync();
+
+        // Then it holds nothing to release, so it answers as before
+        Assert.NotEmpty(servers);
+    }
 }

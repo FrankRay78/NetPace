@@ -6,7 +6,7 @@ using NetPace.Core;
 using NetPace.Core.Clients.Ookla;
 
 // Create an Ookla network speed test client.
-var speedTester = new OoklaSpeedtest() as ISpeedTestService;
+using var speedTester = new OoklaSpeedtest() as ISpeedTestService;
 
 // Get the fastest server from those available.
 var servers = await speedTester.GetServersAsync();
