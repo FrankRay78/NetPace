@@ -46,6 +46,31 @@ public sealed partial class OoklaSpeedtestTests
         }
 
         [Fact]
+        public async Task GetServersAsync_EachDiscoveredServer_CarriesItsIdOnTheSharedServerInterface()
+        {
+            // Given
+            const string Xml = """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <settings>
+                  <servers>
+                    <server id="1234" name="London" sponsor="Acme" url="http://one.example.com/upload.php" lat="51.5074" lon="-0.1278" />
+                    <server id="5678" name="Tokyo" sponsor="Gamma" url="http://two.example.com/upload.php" lat="35.6762" lon="139.6503" />
+                  </servers>
+                </settings>
+                """;
+
+            using var mockHttp = new MockHttpMessageHandler();
+            mockHttp.When("*").Respond("application/xml", Xml);
+            var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
+
+            // When
+            IServer[] servers = await speedtest.GetServersAsync();
+
+            // Then
+            servers.Select(server => server.Id).ShouldBe([1234, 5678]);
+        }
+
+        [Fact]
         public async Task GetServersAsync_OptionalAttributesPresent_PopulatesCountryAndHost()
         {
             // Given

@@ -7,9 +7,9 @@ public sealed partial class NetPaceConsoleTests
     public sealed class Default
     {
         [Fact]
-        public async Task Should_Not_Include_IPAddress_Or_Hostname_In_Default_Output()
+        public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Default_Output()
         {
-            // SCENARIO: Default rich terminal output does not include IPAddress or Hostname
+            // SCENARIO: Default output does not include LocalIPAddress or Hostname
 
             // Given
             var services = new ServiceCollection();
@@ -28,7 +28,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Should_Not_Include_IPAddress_Or_Hostname_In_Default_Output_With_Stub_Providing_Error_Values()
+        public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Default_Output_With_Stub_Providing_Error_Values()
         {
             // SCENARIO: Default output remains clean even when IClientInfoProvider reports ERROR values
 

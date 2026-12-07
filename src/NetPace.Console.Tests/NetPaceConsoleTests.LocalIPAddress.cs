@@ -61,7 +61,7 @@ public sealed partial class NetPaceConsoleTests
                 Assert.All(server.Requests, request => Assert.Equal(address, request.ClientAddress));
 
                 using var json = JsonDocument.Parse(result.Output);
-                Assert.Equal(address.ToString(), json.RootElement.GetProperty("IPAddress").GetString());
+                Assert.Equal(address.ToString(), json.RootElement.GetProperty("LocalIPAddress").GetString());
                 Assert.Equal(0, json.RootElement.GetProperty("DownloadFailed").GetInt32());
                 Assert.Equal(0, json.RootElement.GetProperty("UploadFailed").GetInt32());
             }
@@ -153,7 +153,7 @@ public sealed partial class NetPaceConsoleTests
             // Then
             Assert.Equal(0, result.ExitCode);
             Assert.Contains("10.9.8.7", result.Output);
-            Assert.DoesNotContain(new ClientInfoProviderStub().IPAddress, result.Output);
+            Assert.DoesNotContain(new ClientInfoProviderStub().LocalIPAddress, result.Output);
         }
 
         [Fact]

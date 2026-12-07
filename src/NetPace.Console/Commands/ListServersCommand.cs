@@ -1,3 +1,4 @@
+using System.Globalization;
 using NetPace.Console.Theming;
 using NetPace.Core;
 
@@ -98,6 +99,11 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
     /// </remarks>
     private static Text Detail(string? value) => new(value ?? string.Empty);
 
+    /// <summary>
+    /// A server's ID as the table cell that shows it, empty where the server has none.
+    /// </summary>
+    private static Text Id(IServer server) => Detail(server.Id?.ToString(CultureInfo.InvariantCulture));
+
     private async Task DisplayFastestServer(List<IServer> servers, ISpeedTestService speedTestClient, CancellationToken cancellationToken)
     {
         console.WriteLine("");
@@ -109,12 +115,13 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
         var table = new Table()
             .Border(TableBorder.Square)
             .BorderStyle(theme.TableBorder)
+            .AddColumn(new TableColumn("Id"))
             .AddColumn(new TableColumn("Location"))
             .AddColumn(new TableColumn("Sponsor"))
             .AddColumn(new TableColumn("Url"))
             .AddColumn(new TableColumn("Latency"));
 
-        table.AddRow(Detail(fastestLatencyResult.Server.Location), Detail(fastestLatencyResult.Server.Sponsor), Detail(fastestLatencyResult.Server.Url), new Text($"{fastestLatencyResult.LatencyMilliseconds}ms"));
+        table.AddRow(Id(fastestLatencyResult.Server), Detail(fastestLatencyResult.Server.Location), Detail(fastestLatencyResult.Server.Sponsor), Detail(fastestLatencyResult.Server.Url), new Text($"{fastestLatencyResult.LatencyMilliseconds}ms"));
 
         console.WriteLine("");
         console.Write(table);
@@ -125,13 +132,14 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
         var table = new Table()
             .Border(TableBorder.Square)
             .BorderStyle(theme.TableBorder)
+            .AddColumn(new TableColumn("Id"))
             .AddColumn(new TableColumn("Location"))
             .AddColumn(new TableColumn("Sponsor"))
             .AddColumn(new TableColumn("Url"));
 
         foreach (var server in servers)
         {
-            table.AddRow(Detail(server.Location), Detail(server.Sponsor), Detail(server.Url));
+            table.AddRow(Id(server), Detail(server.Location), Detail(server.Sponsor), Detail(server.Url));
         }
 
         console.WriteLine("");
@@ -143,6 +151,7 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
         var table = new Table()
             .Border(TableBorder.Square)
             .BorderStyle(theme.TableBorder)
+            .AddColumn(new TableColumn("Id"))
             .AddColumn(new TableColumn("Location"))
             .AddColumn(new TableColumn("Sponsor"))
             .AddColumn(new TableColumn("Url"))
@@ -151,7 +160,7 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
         // Add the initial server list (without latency)
         foreach (var server in servers)
         {
-            table.AddRow(Detail(server.Location), Detail(server.Sponsor), Detail(server.Url));
+            table.AddRow(Id(server), Detail(server.Location), Detail(server.Sponsor), Detail(server.Url));
         }
 
         console.WriteLine("");
@@ -200,7 +209,7 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
 
                     lock (tableLock)
                     {
-                        table.UpdateCell(row, 3, latency);
+                        table.UpdateCell(row, 4, latency);
                         ctx.Refresh();
                     }
                 }

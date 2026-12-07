@@ -8,6 +8,12 @@ public sealed record JsonResult
     // Server
 
     /// <summary>
+    /// Gets the number identifying the test server, or <see langword="null"/> when it has none, in
+    /// which case the field is left out.
+    /// </summary>
+    public int? ServerId { get; init; }
+
+    /// <summary>
     /// Gets the geographic location of the test server.
     /// </summary>
     public required string ServerLocation { get; init; }
@@ -154,10 +160,12 @@ public sealed record JsonResult
     // Device identity
 
     /// <summary>
-    /// Gets the local IP address of the run: the one given with <c>--local-ipaddress</c>,
-    /// otherwise one of the device's own.
+    /// Gets the local IP address of the run: the one given with <c>--local-ipaddress</c>, as
+    /// given. Otherwise it is one of the device's own addresses, never a loopback one: empty where
+    /// the device has no other, and <c>"ERROR"</c> where the addresses could not be read. No
+    /// public address is looked up.
     /// </summary>
-    public required string IPAddress { get; init; }
+    public required string LocalIPAddress { get; init; }
 
     /// <summary>
     /// Gets the hostname of the device running the speed test.

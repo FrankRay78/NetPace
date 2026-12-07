@@ -40,8 +40,9 @@ public sealed partial class NetPaceConsoleTests
             "UploadLowestLatencyMilliseconds",
             "UploadHighestLatencyMilliseconds",
             "UploadJitterMilliseconds",
-            "IPAddress",
+            "LocalIPAddress",
             "Hostname",
+            "ServerId",
             "ServerLocation",
             "ServerSponsor",
             "ServerUrl",
@@ -68,6 +69,39 @@ public sealed partial class NetPaceConsoleTests
             {
                 Assert.Equal(document.RootElement.GetProperty(field).GetString(), CsvOutput.Field(records, field));
             }
+        }
+
+        [Theory]
+        [InlineData("192.168.1.20", "127.0.0.1", "192.168.1.20")]
+        [InlineData("", "127.0.0.1", "::1")]
+        public async Task Should_Report_The_Local_Address_Under_LocalIPAddress_And_Never_Loopback(
+            string expected,
+            params string[] addresses)
+        {
+            // SCENARIO: The local address is reported under a new name, never as loopback
+
+            // Given a machine that lists a loopback address first.
+            ServiceCollection Services()
+            {
+                var services = StubServices();
+                services.AddSingleton<IClientInfoProvider>(
+                    new ClientInfoProvider(() => addresses.Select(System.Net.IPAddress.Parse)));
+                return services;
+            }
+
+            // When
+            var csv = await GetCommandLineTestHost(Services()).RunAsync(["--csv"]);
+            var json = await GetCommandLineTestHost(Services()).RunAsync(["--json"]);
+
+            // Then both formats carry the address as LocalIPAddress, and neither has an IPAddress.
+            Assert.Equal(0, csv.ExitCode);
+            Assert.Equal(0, json.ExitCode);
+            string[][] records = CsvOutput.Records(csv.Output);
+            using var document = JsonDocument.Parse(json.Output);
+            Assert.Equal(expected, CsvOutput.Field(records, "LocalIPAddress"));
+            Assert.Equal(expected, document.RootElement.GetProperty("LocalIPAddress").GetString());
+            Assert.DoesNotContain("IPAddress", records[0]);
+            Assert.False(document.RootElement.TryGetProperty("IPAddress", out _));
         }
 
         [Fact]
@@ -351,10 +385,22 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Carry_The_Same_Field_Names_In_Csv_As_In_Json()
         {
-            // Given the same run reported in both machine-readable formats, with a device label so
-            // that neither format is leaving a built-in field out.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", "kitchen-pi"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--device-id", "kitchen-pi"]);
+            // Given the same run reported in both machine-readable formats, with a device label and
+            // a server that has an ID, so that neither format is leaving a built-in field out.
+            var serverFile = Path.Combine(Path.GetTempPath(), $"netpace-servers-{Guid.NewGuid():N}.json");
+            await System.IO.File.WriteAllTextAsync(serverFile, """[{ "url": "http://test1.com", "id": 1234 }]""");
+            string[] run = ["--device-id", "kitchen-pi", "--server-file", serverFile];
+
+            TestResult csv, json;
+            try
+            {
+                csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. run]);
+                json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. run]);
+            }
+            finally
+            {
+                System.IO.File.Delete(serverFile);
+            }
 
             // Then the two carry exactly the same field names, so a field reaching only one of them
             // fails here rather than reaching a user.

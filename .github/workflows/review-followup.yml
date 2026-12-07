@@ -6,7 +6,8 @@ name: Review Followup
 # environmental deltas in the prompt. The label is removed when the run ends, successful or not, so
 # adding it again starts the next round — the label is the request, not the state. The removal step
 # is inside the job, so a label the `if` below rejects is left where it is, for the maintainer to
-# take off.
+# take off. A posted round is recorded as in review-pr.yml, and published into the PR description
+# when the pull request closes.
 # The action restores `.claude/` and CLAUDE.md from the PR's base branch before the agent runs
 # (the PR head is untrusted), and a step below puts main's REVIEW.md and CONVENTIONS.md in place —
 # the restore does not reach what CLAUDE.md imports — so a change to the review criteria or the
@@ -21,7 +22,7 @@ name: Review Followup
 # The `review-followup` label has to exist in the repository before it can be added to a pull
 # request; it is created by hand.
 # Rationale: docs/change-intent-records/2026-10-28-review-rounds-record-what-they-cost.md and
-# docs/change-intent-records/2026-12-02-review-rows-are-named-by-their-caller.md
+# docs/change-intent-records/2026-12-05-review-costs-are-published-when-a-pr-closes.md
 
 on:
   pull_request:
@@ -35,7 +36,7 @@ jobs:
     # Both logins are checked because they answer different questions. `sender` is who asked for
     # the round; `pull_request.user` is whose pull request the round spends the subscription on.
     # Neither decides what code runs: no step runs anything from the PR's head (the model lookup
-    # and the cost footer run gaffer's scripts, from its main), and the agent step's settings
+    # and the record steps run gaffer's scripts, from its main), and the agent step's settings
     # bound what the agent can run.
     if: >-
       github.event.label.name == 'review-followup' &&
@@ -44,11 +45,11 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # Shared with review-pr.yml, not private to this workflow: concurrency groups are repo-wide,
-    # so the shared *name* is what stops a first review and a follow-up round rewriting the same
-    # pull request description at the same time, each having read it before the other wrote.
+    # Shared with review-pr.yml, gaffer-publish.yml and refresh-prs.yml, not private to this workflow: concurrency
+    # groups are repo-wide, so the shared *name* is what stops a follow-up running while the first
+    # review is still posting, and a publish running before a round in flight has kept its record.
     # `cancel-in-progress: false` keeps a running job from being cancelled, so no run dies between
-    # its post and its footer row, and `queue: max` keeps a *pending* one: by default GitHub
+    # its post and its record, and `queue: max` keeps a *pending* one: by default GitHub
     # cancels a pending run when another joins the group, and a round cancelled before it starts
     # never reaches the step that removes its label, which could then not be added again to retry.
     concurrency:
@@ -288,22 +289,54 @@ jobs:
           fi
           echo "Round posted on PR #$PR_NUMBER at $HEAD_SHA."
 
-      # Only after the round is known to have posted: a run that reviewed nothing has no cost to
-      # charge the pull request for, and gaffer's script writes a row for whatever it is handed.
-      - name: Record what this round cost on the pull request
+      # The record steps are review-pr.yml's, whose first one says what they keep and why they
+      # follow the check above.
+      - name: Make the record
+        id: record
         if: steps.guard.outputs.skipped != 'true'
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
           EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
           GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
-        # gaffer's copy — see the same step in review-pr.yml. `--series Review` names the row
-        # `Review <n>`, one above the highest already there, so only review rows set the number.
+          # The round the command counts is this plus one; the first follow-up is `Review 1`. Used
+          # where the report gives no round.
+          PRIOR_ROUNDS: ${{ steps.guard.outputs.prior }}
         run: |
-          bash "$GAFFER_DIR/chain/pr-cost-footer.sh" "https://github.com/$GITHUB_REPOSITORY/pull/$PR_NUMBER" --series Review "$EXECUTION_FILE"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/record"
+          bash "$GAFFER_DIR/chain/pr-record.sh" make --follow-up "$PRIOR_ROUNDS" --result "$EXECUTION_FILE" \
+            --commit "$HEAD_SHA" --findings-from-report > "$RUNNER_TEMP/record.json"
+          file="$RUNNER_TEMP/record/record-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          bash "$GAFFER_DIR/chain/pr-record.sh" bundle "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$file"
+          bash "$GAFFER_DIR/chain/pr-record.sh" check "$file"
+
+      - name: Fetch what an earlier attempt recorded
+        id: fetch
+        if: github.run_attempt > 1 && steps.record.outcome == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gaffer-record-pr${{ env.PR_NUMBER }}
+          path: ${{ runner.temp }}/record
+          merge-multiple: true
+
+      - name: Keep the record
+        id: keep
+        if: steps.record.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: gaffer-record-pr${{ env.PR_NUMBER }}
+          path: ${{ runner.temp }}/record
+          overwrite: ${{ steps.fetch.outcome == 'success' }}
+
+      - name: Say the record was not kept
+        if: steps.record.outcome == 'failure' || steps.keep.outcome == 'failure'
+        run: echo "::warning::This round's record was not kept; it will be missing from the tables published when the pull request closes."
 
       # Always, and last. The label is a request to run, so it has to come off whichever way the
-      # run went — a failed round that kept its label could never be retried by relabelling, and
-      # a round that posted but failed its footer write must not be started again by accident.
+      # run went — a failed round that kept its label could never be retried by relabelling.
       # Removing a label the PR no longer carries succeeds, so a failed removal is a real failure,
       # and fails the run — unless the PR has no such label after all, as when the label was
       # deleted from the repository meanwhile. The second read tells the two apart.

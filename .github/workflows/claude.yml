@@ -54,10 +54,16 @@ jobs:
       id-token: write
       actions: read
     steps:
+      # No persisted credential. actions/checkout@v7 keeps this job's read-only token as an
+      # extraheader in a file pulled in by `includeIf`, which the action's clean-up does not reach
+      # (it reads only `include.path`), and git sends that header ahead of the app token in the
+      # remote URL, so a push is refused as `github-actions[bot]`. The repository is public, so
+      # the action's fetch of the pull request's branch needs no credential.
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # The model and effort come from gaffer's lookup, run from a clone of gaffer's main made here as
       # the other Claude workflows make theirs (gaffer's docs/chain.md → *Workflow stages*). It reads

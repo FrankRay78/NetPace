@@ -19,6 +19,7 @@ public sealed class JsonConsoleWriter : IConsoleWriter
         // latency is a plain number in a fixed unit and the unit options do not reach here.
         var jsonResult = new JsonResult
         {
+            ServerId = chosen.Server.Id,
             ServerLocation = chosen.Server.Location,
             ServerSponsor = chosen.Server.Sponsor,
             ServerUrl = chosen.Server.Url,
@@ -41,7 +42,7 @@ public sealed class JsonConsoleWriter : IConsoleWriter
             UploadLowestLatencyMilliseconds = outcome.Upload?.Latency?.MinimumLatencyMilliseconds,
             UploadHighestLatencyMilliseconds = outcome.Upload?.Latency?.MaximumLatencyMilliseconds,
             UploadJitterMilliseconds = outcome.Upload?.Latency?.JitterMilliseconds,
-            IPAddress = settings.LocalIPAddress?.ToString() ?? clientInfoProvider.GetIPAddress(),
+            LocalIPAddress = settings.LocalIPAddress?.ToString() ?? clientInfoProvider.GetLocalIPAddress(),
             Hostname = clientInfoProvider.GetHostname(),
             DeviceId = settings.DeviceId,
             CustomFields = GroupCustomFields(settings.CustomFields)

@@ -242,7 +242,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Minimal_Does_Not_Include_IPAddress_Or_Hostname()
+        public async Task Minimal_Does_Not_Include_LocalIPAddress_Or_Hostname()
         {
             // Given a client-info provider with something to leak
             var services = StubServices();

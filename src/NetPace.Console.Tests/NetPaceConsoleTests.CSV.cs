@@ -145,13 +145,13 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Should_Include_Empty_IPAddress_And_Hostname_In_CSV_When_Device_Identity_Unavailable()
+        public async Task Should_Include_Empty_LocalIPAddress_And_Hostname_In_CSV_When_Device_Identity_Unavailable()
         {
-            // SCENARIO: CSV IPAddress and Hostname columns contain empty values when device identity is unavailable
+            // SCENARIO: CSV LocalIPAddress and Hostname columns contain empty values when device identity is unavailable
 
             // Given
             var services = StubServices();
-            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { IPAddress = "", Hostname = "" });
+            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = "", Hostname = "" });
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -163,13 +163,13 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Should_Include_Error_IPAddress_In_CSV_When_IP_Retrieval_Fails()
+        public async Task Should_Include_Error_LocalIPAddress_In_CSV_When_IP_Retrieval_Fails()
         {
-            // SCENARIO: CSV IPAddress column contains ERROR when IP address retrieval raises an exception
+            // SCENARIO: CSV LocalIPAddress column contains ERROR when IP address retrieval raises an exception
 
             // Given
             var services = StubServices();
-            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { IPAddress = "ERROR", Hostname = "router-a" });
+            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = "ERROR", Hostname = "router-a" });
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -188,7 +188,7 @@ public sealed partial class NetPaceConsoleTests
 
             // Given
             var services = StubServices();
-            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { IPAddress = "192.168.1.1", Hostname = "ERROR" });
+            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = "192.168.1.1", Hostname = "ERROR" });
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -200,7 +200,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
-        public async Task Should_Include_Error_IPAddress_And_Hostname_In_CSV_When_Both_Retrievals_Fail()
+        public async Task Should_Include_Error_LocalIPAddress_And_Hostname_In_CSV_When_Both_Retrievals_Fail()
         {
             // SCENARIO: CSV speed test completes and writes output when both device identity lookups raise exceptions
 
@@ -265,10 +265,10 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Escape_Every_Free_Text_Csv_Field_Carrying_A_Csv_Character()
         {
             // Given both free-text fields carrying a comma and a double quote at once.
-            const string ipAddress = "192.168.1.1,\"spare\"";
+            const string localIPAddress = "192.168.1.1,\"spare\"";
             const string hostname = "desk,\"top\"";
             var services = StubServices();
-            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { IPAddress = ipAddress, Hostname = hostname });
+            services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = localIPAddress, Hostname = hostname });
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -278,7 +278,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal(0, result.ExitCode);
             string[][] records = CsvOutput.Records(result.Output);
             Assert.Equal(records[0].Length, records[1].Length);
-            Assert.Equal(ipAddress, CsvOutput.Field(records, "IPAddress"));
+            Assert.Equal(localIPAddress, CsvOutput.Field(records, "LocalIPAddress"));
             Assert.Equal(hostname, CsvOutput.Field(records, "Hostname"));
         }
 
