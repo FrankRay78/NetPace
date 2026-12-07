@@ -1,0 +1,28 @@
+﻿
+Press CTRL+C to exit.
+
+┌──────┬────────────────────┬─────────────────┬──────────────────────────────────┬─────────┐
+│ Id   │ Location           │ Sponsor         │ Url                              │ Latency │
+├──────┼────────────────────┼─────────────────┼──────────────────────────────────┼─────────┤
+│ 1234 │ Named City         │ Named Fibre     │ http://named.example/upload.php  │ 42ms    │
+│ 1111 │ Nearby Town        │ Nearby Networks │ http://nearby.example/upload.php │         │
+│      │ Unnumbered Village │ Unnumbered Net  │ http://unnumbered.example/       │         │
+└──────┴────────────────────┴─────────────────┴──────────────────────────────────┴─────────┘┌──────┬────────────────────┬─────────────────┬──────────────────────────────────┬─────────┐
+│ Id   │ Location           │ Sponsor         │ Url                              │ Latency │
+├──────┼────────────────────┼─────────────────┼──────────────────────────────────┼─────────┤
+│ 1234 │ Named City         │ Named Fibre     │ http://named.example/upload.php  │ 42ms    │
+│ 1111 │ Nearby Town        │ Nearby Networks │ http://nearby.example/upload.php │ 42ms    │
+│      │ Unnumbered Village │ Unnumbered Net  │ http://unnumbered.example/       │         │
+└──────┴────────────────────┴─────────────────┴──────────────────────────────────┴─────────┘┌──────┬────────────────────┬─────────────────┬──────────────────────────────────┬─────────┐
+│ Id   │ Location           │ Sponsor         │ Url                              │ Latency │
+├──────┼────────────────────┼─────────────────┼──────────────────────────────────┼─────────┤
+│ 1234 │ Named City         │ Named Fibre     │ http://named.example/upload.php  │ 42ms    │
+│ 1111 │ Nearby Town        │ Nearby Networks │ http://nearby.example/upload.php │ 42ms    │
+│      │ Unnumbered Village │ Unnumbered Net  │ http://unnumbered.example/       │ 42ms    │
+└──────┴────────────────────┴─────────────────┴──────────────────────────────────┴─────────┘┌──────┬────────────────────┬─────────────────┬──────────────────────────────────┬─────────┐
+│ Id   │ Location           │ Sponsor         │ Url                              │ Latency │
+├──────┼────────────────────┼─────────────────┼──────────────────────────────────┼─────────┤
+│ 1234 │ Named City         │ Named Fibre     │ http://named.example/upload.php  │ 42ms    │
+│ 1111 │ Nearby Town        │ Nearby Networks │ http://nearby.example/upload.php │ 42ms    │
+│      │ Unnumbered Village │ Unnumbered Net  │ http://unnumbered.example/       │ 42ms    │
+└──────┴────────────────────┴─────────────────┴──────────────────────────────────┴─────────┘

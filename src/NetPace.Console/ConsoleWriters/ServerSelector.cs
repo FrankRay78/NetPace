@@ -55,6 +55,7 @@ internal static class ServerSelector
         // named the server. The measured figure appears in the latency test's own records.
         recorder.Record(
             "server.selected",
+            ("id", chosen.Server.Id?.ToString(CultureInfo.InvariantCulture)),
             ("sponsor", chosen.Server.Sponsor),
             ("location", chosen.Server.Location),
             ("url", chosen.Server.Url),
@@ -89,10 +90,10 @@ internal static class ServerSelector
 
         try
         {
-            // A server the user named is measured by URL, which is all the run was ever given: the
+            // A server the user named by URL is measured by URL, which is all the run was ever given: the
             // server object the choice carries is the stand-in a provider builds from that same URL,
             // there so the screen can name what is being tested before the first probe answers.
-            return chosen.Route == ChosenServer.SpecifiedRoute
+            return chosen.Route == ChosenServer.ServerUrlRoute
                 ? await speedTestClient.GetServerLatencyAsync(chosen.Server.Url, progress, measurement, cancellationToken, timeLimitToken)
                 : await speedTestClient.GetServerLatencyAsync(chosen.Server, progress, measurement, cancellationToken, timeLimitToken);
         }
@@ -126,7 +127,17 @@ internal static class ServerSelector
             return new ChosenServer
             {
                 Server = new Server { Sponsor = Server.UnknownSponsor, Url = settings.ServerUrl },
-                Route = ChosenServer.SpecifiedRoute
+                Route = ChosenServer.ServerUrlRoute
+            };
+        }
+
+        if (settings.ServerById is ServerById named)
+        {
+            // Ahead of the --no-latency fallback below, which must never replace a named server.
+            return new ChosenServer
+            {
+                Server = await named.FindAsync(speedTestClient, cancellationToken),
+                Route = ChosenServer.ServerIdRoute
             };
         }
 

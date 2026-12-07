@@ -1,0 +1,8 @@
+﻿
+┌──────┬────────────────────┬─────────────────┬──────────────────────────────────┐
+│ Id   │ Location           │ Sponsor         │ Url                              │
+├──────┼────────────────────┼─────────────────┼──────────────────────────────────┤
+│ 1234 │ Named City         │ Named Fibre     │ http://named.example/upload.php  │
+│ 1111 │ Nearby Town        │ Nearby Networks │ http://nearby.example/upload.php │
+│      │ Unnumbered Village │ Unnumbered Net  │ http://unnumbered.example/       │
+└──────┴────────────────────┴─────────────────┴──────────────────────────────────┘

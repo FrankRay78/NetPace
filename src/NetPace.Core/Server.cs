@@ -10,6 +10,9 @@ public class Server : IServer
     public const string UnknownSponsor = "[Unknown]";
 
     /// <inheritdoc/>
+    public int? Id { get; set; }
+
+    /// <inheritdoc/>
     public string Location { get; set; } = string.Empty;
 
     /// <inheritdoc/>

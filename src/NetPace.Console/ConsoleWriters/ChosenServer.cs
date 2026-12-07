@@ -21,9 +21,14 @@ internal sealed record ChosenServer
     public const string AutoLatencyRoute = "auto-latency";
 
     /// <summary>
-    /// The route taken when the user named the server.
+    /// The route taken when the user named the server with <c>--server-url</c>.
     /// </summary>
-    public const string SpecifiedRoute = "specified";
+    public const string ServerUrlRoute = "server-url";
+
+    /// <summary>
+    /// The route taken when the user named the server with <c>--server-id</c>.
+    /// </summary>
+    public const string ServerIdRoute = "server-id";
 
     /// <summary>
     /// The route taken when latency was skipped and the first server offered was used.

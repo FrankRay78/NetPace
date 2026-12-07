@@ -27,6 +27,8 @@ Console.WriteLine($"Upload: {uploadResult.GetSpeedString(SpeedUnit.BitsPerSecond
 
 The example above uses the `OoklaSpeedtest` implementation which uses Ookla Speedtest servers under the hood. Ookla and Speedtest are trademarks of Ookla, LLC; this project is not affiliated with or endorsed by Ookla.
 
+Each server `OoklaSpeedtest` discovers carries Ookla's ID for it in `IServer.Id`, so you can pick one yourself, as in `servers.First(server => server.Id == 1234)`. A server named by URL has no ID.
+
 `LibreSpeedtest` is the other implementation, for a [LibreSpeed](https://github.com/librespeed/speedtest) server you host yourself. It speaks the same `ISpeedTestService` and reports the same figures, with the server named by the address LibreSpeed is installed at. It discovers no servers, so `GetServersAsync` throws `NotSupportedException`; screening a list you supply yourself works as it does for Ookla.
 
 ```csharp
