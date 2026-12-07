@@ -179,6 +179,8 @@ Every result in both formats says which server it was measured against — `Serv
 
 `ServerId` is the number identifying the server: Ookla's ID for a server taken from the nearby list, or the `id` your `--server-file` entry gave it. A LibreSpeed server, a server named with `--server-url` and a file entry with no `id` have none, so the CSV cell is empty and the JSON field is left out.
 
+`LocalIPAddress` is this machine's local address, not its public one: typically something like `192.168.1.20` on a home network. It is never a loopback address, and is empty where the machine has no other address, or `ERROR` where the addresses could not be read. The local and public addresses are the same only where a network interface holds the public address itself, as on some servers.
+
 #### A label for the machine: `--device-id`
 
 Collecting logs from several machines into one place needs every row to say which machine it came from, in a label you chose rather than a hostname or IP address that may change under you:
@@ -235,7 +237,7 @@ CSV is read by spreadsheets, importers and logs, so every measurement is a plain
 netpace --csv
 ```
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
@@ -255,7 +257,7 @@ The built-in columns are the same columns in the same order on every run, whiche
 netpace --csv --no-upload
 ```
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,,,,,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
@@ -275,7 +277,7 @@ netpace --csv --file /var/log/netpace.csv
 After two runs, `/var/log/netpace.csv` holds:
 
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 1980-01-01T10:20:00+01:00,14,4,498300000,150,0,105381888,61,34,148,14,47100000,32,0,26476544,58,35,121,12,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
@@ -340,7 +342,7 @@ NetPace --json-pretty
   "UploadLowestLatencyMilliseconds": 33,
   "UploadHighestLatencyMilliseconds": 104,
   "UploadJitterMilliseconds": 11,
-  "IPAddress": "192.168.1.1",
+  "LocalIPAddress": "192.168.1.1",
   "Hostname": "test-host"
 }
 ```
@@ -789,7 +791,7 @@ Upload: 0 bps (32 of 32 requests failed)
 
 **CSV** — a `Succeeded` and `Failed` column sits next to each speed column, and a test where nothing arrived reports a speed of `0` beside the counts that say so. Its latency-under-load cells are empty rather than `0`: a transfer whose every request failed never loaded the line, so there was nothing to measure.
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,IPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,24,5,512600000,150,0,106430464,61,34,148,14,0,0,32,0,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
