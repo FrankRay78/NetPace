@@ -5,9 +5,9 @@ name: Review PR
 # single-sourced in the gaffer plugin's review-pr command, loaded from gaffer's main by a step
 # below; this workflow adds only the environmental deltas in the prompt. One review per PR: later
 # pushes are not re-reviewed here, and follow-up rounds run from the `review-followup` label in
-# .github/workflows/review-followup.yml. Both workflows keep a record of each posted round, its
-# cost and findings counts, as an artifact; .github/workflows/gaffer-publish.yml puts the records
-# in the PR description when the pull request closes.
+# .github/workflows/review-followup.yml. Both workflows make a record of each posted round, its
+# cost, findings counts, risk tier and human-review level, and ship it from a job of its own to the
+# stats repository main's .gaffer/chain.json names, through gaffer's ship-record.yml.
 # The action restores `.claude/` and CLAUDE.md from the PR's base branch before the agent runs
 # (the PR head is untrusted), and a step below puts main's REVIEW.md and CONVENTIONS.md in place
 # — the restore does not reach what CLAUDE.md imports — so a change to the review criteria or the
@@ -16,7 +16,7 @@ name: Review PR
 # Rationale: docs/change-intent-records/2026-10-20-pr-review-runs-on-pr-open.md and
 # docs/change-intent-records/2026-10-31-review-criteria-live-in-review-md.md and
 # docs/change-intent-records/2026-12-01-ci-agents-reach-neither-config-nor-credentials.md and
-# docs/change-intent-records/2026-12-05-review-costs-are-published-when-a-pr-closes.md
+# docs/change-intent-records/2026-12-08-run-records-go-to-the-stats-repository.md
 
 # A review is re-run, e.g. after a failed run, by re-running this workflow's run for the pull
 # request from the Actions tab. The re-run replays the same `pull_request` event, so the gate
@@ -38,12 +38,11 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # review-followup.yml, gaffer-publish.yml and refresh-prs.yml share this group name on purpose: a follow-up
-    # started while the review is still posting would find no round to follow up, and a publish
-    # must wait for a review in flight to keep its record. `cancel-in-progress: false` keeps a
-    # running job from being cancelled, and `queue: max` keeps a *pending* one: by default GitHub
-    # cancels a pending run when another joins the group, and a follow-up cancelled before it
-    # starts never runs the step that removes its label.
+    # review-followup.yml and refresh-prs.yml share this group name on purpose: a follow-up started
+    # while the review is still posting would find no round to follow up. `cancel-in-progress:
+    # false` keeps a running job from being cancelled, and `queue: max` keeps a *pending* one: by
+    # default GitHub cancels a pending run when another joins the group, and a follow-up cancelled
+    # before it starts never runs the step that removes its label.
     concurrency:
       group: review-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: false
@@ -52,6 +51,8 @@ jobs:
       contents: read
       pull-requests: write
       issues: read
+    outputs:
+      record: ${{ steps.record.outputs.record }}
     env:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       # Set here as well as on the agent step: the action's own security documentation names the
@@ -285,11 +286,10 @@ jobs:
           fi
           echo "Review posted on PR #$PR_NUMBER at $HEAD_SHA."
 
-      # The round is recorded only once it is confirmed posted: a failed check above skips this and
-      # the steps after it, since gaffer's script makes a record of whatever it is handed. The record
-      # is an artifact, where no review sees it, and gaffer-publish.yml puts it in the
-      # description when the pull request closes. The script is the read-only clone's, never the
-      # checkout's, which is the PR head. Nothing here changes the run's outcome.
+      # The round is recorded only once it is confirmed posted: a failed check above skips this,
+      # since gaffer's script makes a record of whatever it is handed. The record is handed to the
+      # ship job below as this job's output, where no review sees it. The script is the read-only
+      # clone's, never the checkout's, which is the PR head. Nothing here changes the run's outcome.
       - name: Make the record
         id: record
         continue-on-error: true
@@ -297,38 +297,32 @@ jobs:
           EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
           HEAD_SHA: ${{ steps.pr.outputs.head }}
           GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
+          STAGE_FLAGS: ${{ steps.model.outputs.args }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/record"
+          read -ra flags <<< "$STAGE_FLAGS"
           bash "$GAFFER_DIR/chain/pr-record.sh" make --run "PR Review" --result "$EXECUTION_FILE" \
-            --commit "$HEAD_SHA" --findings-from-report > "$RUNNER_TEMP/record.json"
-          file="$RUNNER_TEMP/record/record-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
-          bash "$GAFFER_DIR/chain/pr-record.sh" bundle "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$file"
-          bash "$GAFFER_DIR/chain/pr-record.sh" check "$file"
+            --commit "$HEAD_SHA" --findings-from-report --review-from-report "${flags[@]}" > "$RUNNER_TEMP/record.json"
+          bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
+            "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
+          bash "$GAFFER_DIR/chain/pr-record.sh" check "$RUNNER_TEMP/bundle.json"
+          echo "record=$(jq -c . "$RUNNER_TEMP/bundle.json")" >> "$GITHUB_OUTPUT"
 
-      # A re-run is the same workflow run, whose artifact the upload below replaces, so what an
-      # earlier attempt kept is fetched to be kept with this one. By `pattern`, not `name`, so an
-      # attempt that kept nothing is not an error.
-      - name: Fetch what an earlier attempt recorded
-        id: fetch
-        if: github.run_attempt > 1 && steps.record.outcome == 'success'
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          pattern: gaffer-record-pr${{ env.PR_NUMBER }}
-          path: ${{ runner.temp }}/record
-          merge-multiple: true
+      - name: Say the record was not made
+        if: steps.record.outcome == 'failure'
+        run: echo "::warning::This round's record was not made, so the stats repository will not have it."
 
-      - name: Keep the record
-        id: keep
-        if: steps.record.outcome == 'success'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: gaffer-record-pr${{ env.PR_NUMBER }}
-          path: ${{ runner.temp }}/record
-          overwrite: ${{ steps.fetch.outcome == 'success' }}
-
-      - name: Say the record was not kept
-        if: steps.record.outcome == 'failure' || steps.keep.outcome == 'failure'
-        run: echo "::warning::This round's record was not kept; it will be missing from the tables published when the pull request closes."
+  # Its own job, on a fresh runner: the only one handed the stats repository's credentials, and it
+  # runs nothing of the pull request's and no agent. With no stats entry on main it ships nothing.
+  ship:
+    needs: review
+    if: always() && needs.review.outputs.record != ''
+    permissions:
+      contents: read
+    uses: FrankRay78/gaffer-claude/.github/workflows/ship-record.yml@main
+    with:
+      pr: ${{ format('{0}', github.event.pull_request.number) }}
+      record: ${{ needs.review.outputs.record }}
+    secrets:
+      GAFFER_STATS_APP_ID: ${{ secrets.GAFFER_STATS_APP_ID }}
+      GAFFER_STATS_APP_KEY: ${{ secrets.GAFFER_STATS_APP_KEY }}
