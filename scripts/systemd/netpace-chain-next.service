@@ -44,7 +44,8 @@ Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
 ExecStartPre=/bin/mkdir -p %h/.local/state/gaffer-chain/NetPace-runner
 ExecStartPre=/usr/bin/flock -n %h/.local/state/gaffer-chain/NetPace-runner/lock /usr/bin/git -C %h/Repos/gaffer-runner pull -q --ff-only
 # gaffer's runner, handed NetPace's settings from the runner's clone of this repository: the clone
-# to reset, the writers whose issues it may build, and the permissions opt-in (.gaffer/chain.json).
+# to reset, the writers whose issues it may build, the permissions opt-in, and the stats repository
+# the chain ships its run records to (.gaffer/chain.json).
 # Each stage runs on gaffer's own model and effort unless that file overrides it.
 ExecStart=/bin/bash %h/Repos/gaffer-runner/chain/chain-next.sh %h/Repos/NetPace-runner/.gaffer/chain.json
 # A chain run takes the better part of an hour, and the chain bounds each stage itself.
