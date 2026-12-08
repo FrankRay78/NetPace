@@ -65,6 +65,7 @@ jobs:
       pull-requests: read
     outputs:
       run: ${{ steps.pr.outputs.run }}
+      flags: ${{ steps.model.outputs.args }}
     env:
       PR_NUMBER: ${{ inputs.pr }}
       CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
@@ -132,6 +133,17 @@ jobs:
           sudo git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$dir"
           echo "gaffer $(sudo git -C "$dir" rev-parse HEAD)"
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      # For the record: the stage's model and effort, as refresh-pr.sh looks them up below. In a
+      # step of its own, before anything of the pull request's runs, because a step's outputs are
+      # fixed when it ends and nothing a later step runs can change them.
+      - name: Look up this stage's model
+        if: steps.pr.outputs.run == 'true'
+        id: model
+        run: |
+          set -euo pipefail
+          args=$(bash "${{ steps.gaffer.outputs.dir }}/chain/stage-flags.sh" refresh-pr)
+          echo "args=$args" >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET
         if: steps.pr.outputs.run == 'true'
@@ -269,24 +281,18 @@ jobs:
         run: |
           if [ -f "$RUNNER_TEMP/refresh/result.json" ]; then echo "ran=true" >> "$GITHUB_OUTPUT"; fi
 
-      # The record is handed to the ship job as this job's output, where no review sees it. The
-      # model and effort are the refresh-pr stage's, looked up as refresh-pr.sh looked them up in
-      # the merge job, from main's .gaffer/chain.json: this job has no checkout, and takes nothing
-      # from the merge job but its result, so main is fetched here. The repository is public, so the
-      # fetch needs no token. Nothing here changes the run's outcome.
+      # The record is handed to the ship job as this job's output, where no review sees it. Nothing
+      # here changes the run's outcome.
       - name: Make the record
         id: record
         if: steps.session.outputs.ran == 'true'
         continue-on-error: true
         env:
           GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
+          STAGE_FLAGS: ${{ needs.merge.outputs.flags }}
         run: |
           set -euo pipefail
-          git init -q "$RUNNER_TEMP/main"
-          git -C "$RUNNER_TEMP/main" fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" \
-            +refs/heads/main:refs/remotes/origin/main
-          flags=$(cd "$RUNNER_TEMP/main" && bash "$GAFFER_DIR/chain/stage-flags.sh" refresh-pr)
-          read -ra flags <<< "$flags"
+          read -ra flags <<< "$STAGE_FLAGS"
           bash "$GAFFER_DIR/chain/pr-record.sh" make --run Refresh --result "$RUNNER_TEMP/refresh/result.json" \
             --no-findings "${flags[@]}" > "$RUNNER_TEMP/record.json"
           bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
