@@ -1,0 +1,65 @@
+name: Close Record
+
+# When a pull request from a branch of this repository closes, merged or not, makes its Closed
+# record (its title, whether it merged, when it closed, and its lines as code, tests and docs, split
+# by main's .gaffer/chain.json) and ships it to the stats repository main names there, through
+# gaffer's ship-record.yml, as the review and refresh workflows ship theirs.
+#
+# `pull_request`, not `pull_request_target`, which GitHub refuses to start on a public repository
+# without an Actions policy. The cost is that GitHub starts no `pull_request` run on a pull request
+# that conflicts with main, so one closed unmerged while it conflicts gets no Closed record. On
+# `pull_request` this file runs as the pull request has it, so forks are skipped, and no job checks
+# out or runs anything of the pull request's: the lines are counted from GitHub's list of its files,
+# by gaffer's script from gaffer's main. A failed run can be re-run from the Actions tab.
+# Rationale: docs/change-intent-records/2026-12-08-run-records-go-to-the-stats-repository.md
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  record:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      record: ${{ steps.record.outputs.record }}
+    steps:
+      - name: Load gaffer from its main
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
+          echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+
+      - name: Make the Closed record
+        id: record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          record="$RUNNER_TEMP/gaffer/chain/pr-record.sh"
+          bash "$record" close "$PR_URL" > "$RUNNER_TEMP/record.json"
+          bash "$record" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
+          bash "$record" check "$RUNNER_TEMP/bundle.json"
+          echo "record=$(jq -c . "$RUNNER_TEMP/bundle.json")" >> "$GITHUB_OUTPUT"
+
+  # Its own job, on a fresh runner, as in review-pr.yml: the only one handed the stats repository's
+  # credentials. With no stats entry on main it ships nothing.
+  ship:
+    needs: record
+    permissions:
+      contents: read
+    uses: FrankRay78/gaffer-claude/.github/workflows/ship-record.yml@main
+    with:
+      pr: ${{ format('{0}', github.event.pull_request.number) }}
+      record: ${{ needs.record.outputs.record }}
+    secrets:
+      GAFFER_STATS_APP_ID: ${{ secrets.GAFFER_STATS_APP_ID }}
+      GAFFER_STATS_APP_KEY: ${{ secrets.GAFFER_STATS_APP_KEY }}

@@ -126,7 +126,16 @@ rule_one_refresh_per_pull_request_at_a_time() {
 rule_secrets_are_named_not_inherited() {
   local prs named; prs=$(code "$1/$PRS"); named=$(grep -o 'secrets\.[A-Z_]*' <<<"$prs" | sort -u)
   ! grep -q 'secrets: inherit' <<<"$prs" && [ "$named" = "secrets.CLAUDE_CODE_OAUTH_TOKEN
+secrets.GAFFER_STATS_APP_ID
+secrets.GAFFER_STATS_APP_KEY
 secrets.REFRESH_PUSH_TOKEN" ]
+}
+# The stats repository's credentials are declared, and otherwise named by the ship job alone.
+rule_stats_credentials_only_in_ship_job() {
+  local elsewhere shipped
+  elsewhere=$(outside "$1/$PR" ship | grep -vxE '      GAFFER_STATS_APP_(ID|KEY):'); shipped=$(job "$1/$PR" ship)
+  ! grep -q 'GAFFER_STATS_' <<<"$elsewhere" \
+    && grep -qF 'secrets.GAFFER_STATS_APP_ID' <<<"$shipped" && grep -qF 'secrets.GAFFER_STATS_APP_KEY' <<<"$shipped"
 }
 
 RULES=(
@@ -142,7 +151,8 @@ RULES=(
   "the agent may not push, and may not edit git, the workflows or .claude:agent_cannot_push_or_touch_protected_paths"
   "the refresh starts on a push to main and nothing else:starts_only_on_a_push_to_main"
   "each pull request is refreshed once at a time:one_refresh_per_pull_request_at_a_time"
-  "the caller passes the two secrets it needs, by name:secrets_are_named_not_inherited"
+  "the caller passes the secrets it needs, by name:secrets_are_named_not_inherited"
+  "the stats repository's credentials are named by the ship job alone:stats_credentials_only_in_ship_job"
 )
 
 echo "The refresh workflows as committed:"
@@ -179,6 +189,7 @@ mutate "a push that does not wait on the guard"              guard_gates_the_pus
 mutate "the caller's push trigger without its branch limit"  starts_only_on_a_push_to_main "$PRS" select '' '    branches: [ main ]'
 mutate "a refresh that is cancelled by the next one"         one_refresh_per_pull_request_at_a_time "$PRS" refresh '' '      queue: max'
 mutate "a caller that passes every secret on"                secrets_are_named_not_inherited "$PRS" refresh '    secrets: inherit' ''
+mutate "the stats credentials read by the merge job"         stats_credentials_only_in_ship_job "$PR" merge '    env: { K: "${{ secrets.GAFFER_STATS_APP_KEY }}" }' ''
 
 # script <step name> — that step's `run: |` block of refresh-pr.yml, unindented.
 script() {

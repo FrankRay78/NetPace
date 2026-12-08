@@ -5,11 +5,12 @@ name: Refresh PR
 # untested, for the required checks to judge. Called by refresh-prs.yml, once per pull request,
 # inside that workflow's per-pull-request concurrency group. It has no trigger of its own.
 #
-# Three jobs, so the agent that runs the pull request's code never holds a credential that can push:
+# Four jobs, so the agent that runs the pull request's code never holds a credential that can push:
 #   merge   the agent's job. Checks out the pull request's head with no credential, merges main, and
 #           on a conflict starts gaffer's /gaffer:refresh-pr. Its token can only read.
-#   record  keeps what the agent session cost, as an artifact, for gaffer-publish.yml to put in the
-#           description when the pull request closes. It holds no credential either.
+#   record  makes the record of what the agent session cost. It holds no credential either.
+#   ship    ships that record to the stats repository through gaffer's ship-record.yml, as the
+#           review workflows do. The only job handed the stats repository's credentials.
 #   push    runs nothing of the pull request's and no agent. It holds the push credential, and a
 #           token of its own for the comment.
 #
@@ -46,6 +47,12 @@ on:
         required: true
       REFRESH_PUSH_TOKEN:
         required: true
+      # Passed on to the ship job alone. Not required: gaffer's ship-record.yml needs them only
+      # where main names a stats repository, and says so if they are missing.
+      GAFFER_STATS_APP_ID:
+        required: false
+      GAFFER_STATS_APP_KEY:
+        required: false
 
 permissions: {}
 
@@ -232,6 +239,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
+    outputs:
+      record: ${{ steps.record.outputs.record }}
     env:
       PR_NUMBER: ${{ inputs.pr }}
     steps:
@@ -260,7 +269,11 @@ jobs:
         run: |
           if [ -f "$RUNNER_TEMP/refresh/result.json" ]; then echo "ran=true" >> "$GITHUB_OUTPUT"; fi
 
-      # The record is an artifact, where no review sees it. Nothing here changes the run's outcome.
+      # The record is handed to the ship job as this job's output, where no review sees it. The
+      # model and effort are the refresh-pr stage's, looked up as refresh-pr.sh looked them up in
+      # the merge job, from main's .gaffer/chain.json: this job has no checkout, and takes nothing
+      # from the merge job but its result, so main is fetched here. The repository is public, so the
+      # fetch needs no token. Nothing here changes the run's outcome.
       - name: Make the record
         id: record
         if: steps.session.outputs.ran == 'true'
@@ -269,45 +282,39 @@ jobs:
           GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/record"
+          git init -q "$RUNNER_TEMP/main"
+          git -C "$RUNNER_TEMP/main" fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" \
+            +refs/heads/main:refs/remotes/origin/main
+          flags=$(cd "$RUNNER_TEMP/main" && bash "$GAFFER_DIR/chain/stage-flags.sh" refresh-pr)
+          read -ra flags <<< "$flags"
           bash "$GAFFER_DIR/chain/pr-record.sh" make --run Refresh --result "$RUNNER_TEMP/refresh/result.json" \
-            --no-findings > "$RUNNER_TEMP/record.json"
-          file="$RUNNER_TEMP/record/record-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
-          bash "$GAFFER_DIR/chain/pr-record.sh" bundle "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$file"
-          bash "$GAFFER_DIR/chain/pr-record.sh" check "$file"
+            --no-findings "${flags[@]}" > "$RUNNER_TEMP/record.json"
+          bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
+            "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
+          bash "$GAFFER_DIR/chain/pr-record.sh" check "$RUNNER_TEMP/bundle.json"
+          echo "record=$(jq -c . "$RUNNER_TEMP/bundle.json")" >> "$GITHUB_OUTPUT"
 
-      # A re-run is the same workflow run, whose artifact the upload below replaces, so what an
-      # earlier attempt kept is fetched to be kept with this one. By `pattern`, not `name`, so an
-      # attempt that kept nothing is not an error.
-      - name: Fetch what an earlier attempt recorded
-        id: earlier
-        if: github.run_attempt > 1 && steps.record.outcome == 'success'
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          pattern: gaffer-record-pr${{ inputs.pr }}
-          path: ${{ runner.temp }}/record
-          merge-multiple: true
-
-      # The same artifact name the review workflows use, which gaffer-publish.yml reads when the
-      # pull request closes.
-      - name: Keep the record
-        id: keep
-        if: steps.record.outcome == 'success'
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: gaffer-record-pr${{ inputs.pr }}
-          path: ${{ runner.temp }}/record
-          overwrite: ${{ steps.earlier.outcome == 'success' }}
-
-      - name: Say the record was not kept
-        if: steps.record.outcome == 'failure' || steps.keep.outcome == 'failure'
-        run: echo "::warning::This refresh's cost was not recorded; it will be missing from the tables published when the pull request closes."
+      - name: Say the record was not made
+        if: steps.record.outcome == 'failure'
+        run: echo "::warning::This refresh's record was not made, so the stats repository will not have it."
 
       - name: Say the result was not fetched
         if: steps.fetch.outcome == 'failure'
         run: echo "::warning::This refresh's result could not be fetched, or none was left, so any agent session's cost is not recorded."
+
+  # As review-pr.yml's ship job.
+  ship:
+    needs: record
+    if: always() && needs.record.outputs.record != ''
+    permissions:
+      contents: read
+    uses: FrankRay78/gaffer-claude/.github/workflows/ship-record.yml@main
+    with:
+      pr: ${{ format('{0}', inputs.pr) }}
+      record: ${{ needs.record.outputs.record }}
+    secrets:
+      GAFFER_STATS_APP_ID: ${{ secrets.GAFFER_STATS_APP_ID }}
+      GAFFER_STATS_APP_KEY: ${{ secrets.GAFFER_STATS_APP_KEY }}
 
   push:
     needs: merge
