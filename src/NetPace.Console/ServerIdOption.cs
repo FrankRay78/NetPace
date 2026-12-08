@@ -25,7 +25,6 @@ internal static class ServerIdOption
         // NumberStyles.None is what refuses a sign and surrounding whitespace.
         if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int id) || id < 1)
         {
-            // Read from the tokens, which do not depend on the other option having been parsed yet.
             string? serverFile = result.GetResult(serverFileOption)?.Tokens.FirstOrDefault()?.Value;
             string whereTheIdsAre = string.IsNullOrWhiteSpace(serverFile)
                 ? "Run 'netpace servers' to see the IDs."

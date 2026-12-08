@@ -4,8 +4,8 @@ using NetPace.Core.Clients.Ookla;
 namespace NetPace.Console.Tests;
 
 /// <summary>
-/// <c>--server-id</c> names an Ookla server by its numeric ID, the ID <c>netpace servers</c> lists
-/// and CSV and JSON record against each result.
+/// Without <c>--server-file</c>, <c>--server-id</c> names an Ookla server by its numeric ID, the ID
+/// <c>netpace servers</c> lists and CSV and JSON record against each result.
 /// </summary>
 public sealed partial class NetPaceConsoleTests
 {

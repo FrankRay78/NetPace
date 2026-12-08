@@ -13,6 +13,8 @@ namespace NetPace.Console;
 /// <c>docs/change-intent-records/2026-11-24-a-server-file-lists-the-candidates.md</c>.
 /// Why an entry may carry an <c>id</c>:
 /// <c>docs/change-intent-records/2026-12-04-a-server-is-named-by-id.md</c>.
+/// Why <c>--server-id</c> picks an entry by it:
+/// <c>docs/change-intent-records/2026-12-08-a-server-file-entry-is-picked-by-id.md</c>.
 /// </remarks>
 internal static class ServerFileReader
 {

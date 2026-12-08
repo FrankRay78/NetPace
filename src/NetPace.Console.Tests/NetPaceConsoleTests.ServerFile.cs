@@ -2,7 +2,7 @@ namespace NetPace.Console.Tests;
 
 /// <summary>
 /// <c>--server-file</c> names a file listing the servers a run chooses from, in place of Ookla's
-/// nearby list: the choice, the name an entry carries, and the failures that stop a run early.
+/// nearby list: the choice, the name and ID an entry carries, and the failures that stop a run early.
 /// </summary>
 public sealed partial class NetPaceConsoleTests
 {
@@ -78,14 +78,16 @@ public sealed partial class NetPaceConsoleTests
             return (mock, screened, discoveries);
         }
 
-        private static CommandLineTestHost HostOf(ISpeedTestService speedTester)
+        private static ServiceCollection ServicesFor(ISpeedTestService speedTester)
         {
             var services = new ServiceCollection();
             services.AddSingleton(speedTester);
             services.AddSingleton<IClock, ClockStub>();
             services.AddSingleton<IWaiter, NoDelayStub>();
-            return GetCommandLineTestHost(services);
+            return services;
         }
+
+        private static CommandLineTestHost HostOf(ISpeedTestService speedTester) => GetCommandLineTestHost(ServicesFor(speedTester));
 
         /// <summary>
         /// A host whose speed tester records every call a run could make before it has a result, so
@@ -711,13 +713,9 @@ public sealed partial class NetPaceConsoleTests
             // Given
             using var file = new TempServerFile(NumberedEntries);
             var (mock, calls) = TesterRecordingCalls();
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService>(mock);
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
 
             // When
-            var result = await GetInteractiveCommandLineTestHost(services).RunAsync(["--server-file", file.Path, "--server-id", "2"]);
+            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-file", file.Path, "--server-id", "2"]);
 
             // Then
             Assert.Equal(0, result.ExitCode);
