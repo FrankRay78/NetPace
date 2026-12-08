@@ -1,5 +1,9 @@
 {
   "clone": "~/Repos/NetPace-runner",
   "writers": ["User:FrankRay78"],
-  "skip_permissions": true
+  "skip_permissions": true,
+  "stats": {
+    "repo": "FrankRay78/netpace-stats",
+    "lines": { "tests": ["**/*.Tests/**", "**/*.tests.sh"], "docs": ["**/*.md"] }
+  }
 }
