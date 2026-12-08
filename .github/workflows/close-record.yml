@@ -21,7 +21,13 @@ permissions: {}
 
 jobs:
   record:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot's pull requests are skipped too: they have no chain stages and no reviews, so a
+    # record would add nothing to the costs. And a run Dependabot starts itself, as when it closes a
+    # superseded pull request, is given Dependabot's secrets, not the stats credentials, so it would
+    # fail. By the pull request's author, so it holds whoever closes it.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
