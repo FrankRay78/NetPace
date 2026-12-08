@@ -269,7 +269,6 @@ public sealed partial class NetPaceConsoleTests
 
         [Theory]
         [InlineData("--server-url", "http://named.example/")]
-        [InlineData("--server-file", "servers.json")]
         [InlineData("--provider", "librespeed")]
         public async Task ServerId_WithAnotherWayOfNamingAServer_IsRefusedBeforeAnyTestRuns(string option, string value)
         {

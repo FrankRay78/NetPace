@@ -559,7 +559,8 @@ public sealed partial class NetPaceConsoleTests
 
         [Theory]
         [InlineData(1234)]
-        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(int.MaxValue)]
         public async Task AnEntrysId_IsRecordedAsWrittenWithoutLookingAnythingUp(int id)
         {
             // Given a file whose entry gives an ID of the user's own choosing.
@@ -580,25 +581,303 @@ public sealed partial class NetPaceConsoleTests
             Assert.Contains($"\"ServerId\":{id},", json.Output, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public async Task ALibreSpeedRun_RefusesAnEntryGivingAnId()
+        [Theory]
+        [InlineData("--csv")]
+        [InlineData("--json")]
+        public async Task ALibreSpeedEntrysId_IsRecordedWithoutServerId(string format)
         {
-            // Given a LibreSpeed server given an ID, which only an Ookla server may carry.
+            // Given a LibreSpeed server given an ID, in a run that picks nothing by ID.
             using var file = new TempServerFile(
                 """
-                [{ "url": "http://pi.local:8080/", "id": 1234 }]
+                [{ "url": "http://pi.local:8080/", "id": 7 }]
+                """);
+
+            var (mock, _, _) = TesterRanking(_ => 11);
+
+            // When
+            var result = await HostOf(mock).RunAsync([format, "--provider", "librespeed", "--server-file", file.Path]);
+
+            // Then
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal(7, ServerIdIn(format, result.Output));
+        }
+
+        /// <summary>
+        /// Three entries numbered 1 to 3. Screening ranks them equally and so takes the first, so a
+        /// run that measures another can only have been given it by ID.
+        /// </summary>
+        private const string NumberedEntries =
+            """
+            [
+              { "url": "http://listed1.example/", "name": "Home", "id": 1 },
+              { "url": "http://listed2.example/", "name": "Office", "id": 2 },
+              { "url": "http://listed3.example/", "name": "Data Centre", "id": 3 }
+            ]
+            """;
+
+        /// <summary>
+        /// The calls a run testing the second of <see cref="NumberedEntries"/> and nothing else makes.
+        /// </summary>
+        private static readonly string[] secondEntryTested =
+        [
+            "latency http://listed2.example/",
+            "download http://listed2.example/",
+            "upload http://listed2.example/",
+        ];
+
+        /// <summary>
+        /// A speed tester recording every call the run makes, by name and server URL.
+        /// </summary>
+        private static (SpeedTestMock mock, List<string> calls) TesterRecordingCalls()
+        {
+            var calls = new List<string>();
+
+            LatencyTestResult Measured(IServer server) =>
+                new() { Server = server, LatencyMilliseconds = 42, MinimumLatencyMilliseconds = null, MaximumLatencyMilliseconds = null, JitterMilliseconds = 4 };
+
+            var mock = new SpeedTestMock
+            {
+                GetServersAsyncFunc = _ =>
+                {
+                    calls.Add("discover");
+                    return Task.FromResult(discoveredServers);
+                },
+                GetFastestServerByLatencyAsyncFunc = (servers, _, _) =>
+                {
+                    calls.Add("screen");
+                    return Task.FromResult(Measured(servers[0]));
+                },
+                GetServerLatencyAsyncFunc = (server, _, _) =>
+                {
+                    calls.Add($"latency {server.Url}");
+                    return Task.FromResult(Measured(server));
+                },
+                GetDownloadSpeedAsyncFunc = (server, _, _) =>
+                {
+                    calls.Add($"download {server.Url}");
+                    return Task.FromResult(ScriptedSpeedTester.Clean(150));
+                },
+                GetUploadSpeedAsyncFunc = (server, _, _) =>
+                {
+                    calls.Add($"upload {server.Url}");
+                    return Task.FromResult(ScriptedSpeedTester.Clean(32));
+                },
+            };
+
+            return (mock, calls);
+        }
+
+        /// <summary>
+        /// The <c>ServerId</c> a CSV or JSON result carries.
+        /// </summary>
+        private static int ServerIdIn(string format, string output)
+        {
+            if (format == "--csv")
+            {
+                return int.Parse(CsvOutput.Field(CsvOutput.Records(output), "ServerId"), System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            using var document = System.Text.Json.JsonDocument.Parse(output);
+            return document.RootElement.GetProperty("ServerId").GetInt32();
+        }
+
+        [Theory]
+        [InlineData("--csv")]
+        [InlineData("--json")]
+        public async Task ServerId_WithAServerFile_TestsThatEntryUnscreened(string format)
+        {
+            // SCENARIO: A server-file entry is picked by ID
+
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (mock, calls) = TesterRecordingCalls();
+
+            // When
+            var result = await HostOf(mock).RunAsync([format, "--server-file", file.Path, "--server-id", "2"]);
+
+            // Then only the entry with that ID is contacted, and the result names it.
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal(secondEntryTested, calls);
+            Assert.Contains("Office", result.Output, StringComparison.Ordinal);
+            Assert.Contains("http://listed2.example/", result.Output, StringComparison.Ordinal);
+            Assert.Equal(2, ServerIdIn(format, result.Output));
+        }
+
+        [Fact]
+        public async Task ServerId_WithAServerFileAtATerminal_NamesTheEntry()
+        {
+            // SCENARIO: A server-file entry is picked by ID
+
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (mock, calls) = TesterRecordingCalls();
+            var services = new ServiceCollection();
+            services.AddSingleton<ISpeedTestService>(mock);
+            services.AddSingleton<IClock, ClockStub>();
+            services.AddSingleton<IWaiter, NoDelayStub>();
+
+            // When
+            var result = await GetInteractiveCommandLineTestHost(services).RunAsync(["--server-file", file.Path, "--server-id", "2"]);
+
+            // Then
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal(secondEntryTested, calls);
+            Assert.Contains("Office", result.Output, StringComparison.Ordinal);
+            Assert.Contains("http://listed2.example/", result.Output, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("--csv")]
+        [InlineData("--json")]
+        [InlineData("--simple")]
+        [InlineData("--minimal")]
+        [InlineData("--no-latency")]
+        public async Task ServerId_NotInTheServerFile_RunsNoTestAndExitsOne(string option)
+        {
+            // SCENARIO: An ID missing from the server file is refused
+
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (mock, calls) = TesterRecordingCalls();
+
+            // When
+            var result = await HostOf(mock).RunAsync([option, "--server-file", file.Path, "--server-id", "9"]);
+
+            // Then nothing is contacted or written, and the user is sent to the file rather than
+            // to Ookla's nearby list.
+            Assert.Equal(1, result.ExitCode);
+            Assert.Empty(calls);
+            Assert.Empty(result.Output);
+            Assert.Contains("Server 9", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains(file.Path, result.ErrorOutput, StringComparison.Ordinal);
+            Assert.DoesNotContain("netpace servers", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("--csv")]
+        [InlineData("--json")]
+        public async Task ServerId_WithALibreSpeedServerFile_TestsThatEntryAndRecordsItsId(string format)
+        {
+            // SCENARIO: A LibreSpeed server-file entry is picked by ID
+
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (mock, calls) = TesterRecordingCalls();
+
+            // When
+            var result = await HostOf(mock).RunAsync([format, "--provider", "librespeed", "--server-file", file.Path, "--server-id", "2"]);
+
+            // Then
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal(secondEntryTested, calls);
+            Assert.Equal(2, ServerIdIn(format, result.Output));
+        }
+
+        [Fact]
+        public async Task ServerId_SharedByTwoEntries_PicksTheFirstOfThem()
+        {
+            // SCENARIO: The first of two entries sharing an ID is picked
+
+            // Given
+            using var file = new TempServerFile(
+                """
+                [
+                  { "url": "http://listed1.example/", "id": 1 },
+                  { "url": "http://listed2.example/", "id": 4 },
+                  { "url": "http://listed3.example/", "id": 4 }
+                ]
+                """);
+            var (mock, calls) = TesterRecordingCalls();
+
+            // When
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path, "--server-id", "4"]);
+
+            // Then
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal(secondEntryTested, calls);
+        }
+
+        [Fact]
+        public async Task ServerId_WithAServerFileAndNoLatency_StillTestsThatEntry()
+        {
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (mock, calls) = TesterRecordingCalls();
+
+            // When
+            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-file", file.Path, "--server-id", "2"]);
+
+            // Then the named entry is tested rather than the first listed.
+            Assert.Equal(0, result.ExitCode);
+            Assert.Equal(["download http://listed2.example/", "upload http://listed2.example/"], calls);
+        }
+
+        [Fact]
+        public async Task ServerId_WithAServerFileAndAServerUrl_IsRefused()
+        {
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (host, serviceCalls) = HostRecordingEverything();
+
+            // When
+            var result = await host.RunAsync(["--csv", "--server-file", file.Path, "--server-id", "2", "--server-url", "http://named.example/"]);
+
+            // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Contains("--server-url", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("--server-id=abc", true)]
+        [InlineData("--server-id=0", true)]
+        [InlineData("--server-id=0", false)]
+        public async Task ServerId_ThatIsNotAnIdWithAServerFile_PointsAtTheFilesIds(string serverId, bool fileFirst)
+        {
+            // Given
+            using var file = new TempServerFile(NumberedEntries);
+            var (host, serviceCalls) = HostRecordingEverything();
+            string[] fileOption = ["--server-file", file.Path];
+
+            // When, with the two options in either order
+            var result = await host.RunAsync(fileFirst ? ["--csv", .. fileOption, serverId] : ["--csv", serverId, .. fileOption]);
+
+            // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Contains("--server-id", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("\"id\"", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains(file.Path, result.ErrorOutput, StringComparison.Ordinal);
+            Assert.DoesNotContain("netpace servers", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("ookla", "0")]
+        [InlineData("ookla", "-1")]
+        [InlineData("ookla", "\"5\"")]
+        [InlineData("librespeed", "0")]
+        [InlineData("librespeed", "-1")]
+        [InlineData("librespeed", "\"5\"")]
+        public async Task AnEntrysIdThatIsNotOneOrMore_FailsTheRunNamingTheEntry(string provider, string id)
+        {
+            // Given a file whose second entry gives something that is not an ID.
+            using var file = new TempServerFile(
+                $$"""
+                [{ "url": "http://listed1.example/", "id": 1 }, { "url": "http://listed2.example/", "id": {{id}} }]
                 """);
 
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--provider", "librespeed", "--server-file", file.Path]);
+            var result = await host.RunAsync(["--csv", "--provider", provider, "--server-file", file.Path]);
 
-            // Then it is refused as any other wrong field is.
-            Assert.Empty(serviceCalls);
+            // Then
             Assert.Equal(1, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Empty(result.Output);
             Assert.Contains(file.Path, result.ErrorOutput, StringComparison.Ordinal);
-            Assert.Contains("the field \"id\"", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("Entry 2", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("\"id\"", result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Fact]

@@ -6,7 +6,7 @@ namespace NetPace.Console;
 
 /// <summary>
 /// Reading the server list file <c>--server-file</c> names: a JSON array of entries, each giving a
-/// <c>url</c> and an optional <c>name</c>, and for an Ookla run an optional numeric <c>id</c>.
+/// <c>url</c>, an optional <c>name</c> and an optional numeric <c>id</c>.
 /// </summary>
 /// <remarks>
 /// Why the format is this and why only its structure is checked:
@@ -27,7 +27,8 @@ internal static class ServerFileReader
     private const string NameField = "name";
 
     /// <summary>
-    /// The field numbering an Ookla server. The number is the user's own and is only recorded.
+    /// The field numbering a server. The number is the user's own: it is recorded, and
+    /// <c>--server-id</c> picks an entry by it.
     /// </summary>
     private const string IdField = "id";
 
@@ -46,7 +47,7 @@ internal static class ServerFileReader
     /// <exception cref="ArgumentException">
     /// The file is missing, unreadable, malformed or empty, or one of its entries is not a server.
     /// </exception>
-    public static IReadOnlyList<IServer> Read(string path, Provider provider)
+    public static IReadOnlyList<IServer> Read(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -79,7 +80,7 @@ internal static class ServerFileReader
         foreach (JsonElement element in root.EnumerateArray())
         {
             entry++;
-            servers.Add(ReadEntry(path, entry, element, takesId: provider == Provider.Ookla));
+            servers.Add(ReadEntry(path, entry, element));
         }
 
         return servers;
@@ -115,15 +116,13 @@ internal static class ServerFileReader
         }
     }
 
-    private static IServer ReadEntry(string path, int entry, JsonElement element, bool takesId)
+    private static IServer ReadEntry(string path, int entry, JsonElement element)
     {
-        var fields = takesId
-            ? $"a \"{UrlField}\", with an optional \"{NameField}\" and \"{IdField}\""
-            : $"a \"{UrlField}\" and an optional \"{NameField}\"";
+        const string Fields = $"a \"{UrlField}\", with an optional \"{NameField}\" and \"{IdField}\"";
 
         if (element.ValueKind != JsonValueKind.Object)
         {
-            throw new ArgumentException($"Entry {entry} of the server file {path} is not a server. Every entry is an object with {fields}, as {Example}.");
+            throw new ArgumentException($"Entry {entry} of the server file {path} is not a server. Every entry is an object with {Fields}, as {Example}.");
         }
 
         string? url = null;
@@ -142,16 +141,15 @@ internal static class ServerFileReader
                     name = StringValue(path, entry, property);
                     break;
 
-                case IdField when takesId && id is null:
-                    id = WholeNumberValue(path, entry, property);
+                case IdField when id is null:
+                    id = IdValue(path, entry, property);
                     break;
 
-                case UrlField or NameField:
-                case IdField when takesId:
+                case UrlField or NameField or IdField:
                     throw new ArgumentException($"Entry {entry} of the server file {path} carries the field \"{property.Name}\" more than once. An entry gives each field once.");
 
                 default:
-                    throw new ArgumentException($"Entry {entry} of the server file {path} carries the field \"{property.Name}\". An entry takes {fields}, and nothing else.");
+                    throw new ArgumentException($"Entry {entry} of the server file {path} carries the field \"{property.Name}\". An entry takes {Fields}, and nothing else.");
             }
         }
 
@@ -168,12 +166,12 @@ internal static class ServerFileReader
         };
     }
 
-    private static int WholeNumberValue(string path, int entry, JsonProperty property)
+    private static int IdValue(string path, int entry, JsonProperty property)
     {
         // The kind is checked first because TryGetInt32 throws on anything but a number.
-        if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt32(out var value))
+        if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt32(out var value) || value < 1)
         {
-            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number from {int.MinValue.ToString(CultureInfo.InvariantCulture)} to {int.MaxValue.ToString(CultureInfo.InvariantCulture)}. Write it without quotes, as {IdExample}.");
+            throw new ArgumentException($"Entry {entry} of the server file {path} gives \"{property.Name}\" as something other than a whole number from 1 to {int.MaxValue.ToString(CultureInfo.InvariantCulture)}. Write it without quotes, as {IdExample}.");
         }
 
         return value;
