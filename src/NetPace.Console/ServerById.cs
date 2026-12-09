@@ -8,7 +8,8 @@ namespace NetPace.Console;
 /// </summary>
 /// <remarks>
 /// One instance serves a whole invocation, so every later test of <c>--count</c> or <c>--loop</c>
-/// reuses the server found in the nearby list. A failed fetch or an empty list is not remembered, so the next test tries again.
+/// reuses the server found in the nearby list. A failed fetch or an empty list is not remembered,
+/// so the next test tries again.
 /// </remarks>
 /// <param name="id">The ID the user gave.</param>
 public sealed class ServerById(int id)

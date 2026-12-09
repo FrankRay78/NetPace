@@ -245,7 +245,6 @@ public sealed partial class NetPaceConsoleTests
 
         [Theory]
         [InlineData("abc")]
-        [InlineData("")]
         [InlineData("0")]
         [InlineData("-1")]
         [InlineData("+1")]
@@ -260,6 +259,24 @@ public sealed partial class NetPaceConsoleTests
             var result = await HostOf(mock).RunAsync(["--csv", $"--server-id={value}"]);
 
             // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(calls);
+            Assert.Empty(result.Output);
+            Assert.Contains("--server-id", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("netpace servers", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.DoesNotContain("Unrecognized", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task ServerId_WithNoValue_IsRefusedBeforeAnyNetworkCall()
+        {
+            // Given
+            var (mock, calls) = Tester();
+
+            // When
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id="]);
+
+            // Then the argument parser refuses it before NetPace's own check, so no hint is given.
             Assert.Equal(2, result.ExitCode);
             Assert.Empty(calls);
             Assert.Empty(result.Output);

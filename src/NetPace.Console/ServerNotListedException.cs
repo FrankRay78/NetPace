@@ -13,4 +13,4 @@ namespace NetPace.Console;
 internal sealed class ServerNotListedException(int id, string? serverFile = null)
     : Exception(serverFile is null
         ? $"Server {id} is not among the nearby servers. Run 'netpace servers' to see the servers you can name by ID."
-        : $"Server {id} is not in the server file {serverFile}. Give --server-id an \"id\" that one of its entries carries.");
+        : $"Server {id} is not in the server file {serverFile}. Give --server-id an \"id\" that one of its entries carries, or add one to the entry you want.");

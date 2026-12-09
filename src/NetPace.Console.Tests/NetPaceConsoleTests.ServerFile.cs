@@ -586,7 +586,7 @@ public sealed partial class NetPaceConsoleTests
         [Theory]
         [InlineData("--csv")]
         [InlineData("--json")]
-        public async Task ALibreSpeedEntrysId_IsRecordedWithoutServerId(string format)
+        public async Task ALibreSpeedEntrysId_IsRecordedWhenNotPickedById(string format)
         {
             // Given a LibreSpeed server given an ID, in a run that picks nothing by ID.
             using var file = new TempServerFile(
@@ -605,7 +605,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         /// <summary>
-        /// Three entries numbered 1 to 3. Screening ranks them equally and so takes the first, so a
+        /// Three entries numbered 1 to 3. The recording tester's screening takes the first, so a
         /// run that measures another can only have been given it by ID.
         /// </summary>
         private const string NumberedEntries =

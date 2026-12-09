@@ -402,7 +402,7 @@ netpace servers
 netpace --server-id 1234
 ```
 
-The server is not screened against any other, and its sponsor and location are reported as they are for a server NetPace chose itself. With `--no-latency` it is still the server tested, and only the latency test is skipped.
+Either way, the server is not screened against any other, and its sponsor and location are reported as they are for a server NetPace chose itself. With `--no-latency` it is still the server tested, and only the latency test is skipped.
 
 With `--server-file`, the ID is looked for among the file's entries instead, by the `id` each gives, under either provider. The first entry with that ID is tested, even where a later one shares it:
 
@@ -447,7 +447,7 @@ netpace --provider librespeed --server-file my-librespeed-servers.json
 
 NetPace reads and checks the whole file before it contacts anything. A file that is missing, unreadable, empty, or not a JSON array of entries fails the run, and so does an entry with no `url`, with any field besides `url`, `name` and `id`, with a field given twice, with a `url` or `name` that is not a quoted string (`"name": null` included), or with an `id` that is not a whole number from 1 to 2147483647 (`0`, `-1` and `"5"` included). The message names the file and, where there is one, the entry at fault, and the run exits `1`: the file is part of what the run met rather than part of the command line (see [Exit codes](#exit-codes)).
 
-What the values say is not checked. An entry whose URL is wrong, unreachable, or a server of the other kind is simply passed over when the run tries it, the way an unreachable discovered server is. If no entry can be reached, the run reports `Error: No servers available`, exactly as a run that discovered no reachable server does. The exception is `--no-latency`, which tries nothing first: the first entry is tested as it stands, so a bad first entry fails the run as that test fails.
+What the values say is not checked. An entry whose URL is wrong, unreachable, or a server of the other kind is simply passed over when the run tries it, the way an unreachable discovered server is. If no entry can be reached, the run reports `Error: No servers available`, exactly as a run that discovered no reachable server does. The exceptions are `--server-id` and `--no-latency`, which try nothing first: the entry `--server-id` names, or otherwise the first, is tested as it stands, so a bad one fails the run as that test fails.
 
 `--server-file` and `--server-url` each say which server to test, so a run that gives both is rejected, before the file is opened, and exits `2`. The file is read once, when the run starts, so an edit made part-way through a `--loop` run is not picked up. `netpace servers` lists Ookla's nearby servers and takes no `--server-file`: write the file yourself.
 
