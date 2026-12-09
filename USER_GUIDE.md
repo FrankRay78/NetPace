@@ -70,6 +70,11 @@ Always choose from your own list of servers, rather than from Ookla's nearby lis
 netpace --server-file servers.json
 ```
 
+Test against one entry of that list by the `id` you gave it:  
+```bash
+netpace --server-file servers.json --server-id 2
+```
+
 Test over one uplink of several, by giving that connection's local address ([how this works](#testing-over-a-chosen-connection)):  
 ```bash
 netpace --local-ipaddress 192.168.1.20
@@ -182,7 +187,7 @@ A log an earlier version of NetPace started keeps the byte-order mark it already
 
 Every result in both formats says which server it was measured against — `ServerId`, `ServerLocation`, `ServerSponsor` and `ServerUrl` — so a drop in speed part-way through a long log can be told apart from a change of server.
 
-`ServerId` is the number identifying the server: Ookla's ID for a server taken from the nearby list, or the `id` your `--server-file` entry gave it. A LibreSpeed server, a server named with `--server-url` and a file entry with no `id` have none, so the CSV cell is empty and the JSON field is left out.
+`ServerId` is the number identifying the server: Ookla's ID for a server taken from the nearby list, or the `id` your `--server-file` entry gave it, under either provider. A server named with `--server-url` and a file entry with no `id` have none, so the CSV cell is empty and the JSON field is left out.
 
 `LocalIPAddress` is this machine's local address, not its public one: typically something like `192.168.1.20` on a home network. It is never a loopback address, and is empty where the machine has no other address, or `ERROR` where the addresses could not be read. The local and public addresses are the same only where a network interface holds the public address itself, as on some servers.
 
@@ -390,18 +395,27 @@ Leave `--provider` out and a run behaves exactly as it always has: Ookla, with a
 
 ### Testing against one server by its ID
 
-`netpace servers` lists Ookla's nearby servers with the ID of each. `--server-id` runs the test against the server with that ID:
+`--server-id` runs the test against the server with that ID. Where the ID is looked for depends on whether the run names a `--server-file`. Without one, it is looked up in Ookla's nearby servers, which `netpace servers` lists with the ID of each:
 
 ```bash
 netpace servers
 netpace --server-id 1234
 ```
 
-The server is not screened against any other, and its sponsor and location are reported as they are for a server NetPace chose itself. With `--no-latency` it is still the server tested, and only the latency test is skipped.
+Either way, the server is not screened against any other, and its sponsor and location are reported as they are for a server NetPace chose itself. With `--no-latency` it is still the server tested, and only the latency test is skipped.
 
-The ID is looked up in that nearby list and nowhere else, so a server the list does not offer cannot be named by ID. If the list holds no server with the ID, no test runs, NetPace says so on standard error and exits `1`. If the list cannot be fetched, or comes back empty, that is a network outcome like any other (see [Exit codes](#exit-codes)). A `--count` or `--loop` run looks the ID up once and reuses the server, and one whose lookup failed on the network tries again at its next test.
+With `--server-file`, the ID is looked for among the file's entries instead, by the `id` each gives, under either provider. The first entry with that ID is tested, even where a later one shares it:
 
-`--server-id` takes one whole number, 1 or more. It cannot be combined with `--server-url`, `--server-file` or `--provider librespeed`. A value that is not an ID, or any of those combinations, is refused before any test runs and exits `2`.
+```bash
+netpace --server-file servers.json --server-id 2
+netpace --provider librespeed --server-file my-librespeed-servers.json --server-id 2
+```
+
+If no entry carries the ID, no test runs, NetPace says on standard error that the ID is not in that file, and exits `1`.
+
+Without a file, the ID is looked up in the nearby list and nowhere else, so a server the list does not offer cannot be named by ID. If the list holds no server with the ID, no test runs, NetPace says so on standard error and exits `1`. If the list cannot be fetched, or comes back empty, that is a network outcome like any other (see [Exit codes](#exit-codes)). A `--count` or `--loop` run looks the ID up once and reuses the server, and one whose lookup failed on the network tries again at its next test.
+
+`--server-id` takes one whole number from 1 to 2147483647. It cannot be combined with `--server-url`, and with `--provider librespeed` it needs a `--server-file`, since there is no nearby list to look in. A value that is not an ID, or either of those combinations, is refused before any test runs and exits `2`.
 
 ### Testing against your own list of servers
 
@@ -411,7 +425,7 @@ The ID is looked up in that nearby list and nowhere else, so a server the list d
 netpace --server-file servers.json
 ```
 
-The file is a JSON array. Each entry gives the server's `url`, and may give a `name` that NetPace shows wherever it shows a server's sponsor. An Ookla entry may also give an `id`, which CSV and JSON record as `ServerId`:
+The file is a JSON array. Each entry gives the server's `url`, and may give a `name` that NetPace shows wherever it shows a server's sponsor. It may also give an `id`, which CSV and JSON record as `ServerId` and [`--server-id`](#testing-against-one-server-by-its-id) picks the entry by:
 
 ```json
 [
@@ -421,7 +435,7 @@ The file is a JSON array. Each entry gives the server's `url`, and may give a `n
 ]
 ```
 
-The `id` is a label of your own. It is a whole number written without quotes, it need not match Ookla's ID for that server, and nothing is looked up with it: the `url` is still what is tested. A LibreSpeed run refuses an entry that gives one.
+The `id` is a number of your own, from 1 to 2147483647, written without quotes. It need not match Ookla's ID for that server, and nothing is looked up with it outside the file: the `url` is still what is tested. Entries may share an `id`.
 
 Two things it is for. A run on a schedule compares one week's figures with the next only if every run picked from the same servers, and Ookla's nearby list can differ from one call to the next. And a server you host yourself has no sponsor for NetPace to show, so without a name it reads as `[Unknown]`; with one it reads as you called it.
 
@@ -431,11 +445,11 @@ The entries must be servers of the kind `--provider` selects, which defaults to 
 netpace --provider librespeed --server-file my-librespeed-servers.json
 ```
 
-NetPace reads and checks the whole file before it contacts anything. A file that is missing, unreadable, empty, or not a JSON array of entries fails the run, and so does an entry with no `url`, with any field besides `url`, `name` and, in an Ookla run, `id`, with a field given twice, with a `url` or `name` that is not a quoted string (`"name": null` included), or with an `id` that is not a whole number. The message names the file and, where there is one, the entry at fault, and the run exits `1`: the file is part of what the run met rather than part of the command line (see [Exit codes](#exit-codes)).
+NetPace reads and checks the whole file before it contacts anything. A file that is missing, unreadable, empty, or not a JSON array of entries fails the run, and so does an entry with no `url`, with any field besides `url`, `name` and `id`, with a field given twice, with a `url` or `name` that is not a quoted string (`"name": null` included), or with an `id` that is not a whole number from 1 to 2147483647 (`0`, `-1` and `"5"` included). The message names the file and, where there is one, the entry at fault, and the run exits `1`: the file is part of what the run met rather than part of the command line (see [Exit codes](#exit-codes)).
 
-What the values say is not checked. An entry whose URL is wrong, unreachable, or a server of the other kind is simply passed over when the run tries it, the way an unreachable discovered server is. If no entry can be reached, the run reports `Error: No servers available`, exactly as a run that discovered no reachable server does. The exception is `--no-latency`, which tries nothing first: the first entry is tested as it stands, so a bad first entry fails the run as that test fails.
+What the values say is not checked. An entry whose URL is wrong, unreachable, or a server of the other kind is simply passed over when the run tries it, the way an unreachable discovered server is. If no entry can be reached, the run reports `Error: No servers available`, exactly as a run that discovered no reachable server does. The exceptions are `--server-id` and `--no-latency`, which try nothing first: the entry `--server-id` names, or otherwise the first, is tested as it stands, so a bad one fails the run as that test fails.
 
-`--server-file`, `--server-url` and `--server-id` each say which server to test, so a run that gives `--server-file` with either of the others is rejected, before the file is opened, and exits `2`. The file is read once, when the run starts, so an edit made part-way through a `--loop` run is not picked up. `netpace servers` lists Ookla's nearby servers and takes no `--server-file`: write the file yourself.
+`--server-file` and `--server-url` each say which server to test, so a run that gives both is rejected, before the file is opened, and exits `2`. The file is read once, when the run starts, so an edit made part-way through a `--loop` run is not picked up. `netpace servers` lists Ookla's nearby servers and takes no `--server-file`: write the file yourself.
 
 ### Testing against a LibreSpeed server
 
@@ -451,7 +465,7 @@ netpace --provider librespeed --server-url http://pi.local:8081/
 netpace --provider librespeed --server-url http://nas.local/speedtest/
 ```
 
-A LibreSpeed run reports everything an Ookla run does, in every output format, and the options that shape an Ookla run shape it the same way: `--profile`, `--connections`, `--downloadsize`, `--uploadsize`, `--no-latency`, `--no-download`, `--no-upload`, and the repetition, file, exit-code and diagnostics options all apply. The server fields in CSV and JSON show the LibreSpeed URL tested; the sponsor and location read as they do for any server named by URL, because nothing else is known about one, except that a `--server-file` entry's `name` is shown as the sponsor.
+A LibreSpeed run reports everything an Ookla run does, in every output format, and the options that shape an Ookla run shape it the same way: `--profile`, `--connections`, `--downloadsize`, `--uploadsize`, `--no-latency`, `--no-download`, `--no-upload`, and the repetition, file, exit-code and diagnostics options all apply. The server fields in CSV and JSON show the LibreSpeed URL tested; the sponsor and location read as they do for any server named by URL, because nothing else is known about one, except that a `--server-file` entry's `name` is shown as the sponsor and its `id` as `ServerId`.
 
 There is nothing to discover: LibreSpeed publishes no server list, so `--provider librespeed` is rejected before any test runs unless `--server-url` or `--server-file` says which server to test. `netpace servers` lists Ookla's nearby servers and takes no `--provider`.
 
@@ -920,7 +934,7 @@ Each kind of non-zero outcome has a code of its own, so a cron line or a monitor
 | Code | Meaning |
 |---|---|
 | `0` | NetPace ran, and met every opt-in condition that was asked for |
-| `1` | Operational fault: the command line was usable, but NetPace could not do its job. The `--file` or `--diagnostics-file` output could not be written, the `--server-file` list could not be read, the `--server-id` given is not among the nearby servers, or the `--local-ipaddress` address is not one of this machine's |
+| `1` | Operational fault: the command line was usable, but NetPace could not do its job. The `--file` or `--diagnostics-file` output could not be written, the `--server-file` list could not be read, the `--server-id` given is not among the nearby servers or in the `--server-file`, or the `--local-ipaddress` address is not one of this machine's |
 | `2` | Usage error: the command line itself cannot be run. An unknown option, a missing or unusable value, or a forbidden combination such as two output formats at once. Decided before any test runs |
 | `3` | A `--min-download`, `--min-upload` or `--max-latency` target was missed |
 | `4` | `--fail-on` was triggered by a failed measurement, or by a measurement that never ran |

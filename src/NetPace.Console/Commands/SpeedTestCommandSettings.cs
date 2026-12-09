@@ -266,15 +266,10 @@ public static class SpeedTestCommandSettingsExtensions
                 throw new UsageException("--server-id and --server-url both say which server to test, so only one of them can be given.");
             }
 
-            if (!string.IsNullOrWhiteSpace(settings.ServerFile))
-            {
-                throw new UsageException("--server-id and --server-file both say which server to test, so only one of them can be given.");
-            }
-
             // Ahead of the LibreSpeed check below, which would ask for a server the user has named.
-            if (settings.Provider == Provider.LibreSpeed)
+            if (settings.Provider == Provider.LibreSpeed && string.IsNullOrWhiteSpace(settings.ServerFile))
             {
-                throw new UsageException("--server-id names an Ookla server, so it cannot be used with --provider librespeed. Name the LibreSpeed server with --server-url or --server-file.");
+                throw new UsageException("--server-id with --provider librespeed needs --server-file, since LibreSpeed has no server list to look in. Add --server-file, or name the server with --server-url in place of --server-id.");
             }
         }
 

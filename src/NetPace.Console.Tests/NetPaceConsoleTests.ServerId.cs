@@ -4,8 +4,8 @@ using NetPace.Core.Clients.Ookla;
 namespace NetPace.Console.Tests;
 
 /// <summary>
-/// <c>--server-id</c> names an Ookla server by its numeric ID, the ID <c>netpace servers</c> lists
-/// and CSV and JSON record against each result.
+/// Without <c>--server-file</c>, <c>--server-id</c> names an Ookla server by its numeric ID, the ID
+/// <c>netpace servers</c> lists and CSV and JSON record against each result.
 /// </summary>
 public sealed partial class NetPaceConsoleTests
 {
@@ -245,7 +245,6 @@ public sealed partial class NetPaceConsoleTests
 
         [Theory]
         [InlineData("abc")]
-        [InlineData("")]
         [InlineData("0")]
         [InlineData("-1")]
         [InlineData("+1")]
@@ -264,12 +263,29 @@ public sealed partial class NetPaceConsoleTests
             Assert.Empty(calls);
             Assert.Empty(result.Output);
             Assert.Contains("--server-id", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.Contains("netpace servers", result.ErrorOutput, StringComparison.Ordinal);
+            Assert.DoesNotContain("Unrecognized", result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task ServerId_WithNoValue_IsRefusedBeforeAnyNetworkCall()
+        {
+            // Given
+            var (mock, calls) = Tester();
+
+            // When
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id="]);
+
+            // Then the argument parser refuses it before NetPace's own check, so no hint is given.
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(calls);
+            Assert.Empty(result.Output);
+            Assert.Contains("--server-id", result.ErrorOutput, StringComparison.Ordinal);
             Assert.DoesNotContain("Unrecognized", result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Theory]
         [InlineData("--server-url", "http://named.example/")]
-        [InlineData("--server-file", "servers.json")]
         [InlineData("--provider", "librespeed")]
         public async Task ServerId_WithAnotherWayOfNamingAServer_IsRefusedBeforeAnyTestRuns(string option, string value)
         {

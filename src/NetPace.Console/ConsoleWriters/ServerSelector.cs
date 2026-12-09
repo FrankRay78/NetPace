@@ -136,7 +136,9 @@ internal static class ServerSelector
             // Ahead of the --no-latency fallback below, which must never replace a named server.
             return new ChosenServer
             {
-                Server = await named.FindAsync(speedTestClient, cancellationToken),
+                Server = settings.ListedServers.Count > 0
+                    ? named.FindIn(settings.ListedServers, settings.ServerFile)
+                    : await named.FindAsync(speedTestClient, cancellationToken),
                 Route = ChosenServer.ServerIdRoute
             };
         }

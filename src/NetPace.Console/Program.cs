@@ -152,17 +152,9 @@ public static class Program
             DefaultValueFactory = _ => string.Empty
         };
 
-        // Read by ServerIdOption rather than by int's own conversion, which takes 0 and -1.
-        var serverIdOption = new Option<int?>("--server-id")
-        {
-            Description = "The ID of an Ookla server to test against, from the nearby list 'netpace servers' shows.\nNot with --server-url, --server-file or --provider librespeed.",
-            DefaultValueFactory = _ => null,
-            CustomParser = result => ServerIdOption.Parse(result, "--server-id")
-        };
-
         var serverFileOption = new Option<string>("--server-file")
         {
-            Description = "A JSON file listing the servers to choose from, in place of Ookla's nearby list.\nEach entry gives a 'url' and an optional 'name', shown as the server's sponsor.\nAn Ookla entry may also give a numeric 'id' of your choosing, recorded in CSV and JSON.\nNot with --server-url or --server-id, which each name one server outright.",
+            Description = "A JSON file listing the servers to choose from, in place of Ookla's nearby list.\nEach entry gives a 'url' and an optional 'name', shown as the server's sponsor.\nAn entry may also give an 'id' of your choosing, a whole number of 1 or more,\nrecorded in CSV and JSON and picked by --server-id.\nNot with --server-url, which names one server outright.",
             DefaultValueFactory = _ => string.Empty
         };
         serverFileOption.Validators.Add(result =>
@@ -174,6 +166,14 @@ public static class Program
                 result.AddError("--server-file needs a path: the value given names no file.");
             }
         });
+
+        // Read by ServerIdOption rather than by int's own conversion, which takes 0 and -1.
+        var serverIdOption = new Option<int?>("--server-id")
+        {
+            Description = "The ID of the server to test against, from --server-file where one is given,\notherwise from the nearby list 'netpace servers' shows.\nNot with --server-url. With --provider librespeed, needs --server-file.",
+            DefaultValueFactory = _ => null,
+            CustomParser = result => ServerIdOption.Parse(result, "--server-id", serverFileOption)
+        };
 
         var localIPAddressOption = new Option<IPAddress?>(LocalIPAddressOption.Name)
         {
@@ -477,7 +477,7 @@ public static class Program
                 // names an unreadable file reports the usage error any machine would have given
                 // it. Why the file is a fault rather than a usage error:
                 // docs/change-intent-records/2026-11-26-each-outcome-exits-with-its-own-code.md
-                settings = settings with { ListedServers = ServerFileReader.Read(settings.ServerFile, settings.Provider) };
+                settings = settings with { ListedServers = ServerFileReader.Read(settings.ServerFile) };
                 LocalIPAddressOption.ThrowIfZoneIsNotOnThisMachine(parseResult.GetResult(localIPAddressOption));
 
                 // Build the provider's settings from --provider, --profile and the per-cap
