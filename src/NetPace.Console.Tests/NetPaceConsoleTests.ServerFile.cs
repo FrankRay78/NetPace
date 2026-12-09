@@ -9,6 +9,29 @@ public sealed partial class NetPaceConsoleTests
     public sealed class ServerFile
     {
         /// <summary>
+        /// Three entries numbered 1 to 3. The recording tester's screening takes the first, so a
+        /// run that measures another can only have been given it by ID.
+        /// </summary>
+        private const string NumberedEntries =
+            """
+            [
+              { "url": "http://listed1.example/", "name": "Home", "id": 1 },
+              { "url": "http://listed2.example/", "name": "Office", "id": 2 },
+              { "url": "http://listed3.example/", "name": "Data Centre", "id": 3 }
+            ]
+            """;
+
+        /// <summary>
+        /// The calls a run testing the second of <see cref="NumberedEntries"/> and nothing else makes.
+        /// </summary>
+        private static readonly string[] secondEntryTested =
+        [
+            "latency http://listed2.example/",
+            "download http://listed2.example/",
+            "upload http://listed2.example/",
+        ];
+
+        /// <summary>
         /// A temporary path nothing has been written to, fresh on every call.
         /// </summary>
         private static string UnusedTempPath() =>
@@ -603,29 +626,6 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal(0, result.ExitCode);
             Assert.Equal(7, ServerIdIn(format, result.Output));
         }
-
-        /// <summary>
-        /// Three entries numbered 1 to 3. The recording tester's screening takes the first, so a
-        /// run that measures another can only have been given it by ID.
-        /// </summary>
-        private const string NumberedEntries =
-            """
-            [
-              { "url": "http://listed1.example/", "name": "Home", "id": 1 },
-              { "url": "http://listed2.example/", "name": "Office", "id": 2 },
-              { "url": "http://listed3.example/", "name": "Data Centre", "id": 3 }
-            ]
-            """;
-
-        /// <summary>
-        /// The calls a run testing the second of <see cref="NumberedEntries"/> and nothing else makes.
-        /// </summary>
-        private static readonly string[] secondEntryTested =
-        [
-            "latency http://listed2.example/",
-            "download http://listed2.example/",
-            "upload http://listed2.example/",
-        ];
 
         /// <summary>
         /// A speed tester recording every call the run makes, by name and server URL.
