@@ -21,6 +21,13 @@ Fan of NetPace? Consider giving the [repo](https://github.com/FrankRay78/NetPace
 <br />
 
 
+## Coming from speedtest-cli?
+
+NetPace is a replacement for the archived [speedtest-cli](https://github.com/sivel/speedtest-cli). [Migrating from speedtest-cli](MIGRATING_FROM_SPEEDTEST_CLI.md) maps each switch and output field, and ports a cron line.
+
+<br />
+
+
 ## Features
 
 * Server discovery, latency measurement, download and upload speed testing.
