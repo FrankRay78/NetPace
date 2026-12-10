@@ -1,5 +1,7 @@
 # NetPace User Guide
 
+Moving a script or cron line from speedtest-cli? See [Migrating from speedtest-cli](MIGRATING_FROM_SPEEDTEST_CLI.md).
+
 Run a simple speed test using the nearest available server:  
 ```bash
 netpace
