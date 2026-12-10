@@ -267,6 +267,7 @@ jobs:
       # one posted against another commit, from which the next round would start its delta, nor
       # one by any account but this workflow's own, for the reason the count step above gives.
       - name: Verify the review posted
+        id: verify
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ steps.pr.outputs.head }}
@@ -274,17 +275,20 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" \
-            --jq '[.[] | select(((.body // "") | contains("<!-- review-pr -->")) and .state != "PENDING" and .commit_id == $ENV.HEAD_SHA and .user.login == "github-actions[bot]")] | length' \
+            --jq '.[] | select(((.body // "") | contains("<!-- review-pr -->")) and .state != "PENDING" and .commit_id == $ENV.HEAD_SHA and .user.login == "github-actions[bot]") | .id' \
             > "$RUNNER_TEMP/review-pr-after.txt"; then
             echo "::error::Could not read back the reviews on PR #$PR_NUMBER."
             exit 1
           fi
-          now=$(awk '{ s += $1 } END { print s + 0 }' "$RUNNER_TEMP/review-pr-after.txt")
+          # One line per marked review: a paginated read applies --jq page by page, so no single count.
+          now=$(grep -c . "$RUNNER_TEMP/review-pr-after.txt" || true)
           if [ "$now" -le "$PRIOR" ]; then
             echo "::error::No new <!-- review-pr --> review on PR #$PR_NUMBER at $HEAD_SHA (still $now) — the review did not post against the commit this run checked out."
             exit 1
           fi
           echo "Review posted on PR #$PR_NUMBER at $HEAD_SHA."
+          # The newest marked review at this commit is the one this run posted; its id goes in the record.
+          echo "review_id=$(sort -n "$RUNNER_TEMP/review-pr-after.txt" | tail -n 1)" >> "$GITHUB_OUTPUT"
 
       # The round is recorded only once it is confirmed posted: a failed check above skips this,
       # since gaffer's script makes a record of whatever it is handed. The record is handed to the
@@ -298,11 +302,13 @@ jobs:
           HEAD_SHA: ${{ steps.pr.outputs.head }}
           GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
           STAGE_FLAGS: ${{ steps.model.outputs.args }}
+          REVIEW_ID: ${{ steps.verify.outputs.review_id }}
         run: |
           set -euo pipefail
           read -ra flags <<< "$STAGE_FLAGS"
           bash "$GAFFER_DIR/chain/pr-record.sh" make --run "PR Review" --result "$EXECUTION_FILE" \
-            --commit "$HEAD_SHA" --findings-from-report --review-from-report "${flags[@]}" > "$RUNNER_TEMP/record.json"
+            --commit "$HEAD_SHA" --findings-from-report --review-from-report --without-notes --review-id "$REVIEW_ID" \
+            "${flags[@]}" > "$RUNNER_TEMP/record.json"
           bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
             "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
           bash "$GAFFER_DIR/chain/pr-record.sh" check "$RUNNER_TEMP/bundle.json"

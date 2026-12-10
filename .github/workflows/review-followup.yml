@@ -270,6 +270,7 @@ jobs:
       # and a review posted against a newer head would move the next round's delta past commits
       # nobody reviewed.
       - name: Verify the round posted
+        id: verify
         if: steps.guard.outputs.skipped != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -278,17 +279,20 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews" \
-            --jq '[.[] | select(((.body // "") | contains("<!-- review-pr -->")) and .state != "PENDING" and .commit_id == $ENV.HEAD_SHA and .user.login == "github-actions[bot]")] | length' \
+            --jq '.[] | select(((.body // "") | contains("<!-- review-pr -->")) and .state != "PENDING" and .commit_id == $ENV.HEAD_SHA and .user.login == "github-actions[bot]") | .id' \
             > "$RUNNER_TEMP/review-pr-after.txt"; then
             echo "::error::Could not read back the reviews on PR #$PR_NUMBER."
             exit 1
           fi
-          now=$(awk '{ s += $1 } END { print s + 0 }' "$RUNNER_TEMP/review-pr-after.txt")
+          # One line per marked review: a paginated read applies --jq page by page, so no single count.
+          now=$(grep -c . "$RUNNER_TEMP/review-pr-after.txt" || true)
           if [ "$now" -le "$PRIOR" ]; then
             echo "::error::The follow-up round on PR #$PR_NUMBER posted no new review against $HEAD_SHA, the commit this run checked out (still $now) — /gaffer:review-followup finds rounds by that commit."
             exit 1
           fi
           echo "Round posted on PR #$PR_NUMBER at $HEAD_SHA."
+          # The newest marked review at this commit is the one this run posted; its id goes in the record.
+          echo "review_id=$(sort -n "$RUNNER_TEMP/review-pr-after.txt" | tail -n 1)" >> "$GITHUB_OUTPUT"
 
       # The record step is review-pr.yml's, whose comment says what it records and why it follows
       # the check above.
@@ -304,11 +308,13 @@ jobs:
           # where the report gives no round.
           PRIOR_ROUNDS: ${{ steps.guard.outputs.prior }}
           STAGE_FLAGS: ${{ steps.model.outputs.args }}
+          REVIEW_ID: ${{ steps.verify.outputs.review_id }}
         run: |
           set -euo pipefail
           read -ra flags <<< "$STAGE_FLAGS"
           bash "$GAFFER_DIR/chain/pr-record.sh" make --follow-up "$PRIOR_ROUNDS" --result "$EXECUTION_FILE" \
-            --commit "$HEAD_SHA" --findings-from-report --review-from-report "${flags[@]}" > "$RUNNER_TEMP/record.json"
+            --commit "$HEAD_SHA" --findings-from-report --review-from-report --without-notes --review-id "$REVIEW_ID" \
+            "${flags[@]}" > "$RUNNER_TEMP/record.json"
           bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
             "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
           bash "$GAFFER_DIR/chain/pr-record.sh" check "$RUNNER_TEMP/bundle.json"
