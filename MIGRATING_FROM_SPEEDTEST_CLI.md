@@ -25,7 +25,7 @@
 | `--no-download` | `netpace --no-download` |
 | `--no-upload` | `netpace --no-upload` |
 | `--timeout 10` | No per-request equivalent. `netpace --time-limit 2m` bounds the [whole run](USER_GUIDE.md#how-long-a-run-may-take). |
-| `--secure` | No equivalent. The nearby server list is fetched over HTTP. A server you name is tested over HTTPS if its address says so: `netpace --server-url https://speedtest.example.com/` |
+| `--secure` | No equivalent. The nearby server list is fetched over HTTP. A server you name is tested over HTTPS if its address says so: `netpace --server-url https://speedtest.example.com:8080/speedtest/upload.php` |
 | `--share` | No equivalent. Send the result of `netpace --minimal` in your own notification. |
 | `--no-pre-allocate` | No equivalent. Drop it. |
 | `--debug` | `netpace --diagnostics` |
@@ -100,7 +100,7 @@ A figure NetPace did not measure is left out of the object, so read fields with 
 
 These look familiar and behave differently:
 
-- **`--simple` units auto-scale.** speedtest-cli always wrote Mbit/s. Add `--unit-scale mega`, as in `netpace --simple --unit-scale mega`.
+- **`--simple` units auto-scale.** speedtest-cli always wrote Mbit/s (Mbyte/s with `--bytes`). Add `--unit-scale mega`, as in `netpace --simple --unit-scale mega`.
 - **A skipped test disappears.** speedtest-cli reported zero for the test `--no-download` or `--no-upload` skipped. NetPace leaves the line or JSON field out, and the CSV cell empty.
 - **The default output is not the thing to parse.** Piped or redirected, `netpace` writes the `--simple` lines and no progress text. Name `--simple` in a script anyway.
 - **The CSV header comes by default.** It is decided by where the output goes, not printed on request. `--file` writes it only into a new or empty file. A shell `>>` redirect gets it on **every** run, so use `--file`, or add `--no-csv-header`.
@@ -127,7 +127,7 @@ speedtest-cli exited `1` when it could not fetch its configuration or server lis
 | Every request of a download or upload failed | `0` | `0`, or `4` with `--fail-on total` |
 | A speed or latency target was missed | no targets | `3` |
 
-To have an outage fail the run, add `--fail-on total`, as in `netpace --simple --fail-on total`. It also fails a run whose download or upload got nothing through. [Exit codes](USER_GUIDE.md#exit-codes) has the full list.
+To have an outage fail the run, add `--fail-on total`, as in `netpace --simple --fail-on total`. It also fails a run in which every request of a download or upload failed. [Exit codes](USER_GUIDE.md#exit-codes) has the full list.
 
 ### A run that cannot finish
 
@@ -146,8 +146,8 @@ What the NetPace line adds:
 
 - `--file` appends to the log and [writes the header once](USER_GUIDE.md#collecting-csv-in-a-log).
 - `--quiet` keeps the result off standard output, so cron has nothing to mail after a good run.
-- `--time-limit` ends a stuck run well before the next one starts.
-- `--fail-on total` exits `4` when a test gets nothing through.
+- `--time-limit` ends a stuck run well before the next one starts ([how long a run may take](USER_GUIDE.md#how-long-a-run-may-take)).
+- `--fail-on total` exits `4` when no server can be reached, or when every request of a download or upload fails.
 - `--min-download` and `--min-upload` say on standard error, which cron mails, when a speed is [below your target](USER_GUIDE.md#checking-the-line-against-a-target). The run exits `3`, or `4` if `--fail-on` also applies. Set them to suit your line.
 
 Cron's `PATH` is short. If it cannot find `netpace`, use the full path that `command -v netpace` prints. [Exit codes](USER_GUIDE.md#exit-codes) says what a wrapper script can act on.
