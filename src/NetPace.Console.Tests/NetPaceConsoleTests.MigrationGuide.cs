@@ -9,18 +9,20 @@ public sealed partial class NetPaceConsoleTests
     {
         private const int UsageError = 2;
 
+        private static readonly string[] OutputFileOptions = ["-f", "--file", "--diagnostics-file"];
+
         [Fact]
         public async Task CommandLines_InTheMigrationGuide_AreNoUsageError()
         {
             // Given
-            var guide = await System.IO.File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "MIGRATING_FROM_SPEEDTEST_CLI.md"));
-            var commandLines = CommandLinesIn(guide);
-            var outputDirectory = Directory.CreateTempSubdirectory("netpace-guide-");
+            string guide = await System.IO.File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "MIGRATING_FROM_SPEEDTEST_CLI.md"));
+            List<string[]> commandLines = CommandLinesIn(guide);
+            DirectoryInfo outputDirectory = Directory.CreateTempSubdirectory("netpace-guide-");
             var usageErrors = new List<string>();
 
             try
             {
-                foreach (var arguments in commandLines)
+                foreach (string[] arguments in commandLines)
                 {
                     // Ends a --loop line at its first pause.
                     using var cancellation = new CancellationTokenSource();
@@ -45,7 +47,10 @@ public sealed partial class NetPaceConsoleTests
             }
 
             // Then
-            Assert.NotEmpty(commandLines);
+            // One line of each form: a fenced shell line, an argument list and inline code.
+            Assert.Contains(commandLines, line => line.Contains("--min-download"));
+            Assert.Contains(commandLines, line => line.SequenceEqual(["--json", "--fail-on", "total"]));
+            Assert.Contains(commandLines, line => line.SequenceEqual(["--connections", "1"]));
             Assert.Empty(usageErrors);
         }
 
@@ -58,7 +63,7 @@ public sealed partial class NetPaceConsoleTests
             var commandLines = new List<string[]>();
             var fenced = false;
 
-            foreach (var line in markdown.ReplaceLineEndings("\n").Split('\n'))
+            foreach (string line in markdown.ReplaceLineEndings("\n").Split('\n'))
             {
                 if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
                 {
@@ -66,7 +71,7 @@ public sealed partial class NetPaceConsoleTests
                     continue;
                 }
 
-                var argumentLists = ArgumentList().Matches(line);
+                MatchCollection argumentLists = ArgumentList().Matches(line);
 
                 if (argumentLists.Count > 0)
                 {
@@ -88,7 +93,7 @@ public sealed partial class NetPaceConsoleTests
             return commandLines;
         }
 
-        // Stops where the shell would: a pipe, a redirect, the next command or a comment.
+        // Stops at a pipe, redirect, next command or comment set off by a space.
         private static string[] Arguments(string text) =>
             Word().Matches(text)
                 .Select(word => word.Value)
@@ -97,15 +102,24 @@ public sealed partial class NetPaceConsoleTests
                 .ToArray();
 
         // The lines run as written, except that what they would write goes to a scratch directory.
-        private static string[] WritingInto(string directory, string[] arguments) =>
-            arguments
-                .Select((argument, index) => index > 0 && arguments[index - 1] is "-f" or "--file" or "--diagnostics-file"
-                    ? Path.Combine(directory, Path.GetFileName(argument))
-                    : argument)
+        private static string[] WritingInto(string directory, string[] arguments)
+        {
+            // --file=path becomes --file path, so that its path is redirected too.
+            string[] words = arguments
+                .SelectMany(argument => argument.StartsWith("--", StringComparison.Ordinal) ? argument.Split('=', 2) : [argument])
                 .ToArray();
 
-        // The program itself, bare or by path, but not a file or package named after it.
-        [GeneratedRegex(@"(?<![\w.-])netpace(?![\w./-])(.*)")]
+            // -f is also --fastest, which takes no value.
+            return words
+                .Select((word, index) => index > 0 && OutputFileOptions.Contains(words[index - 1]) && !word.StartsWith('-')
+                    ? Path.Combine(directory, Path.GetFileName(word))
+                    : word)
+                .ToArray();
+        }
+
+        // "netpace" bare or after a path, not inside a longer name such as netpace.csv. The
+        // lookahead leaves the rest of the line to be matched again, for a second command.
+        [GeneratedRegex(@"(?<![\w.-])netpace(?![\w./-])(?=(.*))")]
         private static partial Regex Command();
 
         [GeneratedRegex(@"\[\s*""netpace""[^\]]*\]")]

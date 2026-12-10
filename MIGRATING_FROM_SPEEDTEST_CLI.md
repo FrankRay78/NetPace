@@ -69,7 +69,7 @@ NetPace's columns have different names and a different order, so a script readin
 | `Share` | none | |
 | `IP Address` | none | This was your **public** address. `LocalIPAddress` is not it: it is the machine's local address. NetPace reports no public address. |
 
-NetPace adds columns for jitter, latency under load, request counts, bytes transferred, `Hostname`, `ServerUrl` and `DeviceId`. [The fields CSV and JSON carry](USER_GUIDE.md#the-fields-csv-and-json-carry) describes them.
+NetPace adds columns for jitter, latency under load, request counts, bytes transferred, `LocalIPAddress`, `Hostname`, `ServerUrl` and `DeviceId`. [The fields CSV and JSON carry](USER_GUIDE.md#the-fields-csv-and-json-carry) describes them.
 
 ### JSON fields
 
@@ -101,7 +101,7 @@ A figure NetPace did not measure is left out of the object, so read fields with 
 These look familiar and behave differently:
 
 - **`--simple` units auto-scale.** speedtest-cli always wrote Mbit/s. Add `--unit-scale mega`, as in `netpace --simple --unit-scale mega`.
-- **A skipped test disappears.** speedtest-cli wrote `0.00` for the test `--no-download` or `--no-upload` skipped. NetPace leaves the line or JSON field out, and the CSV cell empty.
+- **A skipped test disappears.** speedtest-cli reported zero for the test `--no-download` or `--no-upload` skipped. NetPace leaves the line or JSON field out, and the CSV cell empty.
 - **The default output is not the thing to parse.** Piped or redirected, `netpace` writes the `--simple` lines and no progress text. Name `--simple` in a script anyway.
 - **The CSV header comes by default.** It is decided by where the output goes, not printed on request. `--file` writes it only into a new or empty file. A shell `>>` redirect gets it on **every** run, so use `--file`, or add `--no-csv-header`.
 - **`--timeout` is not `--time-limit`.** speedtest-cli's limited each request. NetPace's limits the whole run, and takes a unit: `30s`, `5m`.
@@ -131,7 +131,7 @@ To have an outage fail the run, add `--fail-on total`, as in `netpace --simple -
 
 ### A run that cannot finish
 
-Every NetPace run ends within ten minutes, or within `--time-limit`. A run cut short reports what it measured up to then and is [not counted as a failure](USER_GUIDE.md#how-long-a-run-may-take).
+Every NetPace run ends within ten minutes, or within `--time-limit`. A run cut short reports what it measured up to then and is [not counted as a failure](USER_GUIDE.md#how-long-a-run-may-take). The exceptions: a limit reached before a server is chosen exits `4` under `--fail-on`, and a target for a figure the run never measured counts as missed.
 
 ## A ported cron line
 
@@ -139,7 +139,7 @@ Both lines test one server every half hour and add a CSV row to a log:
 
 ```bash
 */30 * * * * speedtest-cli --server 1234 --csv >> $HOME/speedtest.csv
-*/30 * * * * netpace --server-id 1234 --csv --file $HOME/netpace.csv --quiet --time-limit 5m --fail-on total --min-download 50Mbps
+*/30 * * * * netpace --server-id 1234 --csv --file $HOME/netpace.csv --quiet --time-limit 5m --fail-on total --min-download 50Mbps --min-upload 10Mbps
 ```
 
 What the NetPace line adds:
@@ -148,7 +148,7 @@ What the NetPace line adds:
 - `--quiet` keeps the result off standard output, so cron has nothing to mail after a good run.
 - `--time-limit` ends a stuck run well before the next one starts.
 - `--fail-on total` exits `4` when a test gets nothing through.
-- `--min-download` exits `3` and says why on standard error when the speed is [below your target](USER_GUIDE.md#checking-the-line-against-a-target). Set it to suit your line.
+- `--min-download` and `--min-upload` say on standard error, which cron mails, when a speed is [below your target](USER_GUIDE.md#checking-the-line-against-a-target). The run exits `3`, or `4` if `--fail-on` also applies. Set them to suit your line.
 
 Cron's `PATH` is short. If it cannot find `netpace`, use the full path that `command -v netpace` prints. [Exit codes](USER_GUIDE.md#exit-codes) says what a wrapper script can act on.
 
@@ -165,6 +165,6 @@ result = json.loads(run.stdout)
 print(result.get("DownloadSpeedBitsPerSecond"), result.get("UploadSpeedBitsPerSecond"))
 ```
 
-`check=True` raises when NetPace exits with anything but `0`, and anything NetPace said is in the exception's `stderr`. The [JSON fields](#json-fields) table maps what `results.dict()` returned.
+`check=True` raises when NetPace exits with anything but `0`, and what NetPace wrote is in the exception's `stdout` and `stderr`. The [JSON fields](#json-fields) table maps what `results.dict()` returned.
 
 From .NET, use the [`NetPace.Core` library](README.md#developer-use) instead. It lists servers, picks the quickest and measures download and upload speed, much as `get_best_server()`, `download()` and `upload()` did.
