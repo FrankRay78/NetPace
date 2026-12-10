@@ -12,7 +12,7 @@ The examples use two machines:
 Pick a route from [Installing NetPace](INSTALLATION.md). The examples expect the command at `/usr/local/bin/netpace`, which is where this puts a [release binary](INSTALLATION.md#any-platform-release-binaries) downloaded into the current folder. Take the `linux-arm64-aot` archive on a 64-bit Pi, `linux-arm-aot` on a [32-bit one](INSTALLATION.md#32-bit-arm-linux-raspberry-pi-os-and-other-armhf-boards) and `linux-x64-aot` on a PC:
 
 ```bash
-sudo tar -xzf netpace-*-aot.tar.gz -C /usr/local/bin netpace
+sudo tar --no-same-owner -xzf netpace-*-aot.tar.gz -C /usr/local/bin netpace
 ```
 
 If you installed it another way, put the path that `command -v netpace` prints in place of `/usr/local/bin/netpace` below. Cron and systemd do not search the same folders your shell does.
@@ -48,8 +48,8 @@ messages=$(/usr/local/bin/netpace \
 status=$?
 
 # NetPace's messages carry no time, so date each line.
-if [ -n "$messages" ]; then
-  printf '%s\n' "$messages" | sed "s/^/$(date -Is) /" >> "$HOME/netpace/internet-errors.log"
+if [ -n "$messages" ] || [ "$status" -ne 0 ]; then
+  printf '%s\n' "${messages:-netpace exited $status}" | sed "s/^/$(date -Is) /" >> "$HOME/netpace/internet-errors.log"
 fi
 
 # Exit code 3 means a target was missed.
@@ -63,8 +63,8 @@ exit "$status"
 Each run leaves up to three things behind:
 
 - A row in `internet.csv`. `--file` appends and writes the header once ([Collecting CSV in a log](USER_GUIDE.md#collecting-csv-in-a-log) shows what that looks like), and `--device-id` [labels the machine](USER_GUIDE.md#a-label-for-the-machine---device-id).
-- Anything NetPace reported on standard error, in `internet-errors.log` ([where errors are written](USER_GUIDE.md#where-errors-are-written)).
-- A line in `internet-alerts.log`, only when the line missed a target.
+- Anything NetPace reported on standard error, in `internet-errors.log` ([where errors are written](USER_GUIDE.md#where-errors-are-written)). `--quiet` keeps the result out of it. A run that fails without a message logs its exit code there.
+- A line in `internet-alerts.log`, only when the line missed a target. A run that fails with any other exit code writes no alert, so check the errors log now and then.
 
 The alerts come from `--min-download`, `--min-upload` and `--max-latency`: see [Checking the line against a target](USER_GUIDE.md#checking-the-line-against-a-target) and [Exit codes](USER_GUIDE.md#exit-codes). To be told without looking, add a command that sends an email or a push notification beside the line that writes the alert.
 
@@ -74,6 +74,8 @@ Run it once by hand, then look at what it wrote:
 sh ~/netpace/line-test.sh
 cat ~/netpace/internet.csv
 ```
+
+If `internet.csv` is missing or empty, `internet-errors.log` says why.
 
 ### Stay within a data cap
 
@@ -145,8 +147,8 @@ messages=$(/usr/local/bin/netpace \
   --device-id pi-upstairs 2>&1)
 status=$?
 
-if [ -n "$messages" ]; then
-  printf '%s\n' "$messages" | sed "s/^/$(date -Is) /" >> "$HOME/netpace/local-errors.log"
+if [ -n "$messages" ] || [ "$status" -ne 0 ]; then
+  printf '%s\n' "${messages:-netpace exited $status}" | sed "s/^/$(date -Is) /" >> "$HOME/netpace/local-errors.log"
 fi
 
 exit "$status"
@@ -158,7 +160,7 @@ Schedule it a quarter of an hour after the line test, so the two do not compete 
 15,45 * * * * sh $HOME/netpace/local-test.sh
 ```
 
-With systemd, use the same two units under the name `netpace-local`, running `local-test.sh` with `OnCalendar=*:15,45`.
+With systemd, set up and start the same two units under the name `netpace-local`, running `local-test.sh` with `OnCalendar=*:15,45`.
 
 ## Read the logs
 
@@ -172,13 +174,13 @@ Look for:
 
 - **A slow patch:** the download or upload figure drops for several rows, or at the same time each day.
 - **Failed requests:** a count above zero means transfers broke, not only slowed ([Detecting failed measurements](USER_GUIDE.md#detecting-failed-measurements)).
-- **A gap:** a run that could not reach or measure the server adds no row. `internet-errors.log` says what went wrong and when, and an alert is written too. Where neither log has anything for the gap, the machine was probably off or the schedule stopped.
+- **A gap:** a run that could not reach or measure the server adds no row. `internet-errors.log` says what went wrong and when, and an alert is written too. Where neither log has anything for the gap, the machine was probably off, its disk was full or the schedule stopped.
 
-With a second machine, compare `local.csv` over the same hours. Compare each log with its own normal figure rather than with each other, since the two tests use different profiles and servers.
+With a second machine, compare `local.csv` over the same hours. Its gaps are explained in `local-errors.log` on `pi-upstairs`, and it writes no alerts. Compare each log with its own normal figure rather than with each other, since the two tests use different profiles and servers.
 
 | Line test | Local test | Look first at |
 | --- | --- | --- |
-| Slow | Normal | The internet line, or your provider |
+| Slow | Normal | The internet line, your provider or the test server |
 | Normal | Slow | Wi-Fi, boosters or cabling in the house |
 | Slow | Slow | The router, or `pi-router` itself |
 

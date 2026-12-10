@@ -44,8 +44,28 @@ public sealed partial class NetPaceConsoleTests
             Assert.Empty(usageErrors);
         }
 
+        [Fact]
+        public async Task CutColumns_InTheUnattendedGuide_AreTheOnesItDescribes()
+        {
+            // Given
+            string guide = await ReadGuideAsync("RUNNING_UNATTENDED.md");
+            int[] columns = CutFields().Match(guide).Groups[1].Value.Split(',').Select(int.Parse).ToArray();
+
+            // When
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+
+            // Then
+            string[] header = result.Output.ReplaceLineEndings("\n").Split('\n')[0].Split(',');
+            Assert.Equal(
+                ["Timestamp", "LatencyMilliseconds", "DownloadSpeedBitsPerSecond", "DownloadFailed", "UploadSpeedBitsPerSecond", "UploadFailed"],
+                columns.Select(column => header[column - 1]));
+        }
+
+        private static Task<string> ReadGuideAsync(string fileName) =>
+            System.IO.File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, fileName));
+
         private static async Task<List<string[]>> CommandLinesInGuideAsync(string fileName) =>
-            CommandLinesIn(await System.IO.File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, fileName)));
+            CommandLinesIn(await ReadGuideAsync(fileName));
 
         private static async Task<List<string>> UsageErrorsAsync(List<string[]> commandLines)
         {
@@ -143,6 +163,9 @@ public sealed partial class NetPaceConsoleTests
                     : word)
                 .ToArray();
         }
+
+        [GeneratedRegex(@"\bcut -d, -f([\d,]+)")]
+        private static partial Regex CutFields();
 
         // "netpace" bare or after a path, not inside a longer name such as netpace.csv. The
         // lookahead leaves the rest of the line to be matched again, for a second command.
