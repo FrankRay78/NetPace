@@ -5,7 +5,7 @@ namespace NetPace.Console.Tests;
 
 public sealed partial class NetPaceConsoleTests
 {
-    public sealed partial class MigrationGuide
+    public sealed partial class Guides
     {
         private const int UsageError = 2;
 
@@ -15,8 +15,40 @@ public sealed partial class NetPaceConsoleTests
         public async Task CommandLines_InTheMigrationGuide_AreNoUsageError()
         {
             // Given
-            string guide = await System.IO.File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "MIGRATING_FROM_SPEEDTEST_CLI.md"));
-            List<string[]> commandLines = CommandLinesIn(guide);
+            List<string[]> commandLines = await CommandLinesInGuideAsync("MIGRATING_FROM_SPEEDTEST_CLI.md");
+
+            // When
+            List<string> usageErrors = await UsageErrorsAsync(commandLines);
+
+            // Then
+            // One line of each form: a fenced shell line, an argument list and inline code.
+            Assert.Contains(commandLines, line => line.Contains("--min-download"));
+            Assert.Contains(commandLines, line => line.SequenceEqual(["--json", "--fail-on", "total"]));
+            Assert.Contains(commandLines, line => line.SequenceEqual(["--connections", "1"]));
+            Assert.Empty(usageErrors);
+        }
+
+        [Fact]
+        public async Task CommandLines_InTheUnattendedGuide_AreNoUsageError()
+        {
+            // Given
+            List<string[]> commandLines = await CommandLinesInGuideAsync("RUNNING_UNATTENDED.md");
+
+            // When
+            List<string> usageErrors = await UsageErrorsAsync(commandLines);
+
+            // Then
+            // Each script's command is continued over several lines, and is read whole.
+            Assert.Contains(commandLines, line => line.Contains("--server-url") && line.Contains("--min-download"));
+            Assert.Contains(commandLines, line => line.Contains("librespeed") && line.Contains("--device-id"));
+            Assert.Empty(usageErrors);
+        }
+
+        private static async Task<List<string[]>> CommandLinesInGuideAsync(string fileName) =>
+            CommandLinesIn(await System.IO.File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, fileName)));
+
+        private static async Task<List<string>> UsageErrorsAsync(List<string[]> commandLines)
+        {
             DirectoryInfo outputDirectory = Directory.CreateTempSubdirectory("netpace-guide-");
             var usageErrors = new List<string>();
 
@@ -31,7 +63,6 @@ public sealed partial class NetPaceConsoleTests
                     services.AddSingleton<IClock, ClockStub>();
                     services.AddSingleton<IWaiter>(new SelfCancellingWaiter(1, cancellation));
 
-                    // When
                     var result = await GetCommandLineTestHost(services)
                         .RunAsync(WritingInto(outputDirectory.FullName, arguments), cancellation.Token);
 
@@ -46,12 +77,7 @@ public sealed partial class NetPaceConsoleTests
                 outputDirectory.Delete(recursive: true);
             }
 
-            // Then
-            // One line of each form: a fenced shell line, an argument list and inline code.
-            Assert.Contains(commandLines, line => line.Contains("--min-download"));
-            Assert.Contains(commandLines, line => line.SequenceEqual(["--json", "--fail-on", "total"]));
-            Assert.Contains(commandLines, line => line.SequenceEqual(["--connections", "1"]));
-            Assert.Empty(usageErrors);
+            return usageErrors;
         }
 
         /// <summary>
@@ -63,7 +89,8 @@ public sealed partial class NetPaceConsoleTests
             var commandLines = new List<string[]>();
             var fenced = false;
 
-            foreach (string line in markdown.ReplaceLineEndings("\n").Split('\n'))
+            // A shell line ending in a backslash is one command with the line after it.
+            foreach (string line in markdown.ReplaceLineEndings("\n").Replace("\\\n", " ").Split('\n'))
             {
                 if (line.TrimStart().StartsWith("```", StringComparison.Ordinal))
                 {

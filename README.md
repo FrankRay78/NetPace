@@ -28,6 +28,13 @@ NetPace is a replacement for the archived [speedtest-cli](https://github.com/siv
 <br />
 
 
+## Running on a schedule
+
+[Running NetPace unattended](RUNNING_UNATTENDED.md) takes an always-on Linux machine to a scheduled speed test that logs to a file and records when your line falls short.
+
+<br />
+
+
 ## Features
 
 * Server discovery, latency measurement, download and upload speed testing.
