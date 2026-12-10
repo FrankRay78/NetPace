@@ -290,9 +290,12 @@ jobs:
         env:
           GAFFER_DIR: ${{ steps.gaffer.outputs.dir }}
           STAGE_FLAGS: ${{ needs.merge.outputs.flags }}
+          MERGE_RESULT: ${{ needs.merge.result }}
         run: |
           set -euo pipefail
           read -ra flags <<< "$STAGE_FLAGS"
+          # A record is a success unless it is made a failure: one where the merge job did not succeed.
+          [ "$MERGE_RESULT" = success ] || flags+=(--outcome failed)
           bash "$GAFFER_DIR/chain/pr-record.sh" make --run Refresh --result "$RUNNER_TEMP/refresh/result.json" \
             --no-findings "${flags[@]}" > "$RUNNER_TEMP/record.json"
           bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
