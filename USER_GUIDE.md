@@ -677,9 +677,9 @@ The `--profile` flag bundles per-request payload sizes, parallelism, and a total
 | `large`  | Fibre / business — saturates gigabit links | ≤ 1.25 GiB (~1 GiB + ~211 MiB) |
 | `mega`   | Inter-DC / 10 Gbps — saturates fibre, see warning below | ≤ 12 GiB (~10 GiB + ~2 GiB) |
 
-The figures count the download and upload transfers alone. Choosing a server and the latency probes add traffic that neither these figures nor the CSV byte columns include, so allow some headroom on a capped line.
-
 The approximate figures are what an Ookla run actually moves, and the ≤ figure is the profile's ceiling. A run can move less than its ceiling, because most profiles schedule fewer upload bytes than their upload ceilings allow. A profile's ceilings bind both providers, but the request sizes under them are each provider's own, so a LibreSpeed run moves a slightly different amount inside the same ceiling: its downloads come in whole mebibytes, which makes `tiny` about 1 MiB down rather than about 245 KB.
+
+The figures count the download and upload transfers alone. Choosing a server and the latency probes add traffic that neither these figures nor the CSV byte columns include, so allow some headroom on a capped line.
 
 Decision guide:
 
