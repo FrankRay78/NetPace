@@ -9,10 +9,10 @@ The examples use two machines:
 
 ## Install NetPace
 
-Pick a route from [Installing NetPace](INSTALLATION.md). The examples expect the command at `/usr/local/bin/netpace`, which is where this puts a [release binary](INSTALLATION.md#any-platform-release-binaries) downloaded into the current folder. Take the `linux-arm64-aot` archive on a 64-bit Pi, `linux-arm-aot` on a [32-bit one](INSTALLATION.md#32-bit-arm-linux-raspberry-pi-os-and-other-armhf-boards) and `linux-x64-aot` on a PC:
+Pick a route from [Installing NetPace](INSTALLATION.md). The examples expect the command at `/usr/local/bin/netpace`, which is where this puts a [release binary](INSTALLATION.md#any-platform-release-binaries) downloaded into the current folder. Take the `linux-arm64-aot` archive on a 64-bit Pi, `linux-arm-aot` on a [32-bit one](INSTALLATION.md#32-bit-arm-linux-raspberry-pi-os-and-other-armhf-boards) and `linux-x64-aot` on a PC. Put its version and platform in the command:
 
 ```bash
-sudo tar --no-same-owner -xzf netpace-*-aot.tar.gz -C /usr/local/bin netpace
+sudo tar --no-same-owner -xzf netpace-{version}-linux-arm64-aot.tar.gz -C /usr/local/bin netpace
 ```
 
 If you installed it another way, put the path that `command -v netpace` prints in place of `/usr/local/bin/netpace` below. Cron and systemd do not search the same folders your shell does.
@@ -25,7 +25,7 @@ mkdir -p ~/netpace
 
 ## Choose a server
 
-List the servers near you, and copy the URL of one:
+List the servers near you [with the latency of each](USER_GUIDE.md#how-a-server-is-chosen), and copy the URL of one:
 
 ```bash
 netpace servers -l
