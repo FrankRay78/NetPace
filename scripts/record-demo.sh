@@ -6,8 +6,8 @@
 #
 # Needs Docker, the .NET 10 SDK and a network connection. It publishes NetPace from this checkout,
 # so the recording shows this code, and plays scripts/record-demo.tape in VHS against live Ookla
-# servers. The figures and the server therefore differ every time, and the picture shows which
-# server was picked, so look at it before committing it. Nothing in CI runs this.
+# servers. The figures therefore differ every time, and the servers can; the picture names them,
+# so look at it before committing it. Nothing in CI runs this.
 
 set -euo pipefail
 
@@ -16,7 +16,9 @@ build="$repo/scripts/.build"
 gif="$repo/resources/images/netpace-demo.gif"
 image=netpace-demo-recorder
 
-case $(docker info --format '{{.Architecture}}') in
+# Assigned first: set -e ignores a command that fails inside a case word.
+arch=$(docker info --format '{{.Architecture}}')
+case $arch in
     x86_64) rid=linux-x64 ;;
     aarch64 | arm64) rid=linux-arm64 ;;
     *) echo "record-demo: unsupported Docker architecture" >&2; exit 1 ;;
@@ -27,7 +29,7 @@ mkdir -p "$build/work"
 
 dotnet publish "$repo/src/NetPace.Console" -c Release -r "$rid" --self-contained -o "$build/netpace"
 
-# The VHS image has neither the CA certificates nor the ICU library the published binary needs.
+# The VHS v2.0.0 image has neither the CA certificates nor the ICU library the published binary needs.
 docker build -t "$image" - <<'EOF'
 FROM ghcr.io/charmbracelet/vhs@sha256:7aeb3b71e4bb872e0177b6945a622c252ee9ced46b7a0007ede1b96c557799ca
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libicu-dev && rm -rf /var/lib/apt/lists/*

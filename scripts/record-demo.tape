@@ -1,4 +1,5 @@
-# Played by scripts/record-demo.sh, which says what the recording needs. Keep it under a minute.
+# The demo at the top of README.md, played by scripts/record-demo.sh, which says what the recording
+# needs. Keep it under a minute.
 
 Output demo.gif
 
@@ -11,10 +12,14 @@ Set Padding 20
 Set Framerate 12
 Set TypingSpeed 40ms
 
-# The hidden "echo $?" after each run is how record-demo.sh learns that it succeeded.
+# The hidden "echo $?" after each of the three netpace runs is how record-demo.sh learns that it
+# succeeded. netpace exits 0 when a test fails unless given --fail-on, hence the hidden alias.
 
 # An earlier run, off camera, so the log shown at the end has more than the one row.
 Hide
+Type "alias netpace='netpace --fail-on partial'"
+Enter
+Wait
 Type "netpace --csv --file netpace.csv --quiet"
 Enter
 Wait@90s
