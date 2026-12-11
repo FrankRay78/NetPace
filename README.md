@@ -3,9 +3,21 @@
 [![NuGet](https://img.shields.io/nuget/v/NetPace.Core.svg)](https://www.nuget.org/packages/NetPace.Core/)
 [![Build & Tests](https://github.com/FrankRay78/NetPace/actions/workflows/dotnet.yml/badge.svg)](https://github.com/FrankRay78/NetPace/actions/workflows/dotnet.yml)
 
-Network speed tester including server discovery, latency measurement, download and upload speed testing.
+NetPace is the speed test you can install, schedule and forget, and trust what it logs.
 
-Built with .NET 10.0 — runs on Windows, Linux, and macOS.
+It is a single binary, with no runtime and no Docker, for Windows, macOS and Linux. Install it with one line:
+
+* Windows: `winget install netpace`
+* macOS and Linux: `brew install FrankRay78/tap/netpace`
+* Any platform with the .NET 10 SDK: `dotnet tool install -g netpace`
+
+[INSTALLATION.md](INSTALLATION.md) has the direct downloads and platform notes.
+
+* **Coming from [speedtest-cli](https://github.com/sivel/speedtest-cli), now archived?** [Migrating from speedtest-cli](MIGRATING_FROM_SPEEDTEST_CLI.md) maps each switch and output field, and ports a cron line.
+* **Running it on a schedule?** [Running NetPace unattended](RUNNING_UNATTENDED.md) takes an always-on Linux machine to a scheduled speed test that logs to a file and records when your line falls short.
+
+<!-- Re-record with: bash scripts/record-demo.sh -->
+![A terminal recording: netpace runs a speed test in a live table, netpace --csv --file netpace.csv logs a run as cron would, and cut shows the time, download and upload speed of each row in the log](resources/images/netpace-demo.gif)
 
 > [!IMPORTANT]\
 > **NetPace is pre-1.0.** Any release may change or remove command-line options, output formats or `NetPace.Core` library members, without a deprecation period. Backward compatibility will be maintained from 1.0.0 onwards.
@@ -17,20 +29,6 @@ Built with .NET 10.0 — runs on Windows, Linux, and macOS.
 </p>
 
 Fan of NetPace? Consider giving the [repo](https://github.com/FrankRay78/NetPace) a star ⭐ - it helps others find it too.
-
-<br />
-
-
-## Coming from speedtest-cli?
-
-NetPace is a replacement for the archived [speedtest-cli](https://github.com/sivel/speedtest-cli). [Migrating from speedtest-cli](MIGRATING_FROM_SPEEDTEST_CLI.md) maps each switch and output field, and ports a cron line.
-
-<br />
-
-
-## Running on a schedule
-
-[Running NetPace unattended](RUNNING_UNATTENDED.md) takes an always-on Linux machine to a scheduled speed test that logs to a file and records when your line falls short.
 
 <br />
 
@@ -50,13 +48,9 @@ NetPace is a replacement for the archived [speedtest-cli](https://github.com/siv
 
 
 ## About The Project
-A cross-platform command-line application for performing network speed tests, including server discovery, latency measurement, download and upload speed testing. The core speed test library, `NetPace.Core`, has been designed for developer use and can be installed via [NuGet](https://www.nuget.org/packages/NetPace.Core/).
+A cross-platform command-line application, built with .NET 10.0, for performing network speed tests, including server discovery, latency measurement, download and upload speed testing. The core speed test library, `NetPace.Core`, has been designed for developer use and can be installed via [NuGet](https://www.nuget.org/packages/NetPace.Core/).
 
 NetPace is not affiliated with or endorsed by Ookla or [Speedtest by Ookla](https://www.speedtest.net/) in any way, although their servers are used by the default speed test provider.
-
-The obligatory screenshot (as of 29 August 2025 — the terminal layout has moved on since, and now draws a live table; see [Choosing an output format](USER_GUIDE.md#choosing-an-output-format)):
-
-<img width="1115" height="628" alt="NetPace_Screenshot_2025-08-29" src="https://github.com/user-attachments/assets/e4bced3d-04a9-47a9-8ba5-fd6ef9390833" />
 
 <br />
 
@@ -65,18 +59,6 @@ The obligatory screenshot (as of 29 August 2025 — the terminal layout has move
 This project came out of my time as the [Spectre.Console](https://github.com/spectreconsole/spectre.console) CLI sub-system maintainer, having never actually used the library for myself. I wanted to gain practical experience by developing a command-line application, following best practices such as the [Command Line Interface Guidelines](https://clig.dev/), and then applying that experience in my maintainer role. This is also known as 'dogfooding' in the tech industry ie. using your own product before expecting others to do the same.
 
 I am no longer the `Spectre.Console` CLI sub-system maintainer, but this project continues to be well supported.
-
-<br />
-
-
-## Installation
-
-* Windows: `winget install netpace`
-* macOS and Linux: `brew install FrankRay78/tap/netpace`
-* Any platform with the .NET 10 SDK: `dotnet tool install -g netpace`
-* Or download a binary from the [releases page](https://github.com/FrankRay78/NetPace/releases)
-
-See [INSTALLATION.md](INSTALLATION.md) for platform notes and which build each route gives you.
 
 <br />
 
