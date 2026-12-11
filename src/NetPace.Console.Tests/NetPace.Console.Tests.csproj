@@ -29,11 +29,12 @@
     <Compile Include="..\NetPace.Core.Tests\LoopbackSpeedTestServer.cs" Link="LoopbackSpeedTestServer.cs" />
   </ItemGroup>
 
-  <!-- The repository README reproduces the help output, and the migration guide quotes command
-       lines; copy both beside the test assembly so the tests that check them can read them. -->
+  <!-- The repository README reproduces the help output, and the guides quote command lines;
+       copy them beside the test assembly so the tests that check them can read them. -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)..\..\MIGRATING_FROM_SPEEDTEST_CLI.md" Link="MIGRATING_FROM_SPEEDTEST_CLI.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\RUNNING_UNATTENDED.md" Link="RUNNING_UNATTENDED.md" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>
