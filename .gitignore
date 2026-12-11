@@ -419,3 +419,6 @@ docker/lab/runs/
 docker/lab/.build/
 
 *.lscache
+
+# scripts/record-demo.sh publishes the NetPace it records here, from the working tree.
+scripts/.build/

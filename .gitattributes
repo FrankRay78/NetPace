@@ -9,6 +9,7 @@
 # Binaries, marked explicitly rather than left to auto-detection.
 *.png -text
 *.jpg -text
+*.gif -text
 *.snk -text
 
 # Verify snapshots are byte-exact records of program output; UTF-8 in the working tree keeps them
