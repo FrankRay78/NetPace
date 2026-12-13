@@ -1,6 +1,8 @@
 # NetPace
 
-Cross-platform network speed testing CLI. Measures latency, download and upload speed against Ookla Speedtest servers.
+Cross-platform network speed test CLI and replacement for the archived speedtest-cli. Measures latency, download and upload speed against Ookla Speedtest servers or a self-hosted LibreSpeed server.
+
+Coming from speedtest-cli? Read the [migration guide](https://github.com/FrankRay78/NetPace/blob/main/MIGRATING_FROM_SPEEDTEST_CLI.md).
 
 > **NetPace is pre-1.0.** Any release may change or remove command-line options or output formats, without a deprecation period. Backward compatibility will be maintained from 1.0.0 onwards.
 

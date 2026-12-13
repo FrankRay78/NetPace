@@ -15,10 +15,10 @@
     <!-- NuGet metadata -->
     <PackageId>NetPace.Core</PackageId>
     <Title>NetPace.Core</Title>
-    <Description>Network speed tester including server discovery, latency measurement, download and upload speed testing.</Description>
+    <Description>Network speed test library for Ookla Speedtest servers and LibreSpeed servers, with latency, download and upload measurement, and Ookla server discovery.</Description>
     <Authors>Frank Ray</Authors>
     <Copyright>Frank Ray</Copyright>
-    <PackageTags>speedtest;internet-speed-checker;internet-speed;network-speed;internet-speed-test;network-speed-meter;network-speed-test;library;dotnet;dotnet-library</PackageTags>
+    <PackageTags>speedtest;internet-speed-checker;internet-speed;network-speed;internet-speed-test;network-speed-meter;network-speed-test;library;dotnet;dotnet-library;librespeed;ookla</PackageTags>
     <PackageIcon>logo.png</PackageIcon>
 
     <RepositoryUrl>https://github.com/FrankRay78/NetPace</RepositoryUrl>
