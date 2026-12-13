@@ -32,10 +32,10 @@
          RID-specific assets, and ToolPackageRuntimeIdentifiers alone leaves restore RID-agnostic. -->
     <RuntimeIdentifiers>win-x64;win-arm64;linux-x64;linux-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
     <Title>NetPace</Title>
-    <Description>Cross-platform network speed testing CLI. Measures latency, download and upload speed against Ookla Speedtest servers, with human-readable, CSV and JSON output.</Description>
+    <Description>Cross-platform network speed test CLI and replacement for the archived speedtest-cli. Measures latency, download and upload speed against Ookla Speedtest servers or a self-hosted LibreSpeed server, with human-readable, CSV and JSON output.</Description>
     <Authors>Frank Ray</Authors>
     <Copyright>Frank Ray</Copyright>
-    <PackageTags>speedtest;internet-speed-test;network-speed-test;cli;dotnet-tool;console</PackageTags>
+    <PackageTags>speedtest;internet-speed-test;network-speed-test;cli;dotnet-tool;console;speedtest-cli;librespeed;ookla</PackageTags>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/FrankRay78/NetPace</RepositoryUrl>
