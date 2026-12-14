@@ -127,12 +127,14 @@ The package is a **zip manifest with a portable nested installer**: it wraps the
 
 Each URL carries its architecture explicitly, so the submission never depends on `wingetcreate` inferring `x64` from `arm64` by pattern-matching the archive name.
 
+**The manifest's `PrivacyUrl` is `https://github.com/FrankRay78/NetPace/blob/main/PRIVACY.md`.** The community repository's policy 1.5.1 requires a privacy policy of any package that reads personal information, and NetPace reads the hostname and local IP address for CSV and JSON output. `wingetcreate update` carries the field forward from the merged manifest, so it is set once, by hand, in the first submission. That makes the file's path a contract: moving or renaming `PRIVACY.md` breaks the published manifest's link and nothing here would notice, so change the two together.
+
 ### One-off setup
 
 Two things must exist before the automation can run. Both are one-time; neither repeats per release. There is no fork to create — `wingetcreate` forks `microsoft/winget-pkgs` to the token owner's account itself on first submission, and pushes its branch there.
 
 1. **A repository secret `WINGET_PKGS_TOKEN`** holding a GitHub personal access token with the `public_repo` scope, owned by the maintainer. It must be a **classic** token; `wingetcreate` does not support fine-grained tokens, which is not something the workflow can detect — the secret is present, so the run proceeds and fails later at the submit step. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before downloading or submitting anything, rather than skipping — a skip would report a release as published to winget when nothing was sent.
-2. **The first manifest, submitted by hand.** `wingetcreate update` can only move an existing manifest forward; it cannot create one. Run `wingetcreate new` interactively on a Windows machine against both Windows AOT archive URLs of a published release and answer the nested-installer prompts with the values in *winget package* above. When asked whether to modify the optional default-locale fields, answer yes and set `Moniker: netpace` — it is not among the installer prompts, and a manifest submitted without it carries no moniker into every later release. Then submit. Once that pull request is merged, every subsequent release is automated.
+2. **The first manifest, submitted by hand.** `wingetcreate update` can only move an existing manifest forward; it cannot create one. Run `wingetcreate new` interactively on a Windows machine against both Windows AOT archive URLs of a published release and answer the nested-installer prompts with the values in *winget package* above. When asked whether to modify the optional default-locale fields, answer yes and set `Moniker: netpace` and `PrivacyUrl` (*winget package* above) — neither is among the installer prompts, and a manifest submitted without them carries neither into every later release. Then submit. Once that pull request is merged, every subsequent release is automated.
 
 ### If a submission fails or is rejected
 
