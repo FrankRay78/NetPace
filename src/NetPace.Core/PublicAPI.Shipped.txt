@@ -13,28 +13,6 @@ NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.DownloadRequestSizeMib.in
 NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.Equals(NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? other) -> bool
 NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.LibreSpeedtestSettings() -> void
 NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.LibreSpeedtestSettings(NetPace.Core.Profile profile) -> void
-NetPace.Core.Clients.Ookla.OoklaServer
-NetPace.Core.Clients.Ookla.OoklaServer.Country.get -> string?
-NetPace.Core.Clients.Ookla.OoklaServer.Country.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Host.get -> string?
-NetPace.Core.Clients.Ookla.OoklaServer.Host.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Id.get -> int?
-NetPace.Core.Clients.Ookla.OoklaServer.Id.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Latitude.get -> double
-NetPace.Core.Clients.Ookla.OoklaServer.Latitude.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Location.get -> string!
-NetPace.Core.Clients.Ookla.OoklaServer.Location.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Longitude.get -> double
-NetPace.Core.Clients.Ookla.OoklaServer.Longitude.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.OoklaServer() -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Sponsor.get -> string!
-NetPace.Core.Clients.Ookla.OoklaServer.Sponsor.set -> void
-NetPace.Core.Clients.Ookla.OoklaServer.Url.get -> string!
-NetPace.Core.Clients.Ookla.OoklaServer.Url.set -> void
-NetPace.Core.Clients.Ookla.OoklaServerList
-NetPace.Core.Clients.Ookla.OoklaServerList.OoklaServerList() -> void
-NetPace.Core.Clients.Ookla.OoklaServerList.Servers.get -> NetPace.Core.Clients.Ookla.OoklaServer![]?
-NetPace.Core.Clients.Ookla.OoklaServerList.Servers.set -> void
 NetPace.Core.Clients.Ookla.OoklaSpeedtest
 NetPace.Core.Clients.Ookla.OoklaSpeedtest.OoklaSpeedtest(NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? speedtestSettings = null, System.Net.Http.HttpClient? httpClientOverride = null, NetPace.Core.IDelayProvider? delayProviderOverride = null, System.TimeProvider? timeProviderOverride = null) -> void
 NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings
@@ -142,9 +120,6 @@ NetPace.Core.Clients.Testing.VariableSpeedTester.GetUploadSpeedAsync(NetPace.Cor
 NetPace.Core.Clients.Testing.VariableSpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
 NetPace.Core.Clients.Testing.VariableSpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
 NetPace.Core.Clients.Testing.VariableSpeedTester.VariableSpeedTester() -> void
-NetPace.Core.DelayProvider
-NetPace.Core.DelayProvider.DelayAsync(int milliseconds, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-NetPace.Core.DelayProvider.DelayProvider() -> void
 NetPace.Core.IDelayProvider
 NetPace.Core.IDelayProvider.DelayAsync(int milliseconds, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 NetPace.Core.IServer
@@ -286,17 +261,11 @@ NetPace.Core.Settings.SpeedTestSettings.LatencyTest.get -> NetPace.Core.Settings
 NetPace.Core.Settings.SpeedTestSettings.LatencyTest.init -> void
 NetPace.Core.Settings.SpeedTestSettings.LocalIPAddress.get -> System.Net.IPAddress?
 NetPace.Core.Settings.SpeedTestSettings.LocalIPAddress.init -> void
-NetPace.Core.Settings.SpeedTestSettings.ProxyAddress.get -> System.Uri?
-NetPace.Core.Settings.SpeedTestSettings.ProxyAddress.init -> void
-NetPace.Core.Settings.SpeedTestSettings.ProxyCredential.get -> System.Net.NetworkCredential?
-NetPace.Core.Settings.SpeedTestSettings.ProxyCredential.init -> void
 NetPace.Core.Settings.SpeedTestSettings.ServerScreening.get -> NetPace.Core.Settings.ServerScreeningSettings!
 NetPace.Core.Settings.SpeedTestSettings.ServerScreening.init -> void
 NetPace.Core.Settings.SpeedTestSettings.SpeedTestSettings(NetPace.Core.Settings.SpeedTestSettings! original) -> void
 NetPace.Core.Settings.SpeedTestSettings.UploadTest.get -> NetPace.Core.Settings.UploadTestSettings!
 NetPace.Core.Settings.SpeedTestSettings.UploadTest.init -> void
-NetPace.Core.Settings.SpeedTestSettings.UseProxy.get -> bool
-NetPace.Core.Settings.SpeedTestSettings.UseProxy.init -> void
 NetPace.Core.Settings.UploadTestSettings
 NetPace.Core.Settings.UploadTestSettings.<Clone>$() -> NetPace.Core.Settings.UploadTestSettings!
 NetPace.Core.Settings.UploadTestSettings.Equals(NetPace.Core.Settings.UploadTestSettings? other) -> bool
@@ -371,9 +340,6 @@ NetPace.Core.SpeedUnit.BytesPerSecond = 1 -> NetPace.Core.SpeedUnit
 NetPace.Core.SpeedUnitSystem
 NetPace.Core.SpeedUnitSystem.IEC = 1 -> NetPace.Core.SpeedUnitSystem
 NetPace.Core.SpeedUnitSystem.SI = 0 -> NetPace.Core.SpeedUnitSystem
-NullProgress<T>
-NullProgress<T>.NullProgress() -> void
-NullProgress<T>.Report(T value) -> void
 override NetPace.Core.Clients.LibreSpeed.LibreSpeedtest.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
 override NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.<Clone>$() -> NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings!
 override NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.Equals(object? obj) -> bool
@@ -439,13 +405,13 @@ static NetPace.Core.Settings.UploadTestSettings.operator !=(NetPace.Core.Setting
 static NetPace.Core.Settings.UploadTestSettings.operator ==(NetPace.Core.Settings.UploadTestSettings? left, NetPace.Core.Settings.UploadTestSettings? right) -> bool
 static NetPace.Core.SpeedTestExtensions.GetBitsPerSecond(this NetPace.Core.SpeedTestResult! result) -> long
 static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> string!
-static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale = NetPace.Core.SpeedScale.Auto) -> string!
+static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> string!
 static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> string!
-static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale = NetPace.Core.SpeedScale.Auto) -> string!
+static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> string!
 static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> (string! speed, string! unit)
-static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale = NetPace.Core.SpeedScale.Auto) -> (string! speed, string! unit)
+static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> (string! speed, string! unit)
 static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> (string! speed, string! unit)
-static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale = NetPace.Core.SpeedScale.Auto) -> (string! speed, string! unit)
+static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> (string! speed, string! unit)
 static NetPace.Core.SpeedTestProgress.operator !=(NetPace.Core.SpeedTestProgress? left, NetPace.Core.SpeedTestProgress? right) -> bool
 static NetPace.Core.SpeedTestProgress.operator ==(NetPace.Core.SpeedTestProgress? left, NetPace.Core.SpeedTestProgress? right) -> bool
 static NetPace.Core.SpeedTestResult.operator !=(NetPace.Core.SpeedTestResult? left, NetPace.Core.SpeedTestResult? right) -> bool

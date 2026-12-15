@@ -3,7 +3,7 @@ namespace NetPace.Core.Clients.Ookla;
 /// <summary>
 /// Represents an Ookla Speedtest server with geographical and network information.
 /// </summary>
-public sealed class OoklaServer : IServer
+internal sealed class OoklaServer : IServer
 {
     /// <summary>
     /// Gets or sets Ookla's unique identifier for this server. Every server read from Ookla's list

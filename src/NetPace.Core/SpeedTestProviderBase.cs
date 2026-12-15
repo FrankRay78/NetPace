@@ -88,7 +88,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         }
 
         ownsHttpClient = httpClientOverride is null;
-        httpClient = httpClientOverride ?? CreateHttpClient(ownedHandlerOverride ?? CreateHandler(settings.UseProxy, settings.ProxyAddress, settings.ProxyCredential, settings.LocalIPAddress));
+        httpClient = httpClientOverride ?? CreateHttpClient(ownedHandlerOverride ?? CreateHandler(settings.LocalIPAddress));
         delayProvider = delayProviderOverride ?? new DelayProvider();
         timeProvider = timeProviderOverride ?? TimeProvider.System;
     }
@@ -1567,20 +1567,16 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
     private protected (DateTime StartedAt, long StartTimestamp) StartRequest() =>
         (timeProvider.GetLocalNow().DateTime, timeProvider.GetTimestamp());
 
-    private static HttpMessageHandler CreateHandler(bool useProxy, Uri? proxyAddress, NetworkCredential? proxyCredential, IPAddress? localAddress)
+    private static HttpMessageHandler CreateHandler(IPAddress? localAddress)
     {
-        var proxy = useProxy && proxyAddress != null
-            ? new WebProxy { Address = proxyAddress, Credentials = proxyCredential }
-            : null;
-
+        // Neither handler uses a proxy, not even the system's: a caller who needs one supplies a client.
         // HttpClientHandler offers no say in how a connection is opened, so a chosen local address
         // needs the sockets handler underneath it.
         return localAddress is null
-            ? new HttpClientHandler { Proxy = proxy, UseProxy = proxy is not null }
+            ? new HttpClientHandler { UseProxy = false }
             : new SocketsHttpHandler
             {
-                Proxy = proxy,
-                UseProxy = proxy is not null,
+                UseProxy = false,
                 ConnectCallback = (context, cancellationToken) => LocalIPAddressBinding.ConnectAsync(localAddress, context.DnsEndPoint, cancellationToken)
             };
     }

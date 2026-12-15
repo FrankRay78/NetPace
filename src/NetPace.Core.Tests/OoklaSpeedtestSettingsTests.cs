@@ -65,10 +65,10 @@ public sealed partial class OoklaSpeedtestSettingsTests
         // SCENARIO: `with` expression composes cleanly on profile-built record
 
         // Given
-        var s = new OoklaSpeedtestSettings(Profile.Mega) with { UseProxy = true };
+        var s = new OoklaSpeedtestSettings(Profile.Mega) with { LatencyTest = new() { LatencyTestIterations = 3 } };
 
         // Then
-        s.UseProxy.ShouldBeTrue();
+        s.LatencyTest.LatencyTestIterations.ShouldBe(3);
 
         // Mega's per-request shape is preserved.
         s.DownloadSizes.ShouldContain(5000);

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using NetPace.Core.Clients.Ookla;
 
 namespace NetPace.Console.Tests;
 
@@ -20,8 +19,8 @@ public sealed partial class NetPaceConsoleTests
         /// </summary>
         private static readonly IServer[] nearby =
         [
-            new OoklaServer { Id = 1111, Location = "Nearby Town", Sponsor = "Nearby Networks", Url = NearbyUrl },
-            new OoklaServer { Id = 1234, Location = "Named City", Sponsor = "Named Fibre", Url = NamedUrl },
+            new Server { Id = 1111, Location = "Nearby Town", Sponsor = "Nearby Networks", Url = NearbyUrl },
+            new Server { Id = 1234, Location = "Named City", Sponsor = "Named Fibre", Url = NamedUrl },
         ];
 
         /// <summary>
