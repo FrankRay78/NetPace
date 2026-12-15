@@ -133,7 +133,7 @@ Each URL carries its architecture explicitly, so the submission never depends on
 
 Two things must exist before the automation can run. Both are one-time; neither repeats per release. There is no fork to create — `wingetcreate` forks `microsoft/winget-pkgs` to the token owner's account itself on first submission, and pushes its branch there.
 
-1. **A repository secret `WINGET_PKGS_TOKEN`** holding a GitHub personal access token with the `public_repo` scope, owned by the maintainer. It must be a **classic** token; `wingetcreate` does not support fine-grained tokens, which is not something the workflow can detect — the secret is present, so the run proceeds and fails later at the submit step. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before downloading or submitting anything, rather than skipping — a skip would report a release as published to winget when nothing was sent.
+1. **A repository secret `WINGET_PKGS_TOKEN`** holding a GitHub personal access token with the `public_repo` and `workflow` scopes, owned by the maintainer. `workflow` is there because `wingetcreate` syncs the fork with `microsoft/winget-pkgs` before it submits, and GitHub refuses a token without that scope when the sync brings in changes to upstream's own workflow files. It must be a **classic** token; `wingetcreate` does not support fine-grained tokens, which is not something the workflow can detect — the secret is present, so the run proceeds and fails later at the submit step. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before downloading or submitting anything, rather than skipping — a skip would report a release as published to winget when nothing was sent.
 2. **The first manifest, submitted by hand.** `wingetcreate update` can only move an existing manifest forward; it cannot create one. Run `wingetcreate new` interactively on a Windows machine against both Windows AOT archive URLs of a published release and answer the nested-installer prompts with the values in *winget package* above. When asked whether to modify the optional default-locale fields, answer yes and set `Moniker: netpace` and `PrivacyUrl` (*winget package* above) — neither is among the installer prompts, and a manifest submitted without them carries neither into every later release. Then submit. Once that pull request is merged, every subsequent release is automated.
 
 ### If a submission fails or is rejected
@@ -141,6 +141,12 @@ Two things must exist before the automation can run. Both are one-time; neither 
 A failed submission **raises a GitHub issue** titled `winget submission failed for <version>`, linking the run. This exists because a `workflow_run`-triggered failure emails nobody: the run goes red in the Actions tab and otherwise passes silently. Treat the issue as the signal that `winget upgrade` will not reach that release.
 
 To retry, run the **Submit winget Package** workflow manually from the Actions tab and give it the version to submit. It takes the same path as the automatic run, so a transient failure usually clears on a second attempt.
+
+One failure does not clear by retrying: `The forked repository could not be synced with the upstream commits`. Check that the token has the `workflow` scope (*One-off setup* above), which can be added to a classic token without changing its value. Then sync the fork by hand, from a `gh` login that has the scope too, and retry:
+
+```bash
+gh repo sync <token-owner>/winget-pkgs --source microsoft/winget-pkgs --branch master
+```
 
 A rejection is different from a failure: the pull request was opened and the moderators declined it, so no issue is raised here and the feedback is on the pull request in `microsoft/winget-pkgs`. Address it there — amend the pull request rather than re-running the workflow, since a fresh submission for the same version collides with the open one. The exception is a manifest-schema change, which amending cannot fix: close the rejected pull request first, then re-run the workflow, which picks up a newer `wingetcreate`. The other common cause is a validation failure against the installer itself; NetPace's Windows binaries are not code-signed, which is accepted by the community repository but can surface as a SmartScreen warning for users.
 
