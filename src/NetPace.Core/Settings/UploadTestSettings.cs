@@ -31,7 +31,8 @@ public sealed record UploadTestSettings
     public int UploadSizeIterations { get; init; } = 10;
 
     /// <summary>
-    /// The number of parallel tasks used to upload test data concurrently.
+    /// The number of parallel tasks used to upload test data concurrently. It must be at least 1:
+    /// an upload test run with fewer throws <see cref="ArgumentOutOfRangeException"/>.
     /// </summary>
     public int UploadParallelTasks { get; init; } = 8;
 

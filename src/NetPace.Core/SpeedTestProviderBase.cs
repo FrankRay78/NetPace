@@ -731,6 +731,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         ArgumentNullException.ThrowIfNull(server);
         ArgumentException.ThrowIfNullOrWhiteSpace(server.Url);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.DownloadTest.DownloadSizeMb, nameof(settings.DownloadTest.DownloadSizeMb));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.DownloadTest.DownloadParallelTasks, nameof(settings.DownloadTest.DownloadParallelTasks));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.LatencyTest.LoadedLatencyIntervalMilliseconds, nameof(settings.LatencyTest.LoadedLatencyIntervalMilliseconds));
 
         var downloadUrls = DownloadRequestUrls(server.Url);
@@ -799,6 +800,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         ArgumentNullException.ThrowIfNull(server);
         ArgumentException.ThrowIfNullOrWhiteSpace(server.Url);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.UploadTest.UploadSizeMb, nameof(settings.UploadTest.UploadSizeMb));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.UploadTest.UploadParallelTasks, nameof(settings.UploadTest.UploadParallelTasks));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.LatencyTest.LoadedLatencyIntervalMilliseconds, nameof(settings.LatencyTest.LoadedLatencyIntervalMilliseconds));
 
         // Generate upload sizes (in bytes) rather than allocating large buffers up-front.

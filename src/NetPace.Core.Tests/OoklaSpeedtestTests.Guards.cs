@@ -504,6 +504,75 @@ public sealed partial class OoklaSpeedtestTests
             Assert.Equal("UploadSizeMb", exception.ParamName);
         }
 
+        // SCENARIO: Zero parallel tasks is refused
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(-100)]
+        public async Task GetDownloadSpeedAsync_DownloadParallelTasks_ZeroOrNegative_ThrowsArgumentOutOfRangeException(int parallelTasks)
+        {
+            // Given a provider configured with a download parallel task count that cannot run anything
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings { DownloadTest = new() { DownloadParallelTasks = parallelTasks } };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When a download is run, then it fails at once rather than hanging
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+                () => speedtest.GetDownloadSpeedAsync(server).WaitAsync(TimeSpan.FromSeconds(30)));
+
+            // Then it is rejected by name, and no request is sent.
+            Assert.Equal(nameof(DownloadTestSettings.DownloadParallelTasks), exception.ParamName);
+            Assert.Equal(0, handler.Requests);
+        }
+
+        // SCENARIO: Zero parallel tasks is refused
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(-100)]
+        public async Task GetUploadSpeedAsync_UploadParallelTasks_ZeroOrNegative_ThrowsArgumentOutOfRangeException(int parallelTasks)
+        {
+            // Given a provider configured with an upload parallel task count that cannot run anything
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings { UploadTest = new() { UploadParallelTasks = parallelTasks } };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When an upload is run, then it fails at once rather than hanging
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+                () => speedtest.GetUploadSpeedAsync(server).WaitAsync(TimeSpan.FromSeconds(30)));
+
+            // Then it is rejected by name, and no request is sent.
+            Assert.Equal(nameof(UploadTestSettings.UploadParallelTasks), exception.ParamName);
+            Assert.Equal(0, handler.Requests);
+        }
+
+        // SCENARIO: Zero parallel tasks is refused
+        [Fact]
+        public async Task GetDownloadSpeedAsync_UploadParallelTasksZero_StillRunsTheDownload()
+        {
+            // Given only the upload count is bad, so a bad upload count stops only uploads
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings
+            {
+                DownloadTest = new() { DownloadParallelTasks = 1, DownloadSizeMb = 1 },
+                UploadTest = new() { UploadParallelTasks = 0 },
+            };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
+
+            // When a download is run
+            var result = await speedtest.GetDownloadSpeedAsync(server).WaitAsync(TimeSpan.FromSeconds(30));
+
+            // Then it is not refused
+            Assert.NotNull(result);
+            Assert.True(handler.Requests > 0);
+        }
+
         /// <summary>
         /// Counts the requests that reach it, so a guard can be shown to reject before any is sent.
         /// </summary>
