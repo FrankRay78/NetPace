@@ -14,7 +14,7 @@ public sealed partial class NetPaceConsoleTests
         private const string NamedUrl = "http://named.example/upload.php";
 
         /// <summary>
-        /// A nearby list of two Ookla servers. Screening takes the first it is offered, so a run
+        /// A nearby list of two servers. Screening takes the first it is offered, so a run
         /// that measures 1234 can only have been given it by ID.
         /// </summary>
         private static readonly IServer[] nearby =

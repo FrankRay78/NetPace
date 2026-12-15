@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -39,8 +39,8 @@
     <InternalsVisibleTo Include="NetPace.Core.Tests" />
   </ItemGroup>
 
-  <!-- Build-only: lists every public member in PublicAPI.Shipped.txt and fails the build when the
-       surface and the list disagree. PrivateAssets keeps it off consumers' dependency graph. -->
+  <!-- Build-only: fails the build when the public surface and PublicAPI.Shipped.txt disagree.
+       PrivateAssets keeps it off consumers' dependency graph. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0">
       <PrivateAssets>all</PrivateAssets>

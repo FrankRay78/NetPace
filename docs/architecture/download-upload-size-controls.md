@@ -1,7 +1,7 @@
 # Ookla Download and Upload Sizing — Reference
 
 **Status:** Reference (current as-is behaviour)
-**Last reviewed:** 2026-04-29
+**Last reviewed:** 2026-12-15
 **Source files:** [`NetPace.Core/SpeedTestProviderBase.cs`](../../src/NetPace.Core/SpeedTestProviderBase.cs), [`NetPace.Core/Settings/`](../../src/NetPace.Core/Settings/), [`NetPace.Core/Clients/Ookla/`](../../src/NetPace.Core/Clients/Ookla/), [`NetPace.Console/Program.cs`](../../src/NetPace.Console/Program.cs)
 
 Documents how `OoklaSpeedtest` decides the size, count, and parallelism of the HTTP requests it issues during a download and upload test, and which of those knobs are currently reachable from the command line.

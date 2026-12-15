@@ -1,4 +1,3 @@
-
 namespace NetPace.Core.Clients.Testing;
 
 /// <summary>

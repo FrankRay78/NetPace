@@ -14,7 +14,7 @@
 
 - `OoklaServer` internal as a whole. Rejected: keeping `Country` and `Host` public, because without them it offers nothing `Server` does not.
 - Proxy settings deleted. Rejected: making them internal, because nothing but the library's own tests set them. A consumer supplies an `HttpClient` with a proxy. The client the library creates still ignores the system proxy.
-- Zero parallel tasks refused when the test starts. Rejected: at construction, so a bad upload count stops only uploads.
+- Zero parallel tasks refused when the test starts. Rejected: at construction, because then a bad upload count would also stop downloads.
 - RS0026 and RS0027 switched off. Rejected: collapsing the `CancellationToken` overloads, which the issue leaves out of scope.
 
 **Date:** 2026-12-15

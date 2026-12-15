@@ -48,7 +48,7 @@ Speeds support SI (1000-based) and IEC (1024-based) unit systems, in bits or byt
 - Results are immutable records of raw measurements (`SpeedTestResult { BytesProcessed, ElapsedMilliseconds, RequestsSucceeded, RequestsFailed }`). Formatting lives in extensions, not on the record:
   ```csharp
   // src/NetPace.Core/SpeedTestExtensions.cs
-  public static string GetSpeedString(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale = SpeedScale.Auto)
+  public static string GetSpeedString(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale)
   ```
 - Provider configuration is a settings record passed to the constructor, not per-call parameters: `new OoklaSpeedtest(new OoklaSpeedtestSettings(Profile.Small))`. Override single fields with `with`.
 

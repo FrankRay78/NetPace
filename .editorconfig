@@ -195,8 +195,7 @@ csharp_preserve_single_line_statements = true
 dotnet_diagnostic.RS0037.severity = none
 
 # RS0026 and RS0027 warn against public overloads that each take an optional parameter, which
-# ISpeedTestService's CancellationToken overloads all do. That shape is part of the surface being
-# listed, not a fault in it, and NetPace.Core's PublicAPI.Shipped.txt is what shows a change to it.
+# ISpeedTestService's CancellationToken overloads do. That shape is part of the listed surface.
 dotnet_diagnostic.RS0026.severity = none
 dotnet_diagnostic.RS0027.severity = none
 csharp_using_directive_placement = outside_namespace:silent

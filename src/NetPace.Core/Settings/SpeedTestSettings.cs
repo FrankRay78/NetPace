@@ -62,9 +62,9 @@ public abstract record SpeedTestSettings
     /// </para>
     /// <para>
     /// It configures the HTTP client the provider creates, so it cannot be combined with one the
-    /// caller supplies: bind that client's own handler instead. The same goes for a proxy. The
-    /// client the provider creates connects directly, so a caller who needs a proxy supplies an
-    /// <see cref="HttpClient"/> configured with one.
+    /// caller supplies: bind that client's own handler instead. The client the provider creates
+    /// never uses a proxy, not even the system's, so a caller who needs one supplies an
+    /// <see cref="HttpClient"/> configured with it.
     /// </para>
     /// </remarks>
     public IPAddress? LocalIPAddress { get; init; }

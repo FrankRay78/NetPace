@@ -1,6 +1,7 @@
 using System.Net;
 using NetPace.Core.Clients.LibreSpeed;
 using NetPace.Core.Clients.Ookla;
+using NetPace.Core.Settings;
 using RichardSzalay.MockHttp;
 using Shouldly;
 
@@ -574,7 +575,7 @@ public sealed class LibreSpeedtestTests
             () => (download ? speedtest.GetDownloadSpeedAsync(server) : speedtest.GetUploadSpeedAsync(server)).WaitAsync(TimeSpan.FromSeconds(30)));
 
         // Then it is rejected by name
-        Assert.Equal(download ? "DownloadParallelTasks" : "UploadParallelTasks", exception.ParamName);
+        Assert.Equal(download ? nameof(DownloadTestSettings.DownloadParallelTasks) : nameof(UploadTestSettings.UploadParallelTasks), exception.ParamName);
     }
 
     /// <summary>
