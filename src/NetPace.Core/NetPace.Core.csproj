@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -37,6 +37,17 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="NetPace.Core.Tests" />
+  </ItemGroup>
+
+  <!-- Build-only: lists every public member in PublicAPI.Shipped.txt and fails the build when the
+       surface and the list disagree. PrivateAssets keeps it off consumers' dependency graph. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
   </ItemGroup>
 
   <!-- Explicitly include embedded package files not in csproj folder -->

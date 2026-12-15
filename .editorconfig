@@ -193,6 +193,12 @@ csharp_preserve_single_line_statements = true
 
 # warning RS0037: PublicAPI.txt is missing '#nullable enable'
 dotnet_diagnostic.RS0037.severity = none
+
+# RS0026 and RS0027 warn against public overloads that each take an optional parameter, which
+# ISpeedTestService's CancellationToken overloads all do. That shape is part of the surface being
+# listed, not a fault in it, and NetPace.Core's PublicAPI.Shipped.txt is what shows a change to it.
+dotnet_diagnostic.RS0026.severity = none
+dotnet_diagnostic.RS0027.severity = none
 csharp_using_directive_placement = outside_namespace:silent
 csharp_prefer_simple_using_statement = true:suggestion
 csharp_style_prefer_method_group_conversion = true:silent
