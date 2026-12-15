@@ -17,7 +17,7 @@ OoklaSpeedtestSettings : SpeedTestSettings
 │   ├── LatencyTest     : LatencyTestSettings
 │   ├── DownloadTest    : DownloadTestSettings   (DownloadSizeMb, DownloadParallelTasks)
 │   ├── UploadTest      : UploadTestSettings
-│   └── Proxy*          (UseProxy, ProxyAddress, ProxyCredential)
+│   └── LocalIPAddress  : IPAddress?
 └── (Ookla's own)
     ├── DownloadSizes          : int[]
     ├── DownloadSizeIterations : int
@@ -36,7 +36,7 @@ Defaults below are the values supplied by `new OoklaSpeedtestSettings()` (which 
 | ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------- |
 | `DownloadSizes`          | `[1500, 2000, 3000, 3500, 4000]` | Pixel sizes used to build URLs of the form `random{N}x{N}.jpg`. Bigger N → bigger file. The default is the larger half of the historic ten-element Ookla Flash-client array (see §2.1). On `OoklaSpeedtestSettings`. |
 | `DownloadSizeIterations` | `2`                              | How many times each size is requested (URL gets a `?r={i}` cache-buster). On `OoklaSpeedtestSettings`. |
-| `DownloadParallelTasks`  | `4`                              | Concurrent HTTP GETs. On `DownloadTest`.                                               |
+| `DownloadParallelTasks`  | `4`                              | Concurrent HTTP GETs. On `DownloadTest`. At least 1.                                   |
 | `DownloadSizeMb`         | `100`                            | Total-byte budget cap in IEC MiB. The download loop terminates once the bytes returned by successful requests reach this threshold (§2.3). Default sentinel for a bare record is `int.MaxValue` (no cap). On `DownloadTest`. |
 
 Total candidate requests = `DownloadSizes.Length × DownloadSizeIterations` (Medium default = 5 × 2 = **10**).
@@ -52,7 +52,7 @@ Defaults below are the values supplied by `new OoklaSpeedtestSettings()` (Medium
 | `UploadSizeIncrementKb` | `200`                    | Step size between successive increments, in KB (binary, ×1024).                      |
 | `UploadIncrements`      | `6`                      | Number of increments (200 KB, 400 KB, 600 KB, 800 KB, 1 MB, 1.2 MB).                 |
 | `UploadSizeIterations`  | `5`                      | How many times each increment is repeated.                                           |
-| `UploadParallelTasks`   | `4`                      | Concurrent HTTP POSTs.                                                               |
+| `UploadParallelTasks`   | `4`                      | Concurrent HTTP POSTs. At least 1.                                                   |
 | `UploadSizeMb`          | `25`                     | Total-byte budget cap in IEC MiB. Default sentinel for a bare record is `int.MaxValue` (no cap). |
 
 Total candidate requests = `UploadIncrements × UploadSizeIterations` (Medium default = 6 × 5 = **30**).
