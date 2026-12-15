@@ -519,6 +519,28 @@ What can go wrong:
 
 ---
 
+## Checking a vehicle's link before it sets off
+
+A drone, rover or boat that sends video and telemetry over cellular or satellite depends on its upload. Run NetPace on the vehicle's onboard computer, such as a Raspberry Pi, for a go or no-go answer before it leaves:
+
+```bash
+netpace --provider librespeed --server-url http://ground-station:8081/ --profile medium --no-download --min-upload 5Mbps --max-latency 150ms
+```
+
+Replace `ground-station` with your own server's name or address, and set the targets to what your video and telemetry need. Exit code `0` means go, `3` means a target was missed, and anything else means the check itself did not work ([Exit codes](#exit-codes)).
+
+> [!WARNING]\
+> **Run this only while the vehicle is stationary and safe.** The test fills the link on purpose, which can delay or cut off control and telemetry sharing it.
+
+- **Test to where the traffic goes.** Put the [LibreSpeed server](#running-your-own-test-server) on the ground station, or on the relay server the video passes through. A public server near the vehicle measures a different path. A server on a public address is open to anyone who can reach it, so limit it with a firewall or stop it when you finish.
+- **Data.** Each run uploads about 20 MiB. A smaller profile can fail a healthy link ([Checking the line against a target](#checking-the-line-against-a-target)).
+- **Latency under load.** `--max-latency` checks the idle latency only. Compare it with the latency shown for the upload, which is closer to what video meets on a busy link.
+- **More than one connection.** If the computer also has Wi-Fi, see [Testing over a chosen connection](#testing-over-a-chosen-connection).
+
+A pass describes the link where and when you tested it. It does not promise coverage along the route or at altitude, and NetPace does not measure packet loss.
+
+---
+
 ## Running your own test server
 
 NetPace has a Docker Compose setup for each kind of server it can test against. Run one or both on a machine that stays on, such as a home server, and test against it from the other machines on your network.
@@ -683,7 +705,7 @@ The figures count the download and upload transfers alone. Choosing a server and
 
 Decision guide:
 
-- Cellular or metered IoT? → `--profile small` (or `tiny` for the most miserly plans).
+- Cellular or metered IoT? → `--profile small` (or `tiny` for the most miserly plans, where a speed that reads low is acceptable; see [Checking the line against a target](#checking-the-line-against-a-target)).
 - Most users / home broadband? → no flag needed (`medium` default).
 - Gigabit fibre or business link? → `--profile large`.
 - 10 Gbps inter-DC saturation? → `--profile mega`.
@@ -990,6 +1012,8 @@ A target is missed when the figure is below a minimum or above a maximum. A figu
 So a cron line or a systemd timer can act on the exit code with no wrapper script: `0` means the line met every target, `3` means it fell short, and `1` still means NetPace itself did not work. An operational fault (`1`) or a `--fail-on` trigger (`4`) is reported ahead of a missed target, whatever the targets say.
 
 A target answers one question about one run, so it is refused, before any test runs, alongside `--loop` or `--count` above 1, and alongside the `--no-` switch for its own test. Schedule repeated checks with cron, a systemd timer or Windows Task Scheduler. A value with no unit, an unrecognised unit, or a value that is not positive is refused the same way, with a workable example. Pressing Ctrl+C writes no target lines and exits `0`, as it does today.
+
+Give a speed target enough data to be judged on. The less a run moves, the further short of the line's speed it reads, most of all over a long round trip such as cellular or satellite. `--profile tiny` reads so low that a healthy line can miss a target it meets, so do not set a speed target with it, and `small` can fall short on a faster line. Where data is limited and only the upload matters, `--profile medium --no-download` tests it properly for about 20 MiB a run.
 
 Targets are not marked in CSV or JSON output: both carry the plain figures, and a script reading them compares the numbers itself.
 
