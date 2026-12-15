@@ -258,7 +258,9 @@ jobs:
           set -euo pipefail
           archive_stem="netpace-${{ steps.get_version.outputs.version }}-${{ matrix.runtime }}${{ steps.deployment_flags.outputs.suffix }}"
           if [[ "${{ matrix.runtime }}" == win-* ]]; then
-            listing=$(unzip -Z1 "${archive_stem}.zip")
+            # 7z rather than unzip, which the Windows runner images do not reliably carry. 7z.exe ends its lines
+            # with CRLF, so the carriage return has to go before the name is compared.
+            listing=$(7z l -ba -slt "${archive_stem}.zip" | tr -d '\r' | sed -n 's/^Path = //p')
           else
             listing=$(tar -tzf "${archive_stem}.tar.gz")
           fi
@@ -279,7 +281,7 @@ jobs:
             exit 1
           fi
 
-      # shell: bash forces Git Bash on the Windows runners so the unzip/tar branching reuses one script across all AOT entries.
+      # shell: bash forces Git Bash on the Windows runners so the 7z/tar branching reuses one script across all AOT entries.
       - name: Smoke test (AOT only)
         if: matrix.deployment == 'aot'
         shell: bash
@@ -305,7 +307,7 @@ jobs:
               sh -c './netpace --version && ./netpace --help'
           elif [[ "${{ matrix.runtime }}" == win-* ]]; then
             archive="netpace-${{ steps.get_version.outputs.version }}-${{ matrix.runtime }}-aot.zip"
-            unzip -q "$archive" -d "$smoke_dir"
+            7z x "$archive" -o"$(cygpath -w "$smoke_dir")"
             cd "$smoke_dir"
             ./netpace.exe --version
             ./netpace.exe --help
