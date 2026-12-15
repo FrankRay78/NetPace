@@ -524,10 +524,10 @@ What can go wrong:
 A drone, rover or boat that sends video and telemetry over cellular or satellite depends on its upload. Run NetPace on the vehicle's onboard computer, such as a Raspberry Pi, for a go or no-go answer before it leaves:
 
 ```bash
-netpace --provider librespeed --server-url http://203.0.113.10:8081/ --profile medium --no-download --min-upload 5Mbps --max-latency 150ms
+netpace --provider librespeed --server-url http://ground-station:8081/ --profile medium --no-download --min-upload 5Mbps --max-latency 150ms
 ```
 
-Replace the address with your own server's, and set the targets to what your video and telemetry need. Exit code `0` means go, `3` means a target was missed, and anything else means the check itself did not work ([Exit codes](#exit-codes)).
+Replace `ground-station` with your own server's name or address, and set the targets to what your video and telemetry need. Exit code `0` means go, `3` means a target was missed, and anything else means the check itself did not work ([Exit codes](#exit-codes)).
 
 > [!WARNING]\
 > **Run this only while the vehicle is stationary and safe.** The test fills the link on purpose, which can delay or cut off control and telemetry sharing it.
