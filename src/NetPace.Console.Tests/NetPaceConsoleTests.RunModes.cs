@@ -426,23 +426,29 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Theory]
-        [InlineData("0")]
-        [InlineData("-1")]
-        public async Task A_Count_Below_One_Performs_One_Test(string count)
+        [InlineData("0", "zero")]
+        [InlineData("-1", "negative")]
+        [InlineData("-3", "further-below-zero")]
+        [InlineData("2.5", "fraction")]
+        [InlineData("lots", "words")]
+        [InlineData("+2", "signed")]
+        [InlineData("2147483648", "past-the-largest")]
+        public async Task A_Count_The_Run_Cannot_Use_Is_Refused_Before_Any_Test_Runs(string count, string caseName)
         {
-            // A count below one is floored rather than rejected, because --count carries no
-            // validator. -1 is the value that matters: it is what the run block uses internally for
-            // a run with no end of its own, so a count reaching that far unfloored would loop for
-            // ever rather than running once.
+            // SCENARIO: A count below 1 is refused
 
-            // Given a run asked for this many tests.
-            // When it runs.
-            var (result, pausesTaken) = await RunCountedAsync(count);
+            // Given
+            var (host, serviceCalls) = HostRecordingMeasurements();
 
-            // Then it performed one test, paused for no later one, and succeeded.
-            Assert.Equal(0, result.ExitCode);
-            Assert.Equal(1, Occurrences(result.Output, ResultLine));
-            Assert.Equal(0, pausesTaken);
+            // When
+            var result = await host.RunAsync(["--count", count]);
+
+            // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Empty(result.Output);
+
+            await Verify(result.ErrorOutput).UseTextForParameters(caseName);
         }
 
         [Fact]

@@ -64,13 +64,13 @@ public sealed record JsonResult
     /// Gets the number of download requests that succeeded, or <see langword="null"/> when the
     /// download test was not run.
     /// </summary>
-    public int? DownloadSucceeded { get; init; }
+    public int? DownloadSuccessCount { get; init; }
 
     /// <summary>
     /// Gets the number of download requests that failed, or <see langword="null"/> when the
     /// download test was not run.
     /// </summary>
-    public int? DownloadFailed { get; init; }
+    public int? DownloadFailureCount { get; init; }
 
     /// <summary>
     /// Gets the number of bytes the download's own requests moved, whatever became of the request,
@@ -117,13 +117,13 @@ public sealed record JsonResult
     /// Gets the number of upload requests that succeeded, or <see langword="null"/> when the upload
     /// test was not run.
     /// </summary>
-    public int? UploadSucceeded { get; init; }
+    public int? UploadSuccessCount { get; init; }
 
     /// <summary>
     /// Gets the number of upload requests that failed, or <see langword="null"/> when the upload
     /// test was not run.
     /// </summary>
-    public int? UploadFailed { get; init; }
+    public int? UploadFailureCount { get; init; }
 
     /// <summary>
     /// Gets the bytes the upload sent on the same terms, a ceiling because a closed connection's

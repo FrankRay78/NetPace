@@ -83,8 +83,8 @@ public sealed partial class NetPaceConsoleTests
                 "--server-url", LibreSpeedUrl,
                 "--profile", "large",
                 "--connections", "2",
-                "--downloadsize", "7",
-                "--uploadsize", "3",
+                "--download-size", "7",
+                "--upload-size", "3",
             ]);
 
             // Then each one lands on the LibreSpeed settings exactly as it does on Ookla's.

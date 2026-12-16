@@ -83,7 +83,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--profile", "large", "--connections", "2", "--downloadsize", "200", "--uploadsize", "60"]);
+            var result = await host.RunAsync(["--profile", "large", "--connections", "2", "--download-size", "200", "--upload-size", "60"]);
 
             // Then the connection count and the user's own caps all survive together, so an override
             // that rebuilt the test settings instead of amending them would be caught.

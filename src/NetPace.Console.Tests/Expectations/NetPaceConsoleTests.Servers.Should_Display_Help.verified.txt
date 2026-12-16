@@ -13,7 +13,7 @@ USAGE:
 OPTIONS:
     -h, --help               Prints help information.
     -l, --latency            Include server latency in the results.
-    -f, --fastest            Show the fastest server details, selected by lowest latency.
+        --fastest            Show the fastest server details, selected by lowest latency.
         --local-ipaddress    Connect from this IP address, one of this machine's own, to use one uplink of several.
                              The host still decides the route, and name lookups are not made from this address.
 

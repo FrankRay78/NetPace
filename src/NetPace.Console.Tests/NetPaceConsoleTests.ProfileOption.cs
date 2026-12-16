@@ -107,14 +107,14 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task DownloadSizeOverride_PreservesProfileShape_OnTiny()
         {
-            // SCENARIO: --downloadsize overrides only the cap, profile shape is preserved
+            // SCENARIO: --download-size overrides only the cap, profile shape is preserved
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "tiny", "--downloadsize", "5" });
+            var result = await host.RunAsync(new[] { "--profile", "tiny", "--download-size", "5" });
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -128,14 +128,14 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task UploadSizeOverride_PreservesProfileShape_OnSmall()
         {
-            // SCENARIO: --uploadsize overrides only the upload cap
+            // SCENARIO: --upload-size overrides only the upload cap
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "small", "--uploadsize", "1" });
+            var result = await host.RunAsync(new[] { "--profile", "small", "--upload-size", "1" });
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -161,7 +161,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "tiny", "--downloadsize", "5000" });
+            var result = await host.RunAsync(new[] { "--profile", "tiny", "--download-size", "5000" });
 
             // Then
             Assert.Equal(0, result.ExitCode);

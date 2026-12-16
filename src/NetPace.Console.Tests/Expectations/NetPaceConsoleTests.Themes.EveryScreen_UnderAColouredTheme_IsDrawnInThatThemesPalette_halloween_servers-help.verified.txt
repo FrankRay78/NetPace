@@ -13,7 +13,7 @@ Show the nearest speed test servers.
 \e[1;38;5;166mOPTIONS:\e[0m
     \e[38;5;104m-h, --help\e[0m               Prints help information.
     \e[38;5;104m-l, --latency\e[0m            Include server latency in the results.
-    \e[38;5;104m-f, --fastest\e[0m            Show the fastest server details, selected by lowest
+    \e[38;5;104m    --fastest\e[0m            Show the fastest server details, selected by lowest
                              latency.
     \e[38;5;104m    --local-ipaddress\e[0m    Connect from this IP address, one of this machine's
                              own, to use one uplink of several.

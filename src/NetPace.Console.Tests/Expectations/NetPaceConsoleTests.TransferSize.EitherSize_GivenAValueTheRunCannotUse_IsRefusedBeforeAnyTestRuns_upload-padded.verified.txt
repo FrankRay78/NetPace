@@ -1,1 +1,1 @@
-﻿Error: --uploadsize must be a whole number of 1 or more, but was ' 1'.
+﻿Error: --upload-size must be a whole number of 1 or more, but was ' 1'.

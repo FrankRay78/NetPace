@@ -66,7 +66,8 @@ public static class Program
         var countOption = new Option<int>("--count")
         {
             Description = "Stop speed testing after this many times.",
-            DefaultValueFactory = _ => 1
+            DefaultValueFactory = _ => 1,
+            CustomParser = result => WholeNumberOption.Parse(result, "--count", largest: int.MaxValue)
         };
 
         // Both durations are read by DurationOption rather than by TimeSpan's own conversion,
@@ -188,21 +189,24 @@ public static class Program
             CustomParser = result => OptionValues.Profiles.Parse(result, "--profile")
         };
 
-        // Both sizes are read by TransferSizeOption rather than by int's own conversion, which
-        // takes 0 and -1 without complaint and leaves NetPace.Core to refuse them mid-run.
-        var downloadSizeOption = new Option<int>("--downloadsize")
+        // Both sizes, like --count, are read by WholeNumberOption rather than by int's own
+        // conversion, which takes 0 and -1 without complaint.
+        var downloadSizeOption = new Option<int>("--download-size")
         {
             Description = "Stop the download test after this many megabytes (IEC MiB).",
             DefaultValueFactory = _ => int.MaxValue,
-            CustomParser = result => TransferSizeOption.Parse(result, "--downloadsize")
+            CustomParser = result => WholeNumberOption.Parse(result, "--download-size", WholeNumberOption.LargestTransferSize)
         };
 
-        var uploadSizeOption = new Option<int>("--uploadsize")
+        var uploadSizeOption = new Option<int>("--upload-size")
         {
             Description = "Stop the upload test after this many megabytes (IEC MiB).",
             DefaultValueFactory = _ => int.MaxValue,
-            CustomParser = result => TransferSizeOption.Parse(result, "--uploadsize")
+            CustomParser = result => WholeNumberOption.Parse(result, "--upload-size", WholeNumberOption.LargestTransferSize)
         };
+
+        var oldDownloadSizeOption = CreateRenamedOption("--downloadsize", downloadSizeOption.Name);
+        var oldUploadSizeOption = CreateRenamedOption("--uploadsize", uploadSizeOption.Name);
 
         // Taken as a string rather than an Option<int> so that every rejected value - zero, above
         // the ceiling, or not a whole number at all - lands on one message naming the valid range.
@@ -400,6 +404,8 @@ public static class Program
         command.Options.Add(profileOption);
         command.Options.Add(downloadSizeOption);
         command.Options.Add(uploadSizeOption);
+        command.Options.Add(oldDownloadSizeOption);
+        command.Options.Add(oldUploadSizeOption);
         command.Options.Add(connectionsOption);
         command.Options.Add(unitOption);
         command.Options.Add(unitScaleOption);
@@ -589,7 +595,7 @@ public static class Program
     /// Build the provider's <see cref="SpeedTestSettings"/> from the parsed CLI settings.
     /// <c>--provider</c> picks which record is built; everything after that is provider-neutral and
     /// is applied once, to the shared half of it. Profile sets per-request shape and cap defaults;
-    /// explicit --downloadsize / --uploadsize override only the cap via with-expressions, and
+    /// explicit --download-size / --upload-size override only the cap via with-expressions, and
     /// --connections overrides only the number of transfers each direction runs at once.
     /// <c>--simple</c> and <c>--minimal</c> additionally switch the under-load latency probes off,
     /// because neither format shows an under-load figure, and <c>--no-latency</c> does because it
@@ -691,6 +697,22 @@ public static class Program
         $"--connections must be a whole number from {MinimumConnections} to {MaximumConnections}, but was '{value}'.";
 
     /// <summary>
+    /// A renamed option's old spelling, kept registered and hidden so that a script still passing
+    /// it is told the new one. The value is optional, so that with one or without it the message
+    /// is the same.
+    /// </summary>
+    private static Option<string> CreateRenamedOption(string oldName, string newName)
+    {
+        var option = new Option<string>(oldName)
+        {
+            Arity = ArgumentArity.ZeroOrOne,
+            Hidden = true
+        };
+        option.Validators.Add(result => result.AddError($"{oldName} has been renamed to {newName}."));
+        return option;
+    }
+
+    /// <summary>
     /// Create the list servers command.
     /// </summary>
     private static Command CreateListServersCommand(IServiceProvider serviceProvider, Option<IPAddress?> localIPAddressOption, Theme theme)
@@ -708,7 +730,6 @@ public static class Program
         {
             Description = "Show the fastest server details, selected by lowest latency."
         };
-        fastestOption.Aliases.Add("-f");
 
         // Add options
         command.Options.Add(latencyOption);
@@ -899,6 +920,9 @@ public static class Program
         // out to watch it fire.
         services.AddSingleton<IRunTimeLimit>(_ => new RunTimeLimit());
 
+        // --test is a development switch, not part of the supported CLI: it prints made-up
+        // measurements, and may change or go in any release, before or after 1.0.
+        // docs/change-intent-records/2026-12-16-the-command-line-1-0-freezes.md
         if (args != null && args.Contains("--test"))
         {
             // Executes NetPace against stub service implementations.

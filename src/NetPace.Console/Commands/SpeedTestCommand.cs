@@ -126,9 +126,7 @@ public sealed class SpeedTestCommand(IAnsiConsole console, ErrorOutput errorOutp
         // times, or --loop until something stops it - differ in nothing below but this, so
         // every rule a run obeys is written once: what a failed test does, what --fail-on does,
         // what a cancellation does, which faults end the run, and when the pause happens.
-        // --count carries no validator, so a count below one arrives here and is floored at one
-        // test, which is also what keeps a user's -1 off the Unbounded sentinel.
-        int tests = settings.Loop ? Unbounded : Math.Max(settings.Count, 1);
+        int tests = settings.Loop ? Unbounded : settings.Count;
 
         // Whether any target the run was given went unmet. A target is refused alongside
         // --loop and a count above one, so this only ever answers for one test; it is carried

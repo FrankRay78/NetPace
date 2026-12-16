@@ -36,9 +36,8 @@ public sealed class CSVConsoleWriter : IConsoleWriter
         // each direction's four under-load figures after that direction's speed and request counts.
         // That placement moves every column from DownloadSpeedBitsPerSecond on, so while NetPace is
         // below 1.0.0 no column keeps a fixed position across releases — a script reading CSV reads
-        // by header name, and a user starts a new log after an upgrade that changes them. The
-        // identity and server columns follow, then any custom columns, which are per invocation, so
-        // only the built-in prefix keeps one shape across runs.
+        // by header name. The identity and server columns follow, then any custom columns, which
+        // are per invocation, so only the built-in prefix keeps one shape across runs.
         if (!headerWritten && !settings.NoCSVHeader)
         {
             string header = Record([
@@ -46,16 +45,16 @@ public sealed class CSVConsoleWriter : IConsoleWriter
                 "LatencyMilliseconds",
                 "JitterMilliseconds",
                 "DownloadSpeedBitsPerSecond",
-                "DownloadSucceeded",
-                "DownloadFailed",
+                "DownloadSuccessCount",
+                "DownloadFailureCount",
                 "DownloadBytesProcessed",
                 "DownloadLatencyMilliseconds",
                 "DownloadLowestLatencyMilliseconds",
                 "DownloadHighestLatencyMilliseconds",
                 "DownloadJitterMilliseconds",
                 "UploadSpeedBitsPerSecond",
-                "UploadSucceeded",
-                "UploadFailed",
+                "UploadSuccessCount",
+                "UploadFailureCount",
                 "UploadBytesProcessed",
                 "UploadLatencyMilliseconds",
                 "UploadLowestLatencyMilliseconds",

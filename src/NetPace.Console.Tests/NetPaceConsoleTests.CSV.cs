@@ -384,8 +384,8 @@ public sealed partial class NetPaceConsoleTests
             // And the row has a cell for every column, with the skipped test's cells left empty.
             Assert.Equal(skippedRecords[0].Length, skippedRecords[1].Length);
             Assert.Equal(string.Empty, CsvOutput.Field(skippedRecords, "UploadSpeedBitsPerSecond"));
-            Assert.Equal(string.Empty, CsvOutput.Field(skippedRecords, "UploadSucceeded"));
-            Assert.Equal(string.Empty, CsvOutput.Field(skippedRecords, "UploadFailed"));
+            Assert.Equal(string.Empty, CsvOutput.Field(skippedRecords, "UploadSuccessCount"));
+            Assert.Equal(string.Empty, CsvOutput.Field(skippedRecords, "UploadFailureCount"));
 
             // And the tests that did run still report their measurements.
             Assert.Equal("100", CsvOutput.Field(skippedRecords, "LatencyMilliseconds"));
