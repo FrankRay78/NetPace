@@ -211,24 +211,6 @@ public sealed class LocalIPAddressBindingTests
         server.Requests.ShouldBeEmpty();
     }
 
-    [Theory]
-    [InlineData("127.0.0.1")]
-    [InlineData(null)]
-    public async Task GetServerLatencyAsync_ThroughAProxy_ConnectsToTheProxy(string? address)
-    {
-        // Given the loopback server standing in for a proxy in front of a host that does not exist.
-        using var proxy = new LoopbackSpeedTestServer(IPAddress.Loopback);
-        var localAddress = address is null ? null : IPAddress.Parse(address);
-        var speedtest = new OoklaSpeedtest(Ookla(localAddress) with { UseProxy = true, ProxyAddress = new Uri(proxy.Url) });
-
-        // When
-        await speedtest.GetServerLatencyAsync("http://speedtest.invalid/speedtest/upload.php");
-
-        // Then
-        proxy.Requests.ShouldNotBeEmpty();
-        proxy.Requests.ShouldAllBe(request => request.ClientAddress.Equals(IPAddress.Loopback));
-    }
-
     // Documentation-only and unspecified addresses, which no interface carries.
     [Theory]
     [InlineData("192.0.2.1")]

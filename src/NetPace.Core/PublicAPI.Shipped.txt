@@ -1,0 +1,421 @@
+#nullable enable
+abstract NetPace.Core.Settings.SpeedTestSettings.<Clone>$() -> NetPace.Core.Settings.SpeedTestSettings!
+abstract NetPace.Core.SpeedTestProviderBase.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+const NetPace.Core.RequestDiagnostic.StoppedByCaller = "stopped by caller" -> string!
+const NetPace.Core.Server.UnknownSponsor = "[Unknown]" -> string!
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtest
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtest.LibreSpeedtest(NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? speedtestSettings = null, System.Net.Http.HttpClient? httpClientOverride = null, NetPace.Core.IDelayProvider? delayProviderOverride = null, System.TimeProvider? timeProviderOverride = null) -> void
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.DownloadRequestCount.get -> int
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.DownloadRequestCount.init -> void
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.DownloadRequestSizeMib.get -> int
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.DownloadRequestSizeMib.init -> void
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.Equals(NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? other) -> bool
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.LibreSpeedtestSettings() -> void
+NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.LibreSpeedtestSettings(NetPace.Core.Profile profile) -> void
+NetPace.Core.Clients.Ookla.OoklaSpeedtest
+NetPace.Core.Clients.Ookla.OoklaSpeedtest.OoklaSpeedtest(NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? speedtestSettings = null, System.Net.Http.HttpClient? httpClientOverride = null, NetPace.Core.IDelayProvider? delayProviderOverride = null, System.TimeProvider? timeProviderOverride = null) -> void
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.DownloadSizeIterations.get -> int
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.DownloadSizeIterations.init -> void
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.DownloadSizes.get -> int[]!
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.DownloadSizes.init -> void
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.Equals(NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? other) -> bool
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.OoklaSpeedtestSettings() -> void
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.OoklaSpeedtestSettings(NetPace.Core.Profile profile) -> void
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.ServersUrl.get -> string!
+NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.ServersUrl.init -> void
+NetPace.Core.Clients.Testing.DelayProviderStub
+NetPace.Core.Clients.Testing.DelayProviderStub.DelayAsync(int milliseconds, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetPace.Core.Clients.Testing.DelayProviderStub.DelayCallCount.get -> int
+NetPace.Core.Clients.Testing.DelayProviderStub.DelayProviderStub() -> void
+NetPace.Core.Clients.Testing.DelayProviderStub.RequestedDelays.get -> System.Collections.Generic.IReadOnlyList<int>!
+NetPace.Core.Clients.Testing.FaultySpeedTester
+NetPace.Core.Clients.Testing.FaultySpeedTester.Dispose() -> void
+NetPace.Core.Clients.Testing.FaultySpeedTester.FaultySpeedTester(NetPace.Core.ISpeedTestService? inner = null, System.Func<string?, string!, bool>? isFaulted = null) -> void
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServerLatencyAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServerLatencyAsync(string! serverUrl, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.FaultySpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock
+NetPace.Core.Clients.Testing.SpeedTestMock.Dispose() -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetDownloadSpeedAsyncFunc.get -> System.Func<NetPace.Core.IServer!, System.IProgress<NetPace.Core.SpeedTestProgress!>?, System.Threading.CancellationToken, System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!>?
+NetPace.Core.Clients.Testing.SpeedTestMock.GetDownloadSpeedAsyncFunc.set -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetFastestServerByLatencyAsyncFunc.get -> System.Func<NetPace.Core.IServer![]!, System.IProgress<NetPace.Core.SpeedTestProgress!>?, System.Threading.CancellationToken, System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!>?
+NetPace.Core.Clients.Testing.SpeedTestMock.GetFastestServerByLatencyAsyncFunc.set -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsync(string! serverUrl, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsyncFunc.get -> System.Func<NetPace.Core.IServer!, System.IProgress<NetPace.Core.LatencyTestProgress!>?, System.Threading.CancellationToken, System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!>?
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyAsyncFunc.set -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyByServerUrlAsyncFunc.get -> System.Func<string!, System.IProgress<NetPace.Core.LatencyTestProgress!>?, System.Threading.CancellationToken, System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!>?
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServerLatencyByServerUrlAsyncFunc.set -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServersAsyncFunc.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!>?
+NetPace.Core.Clients.Testing.SpeedTestMock.GetServersAsyncFunc.set -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestMock.GetUploadSpeedAsyncFunc.get -> System.Func<NetPace.Core.IServer!, System.IProgress<NetPace.Core.SpeedTestProgress!>?, System.Threading.CancellationToken, System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!>?
+NetPace.Core.Clients.Testing.SpeedTestMock.GetUploadSpeedAsyncFunc.set -> void
+NetPace.Core.Clients.Testing.SpeedTestMock.SpeedTestMock() -> void
+NetPace.Core.Clients.Testing.SpeedTestProgressClimb
+NetPace.Core.Clients.Testing.SpeedTestStub
+NetPace.Core.Clients.Testing.SpeedTestStub.Dispose() -> void
+NetPace.Core.Clients.Testing.SpeedTestStub.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServerLatencyAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServerLatencyAsync(string! serverUrl, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.SpeedTestStub.SpeedTestStub() -> void
+NetPace.Core.Clients.Testing.SpeedTestStub.SpeedTestStub(int delayMilliseconds) -> void
+NetPace.Core.Clients.Testing.VariableSpeedTester
+NetPace.Core.Clients.Testing.VariableSpeedTester.Dispose() -> void
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServerLatencyAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServerLatencyAsync(string! serverUrl, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.Clients.Testing.VariableSpeedTester.VariableSpeedTester() -> void
+NetPace.Core.IDelayProvider
+NetPace.Core.IDelayProvider.DelayAsync(int milliseconds, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+NetPace.Core.IServer
+NetPace.Core.IServer.Id.get -> int?
+NetPace.Core.IServer.Id.set -> void
+NetPace.Core.IServer.Location.get -> string!
+NetPace.Core.IServer.Location.set -> void
+NetPace.Core.IServer.Sponsor.get -> string!
+NetPace.Core.IServer.Sponsor.set -> void
+NetPace.Core.IServer.Url.get -> string!
+NetPace.Core.IServer.Url.set -> void
+NetPace.Core.ISpeedTestService
+NetPace.Core.ISpeedTestService.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.ISpeedTestService.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.ISpeedTestService.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.ISpeedTestService.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServerLatencyAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServerLatencyAsync(string! serverUrl, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.ISpeedTestService.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+NetPace.Core.ISpeedTestService.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.ISpeedTestService.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.ISpeedTestService.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.LatencyTestProgress
+NetPace.Core.LatencyTestProgress.<Clone>$() -> NetPace.Core.LatencyTestProgress!
+NetPace.Core.LatencyTestProgress.Equals(NetPace.Core.LatencyTestProgress? other) -> bool
+NetPace.Core.LatencyTestProgress.JitterMilliseconds.get -> long?
+NetPace.Core.LatencyTestProgress.JitterMilliseconds.init -> void
+NetPace.Core.LatencyTestProgress.LatencyMilliseconds.get -> long?
+NetPace.Core.LatencyTestProgress.LatencyMilliseconds.init -> void
+NetPace.Core.LatencyTestProgress.LatencyTestProgress() -> void
+NetPace.Core.LatencyTestProgress.PercentageComplete.get -> int
+NetPace.Core.LatencyTestProgress.PercentageComplete.init -> void
+NetPace.Core.LatencyTestResult
+NetPace.Core.LatencyTestResult.<Clone>$() -> NetPace.Core.LatencyTestResult!
+NetPace.Core.LatencyTestResult.Equals(NetPace.Core.LatencyTestResult? other) -> bool
+NetPace.Core.LatencyTestResult.JitterMilliseconds.get -> long
+NetPace.Core.LatencyTestResult.JitterMilliseconds.init -> void
+NetPace.Core.LatencyTestResult.LatencyMilliseconds.get -> long
+NetPace.Core.LatencyTestResult.LatencyMilliseconds.init -> void
+NetPace.Core.LatencyTestResult.LatencyTestResult() -> void
+NetPace.Core.LatencyTestResult.MaximumLatencyMilliseconds.get -> long?
+NetPace.Core.LatencyTestResult.MaximumLatencyMilliseconds.init -> void
+NetPace.Core.LatencyTestResult.MinimumLatencyMilliseconds.get -> long?
+NetPace.Core.LatencyTestResult.MinimumLatencyMilliseconds.init -> void
+NetPace.Core.LatencyTestResult.Server.get -> NetPace.Core.IServer!
+NetPace.Core.LatencyTestResult.Server.init -> void
+NetPace.Core.NoServersAvailableException
+NetPace.Core.NoServersAvailableException.NoServersAvailableException() -> void
+NetPace.Core.NoServersAvailableException.NoServersAvailableException(string? message) -> void
+NetPace.Core.NoServersAvailableException.NoServersAvailableException(string? message, System.Exception? innerException) -> void
+NetPace.Core.Profile
+NetPace.Core.Profile.Large = 3 -> NetPace.Core.Profile
+NetPace.Core.Profile.Medium = 0 -> NetPace.Core.Profile
+NetPace.Core.Profile.Mega = 4 -> NetPace.Core.Profile
+NetPace.Core.Profile.Small = 2 -> NetPace.Core.Profile
+NetPace.Core.Profile.Tiny = 1 -> NetPace.Core.Profile
+NetPace.Core.RequestDiagnostic
+NetPace.Core.RequestDiagnostic.<Clone>$() -> NetPace.Core.RequestDiagnostic!
+NetPace.Core.RequestDiagnostic.BytesProcessed.get -> long
+NetPace.Core.RequestDiagnostic.BytesProcessed.init -> void
+NetPace.Core.RequestDiagnostic.ElapsedMilliseconds.get -> long
+NetPace.Core.RequestDiagnostic.ElapsedMilliseconds.init -> void
+NetPace.Core.RequestDiagnostic.Equals(NetPace.Core.RequestDiagnostic? other) -> bool
+NetPace.Core.RequestDiagnostic.FailureReason.get -> string?
+NetPace.Core.RequestDiagnostic.FailureReason.init -> void
+NetPace.Core.RequestDiagnostic.FailureType.get -> string?
+NetPace.Core.RequestDiagnostic.FailureType.init -> void
+NetPace.Core.RequestDiagnostic.Kind.get -> NetPace.Core.RequestKind
+NetPace.Core.RequestDiagnostic.Kind.init -> void
+NetPace.Core.RequestDiagnostic.Outcome.get -> NetPace.Core.RequestOutcome
+NetPace.Core.RequestDiagnostic.Outcome.init -> void
+NetPace.Core.RequestDiagnostic.RequestDiagnostic() -> void
+NetPace.Core.RequestDiagnostic.Sequence.get -> int
+NetPace.Core.RequestDiagnostic.Sequence.init -> void
+NetPace.Core.RequestDiagnostic.StartedAt.get -> System.DateTime
+NetPace.Core.RequestDiagnostic.StartedAt.init -> void
+NetPace.Core.RequestDiagnostic.Url.get -> string!
+NetPace.Core.RequestDiagnostic.Url.init -> void
+NetPace.Core.RequestKind
+NetPace.Core.RequestKind.EndpointProbe = 1 -> NetPace.Core.RequestKind
+NetPace.Core.RequestKind.LatencyProbe = 2 -> NetPace.Core.RequestKind
+NetPace.Core.RequestKind.Transfer = 0 -> NetPace.Core.RequestKind
+NetPace.Core.RequestOutcome
+NetPace.Core.RequestOutcome.Cancelled = 2 -> NetPace.Core.RequestOutcome
+NetPace.Core.RequestOutcome.Failed = 1 -> NetPace.Core.RequestOutcome
+NetPace.Core.RequestOutcome.Succeeded = 0 -> NetPace.Core.RequestOutcome
+NetPace.Core.Server
+NetPace.Core.Server.Id.get -> int?
+NetPace.Core.Server.Id.set -> void
+NetPace.Core.Server.Location.get -> string!
+NetPace.Core.Server.Location.set -> void
+NetPace.Core.Server.Server() -> void
+NetPace.Core.Server.Sponsor.get -> string!
+NetPace.Core.Server.Sponsor.set -> void
+NetPace.Core.Server.Url.get -> string!
+NetPace.Core.Server.Url.set -> void
+NetPace.Core.Settings.DownloadTestSettings
+NetPace.Core.Settings.DownloadTestSettings.<Clone>$() -> NetPace.Core.Settings.DownloadTestSettings!
+NetPace.Core.Settings.DownloadTestSettings.DownloadParallelTasks.get -> int
+NetPace.Core.Settings.DownloadTestSettings.DownloadParallelTasks.init -> void
+NetPace.Core.Settings.DownloadTestSettings.DownloadSizeMb.get -> int
+NetPace.Core.Settings.DownloadTestSettings.DownloadSizeMb.init -> void
+NetPace.Core.Settings.DownloadTestSettings.DownloadTestSettings() -> void
+NetPace.Core.Settings.DownloadTestSettings.Equals(NetPace.Core.Settings.DownloadTestSettings? other) -> bool
+NetPace.Core.Settings.LatencyTestSettings
+NetPace.Core.Settings.LatencyTestSettings.<Clone>$() -> NetPace.Core.Settings.LatencyTestSettings!
+NetPace.Core.Settings.LatencyTestSettings.Equals(NetPace.Core.Settings.LatencyTestSettings? other) -> bool
+NetPace.Core.Settings.LatencyTestSettings.HttpTimeoutMilliseconds.get -> int
+NetPace.Core.Settings.LatencyTestSettings.HttpTimeoutMilliseconds.init -> void
+NetPace.Core.Settings.LatencyTestSettings.LatencyTestIntervalMilliseconds.get -> int
+NetPace.Core.Settings.LatencyTestSettings.LatencyTestIntervalMilliseconds.init -> void
+NetPace.Core.Settings.LatencyTestSettings.LatencyTestIterations.get -> int
+NetPace.Core.Settings.LatencyTestSettings.LatencyTestIterations.init -> void
+NetPace.Core.Settings.LatencyTestSettings.LatencyTestSettings() -> void
+NetPace.Core.Settings.LatencyTestSettings.LoadedLatencyEnabled.get -> bool
+NetPace.Core.Settings.LatencyTestSettings.LoadedLatencyEnabled.init -> void
+NetPace.Core.Settings.LatencyTestSettings.LoadedLatencyIntervalMilliseconds.get -> int
+NetPace.Core.Settings.LatencyTestSettings.LoadedLatencyIntervalMilliseconds.init -> void
+NetPace.Core.Settings.ServerScreeningSettings
+NetPace.Core.Settings.ServerScreeningSettings.<Clone>$() -> NetPace.Core.Settings.ServerScreeningSettings!
+NetPace.Core.Settings.ServerScreeningSettings.Equals(NetPace.Core.Settings.ServerScreeningSettings? other) -> bool
+NetPace.Core.Settings.ServerScreeningSettings.FirstScreeningStageMilliseconds.get -> int
+NetPace.Core.Settings.ServerScreeningSettings.FirstScreeningStageMilliseconds.init -> void
+NetPace.Core.Settings.ServerScreeningSettings.ScreeningRequestCount.get -> int
+NetPace.Core.Settings.ServerScreeningSettings.ScreeningRequestCount.init -> void
+NetPace.Core.Settings.ServerScreeningSettings.ServerScreeningSettings() -> void
+NetPace.Core.Settings.ServerScreeningSettings.ServerTimeoutMilliseconds.get -> int
+NetPace.Core.Settings.ServerScreeningSettings.ServerTimeoutMilliseconds.init -> void
+NetPace.Core.Settings.SpeedTestSettings
+NetPace.Core.Settings.SpeedTestSettings.DownloadTest.get -> NetPace.Core.Settings.DownloadTestSettings!
+NetPace.Core.Settings.SpeedTestSettings.DownloadTest.init -> void
+NetPace.Core.Settings.SpeedTestSettings.LatencyTest.get -> NetPace.Core.Settings.LatencyTestSettings!
+NetPace.Core.Settings.SpeedTestSettings.LatencyTest.init -> void
+NetPace.Core.Settings.SpeedTestSettings.LocalIPAddress.get -> System.Net.IPAddress?
+NetPace.Core.Settings.SpeedTestSettings.LocalIPAddress.init -> void
+NetPace.Core.Settings.SpeedTestSettings.ServerScreening.get -> NetPace.Core.Settings.ServerScreeningSettings!
+NetPace.Core.Settings.SpeedTestSettings.ServerScreening.init -> void
+NetPace.Core.Settings.SpeedTestSettings.SpeedTestSettings(NetPace.Core.Settings.SpeedTestSettings! original) -> void
+NetPace.Core.Settings.SpeedTestSettings.UploadTest.get -> NetPace.Core.Settings.UploadTestSettings!
+NetPace.Core.Settings.SpeedTestSettings.UploadTest.init -> void
+NetPace.Core.Settings.UploadTestSettings
+NetPace.Core.Settings.UploadTestSettings.<Clone>$() -> NetPace.Core.Settings.UploadTestSettings!
+NetPace.Core.Settings.UploadTestSettings.Equals(NetPace.Core.Settings.UploadTestSettings? other) -> bool
+NetPace.Core.Settings.UploadTestSettings.UploadIncrements.get -> int
+NetPace.Core.Settings.UploadTestSettings.UploadIncrements.init -> void
+NetPace.Core.Settings.UploadTestSettings.UploadParallelTasks.get -> int
+NetPace.Core.Settings.UploadTestSettings.UploadParallelTasks.init -> void
+NetPace.Core.Settings.UploadTestSettings.UploadSizeIncrementKb.get -> int
+NetPace.Core.Settings.UploadTestSettings.UploadSizeIncrementKb.init -> void
+NetPace.Core.Settings.UploadTestSettings.UploadSizeIterations.get -> int
+NetPace.Core.Settings.UploadTestSettings.UploadSizeIterations.init -> void
+NetPace.Core.Settings.UploadTestSettings.UploadSizeMb.get -> int
+NetPace.Core.Settings.UploadTestSettings.UploadSizeMb.init -> void
+NetPace.Core.Settings.UploadTestSettings.UploadTestSettings() -> void
+NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Auto = 0 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Base = 1 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Giga = 4 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Kilo = 2 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Mega = 3 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Peta = 6 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedScale.Tera = 5 -> NetPace.Core.SpeedScale
+NetPace.Core.SpeedTestExtensions
+NetPace.Core.SpeedTestProgress
+NetPace.Core.SpeedTestProgress.<Clone>$() -> NetPace.Core.SpeedTestProgress!
+NetPace.Core.SpeedTestProgress.BytesProcessed.get -> long
+NetPace.Core.SpeedTestProgress.BytesProcessed.init -> void
+NetPace.Core.SpeedTestProgress.ElapsedMilliseconds.get -> long
+NetPace.Core.SpeedTestProgress.ElapsedMilliseconds.init -> void
+NetPace.Core.SpeedTestProgress.Equals(NetPace.Core.SpeedTestProgress? other) -> bool
+NetPace.Core.SpeedTestProgress.JitterMilliseconds.get -> long?
+NetPace.Core.SpeedTestProgress.JitterMilliseconds.init -> void
+NetPace.Core.SpeedTestProgress.LatencyMilliseconds.get -> long?
+NetPace.Core.SpeedTestProgress.LatencyMilliseconds.init -> void
+NetPace.Core.SpeedTestProgress.PercentageComplete.get -> int
+NetPace.Core.SpeedTestProgress.PercentageComplete.init -> void
+NetPace.Core.SpeedTestProgress.SpeedTestProgress() -> void
+NetPace.Core.SpeedTestProviderBase
+NetPace.Core.SpeedTestProviderBase.Dispose() -> void
+NetPace.Core.SpeedTestProviderBase.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetDownloadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetFastestServerByLatencyAsync(NetPace.Core.IServer![]! servers, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetServerLatencyAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetServerLatencyAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetServerLatencyAsync(string! serverUrl, System.IProgress<NetPace.Core.LatencyTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetServerLatencyAsync(string! serverUrl, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.LatencyTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>! progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.IProgress<NetPace.Core.SpeedTestProgress!>? progress, System.IProgress<NetPace.Core.RequestDiagnostic!>? diagnostics, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken), System.Threading.CancellationToken stopAndReportToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.SpeedTestProviderBase.GetUploadSpeedAsync(NetPace.Core.IServer! server, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.SpeedTestResult!>!
+NetPace.Core.SpeedTestResult
+NetPace.Core.SpeedTestResult.<Clone>$() -> NetPace.Core.SpeedTestResult!
+NetPace.Core.SpeedTestResult.BytesProcessed.get -> long
+NetPace.Core.SpeedTestResult.BytesProcessed.init -> void
+NetPace.Core.SpeedTestResult.ElapsedMilliseconds.get -> long
+NetPace.Core.SpeedTestResult.ElapsedMilliseconds.init -> void
+NetPace.Core.SpeedTestResult.Equals(NetPace.Core.SpeedTestResult? other) -> bool
+NetPace.Core.SpeedTestResult.Latency.get -> NetPace.Core.LatencyTestResult?
+NetPace.Core.SpeedTestResult.Latency.init -> void
+NetPace.Core.SpeedTestResult.RequestsFailed.get -> int
+NetPace.Core.SpeedTestResult.RequestsFailed.init -> void
+NetPace.Core.SpeedTestResult.RequestsSucceeded.get -> int
+NetPace.Core.SpeedTestResult.RequestsSucceeded.init -> void
+NetPace.Core.SpeedTestResult.SpeedTestResult() -> void
+NetPace.Core.SpeedUnit
+NetPace.Core.SpeedUnit.BitsPerSecond = 0 -> NetPace.Core.SpeedUnit
+NetPace.Core.SpeedUnit.BytesPerSecond = 1 -> NetPace.Core.SpeedUnit
+NetPace.Core.SpeedUnitSystem
+NetPace.Core.SpeedUnitSystem.IEC = 1 -> NetPace.Core.SpeedUnitSystem
+NetPace.Core.SpeedUnitSystem.SI = 0 -> NetPace.Core.SpeedUnitSystem
+override NetPace.Core.Clients.LibreSpeed.LibreSpeedtest.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+override NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.<Clone>$() -> NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings!
+override NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.Equals(object? obj) -> bool
+override NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.GetHashCode() -> int
+override NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.ToString() -> string!
+override NetPace.Core.Clients.Ookla.OoklaSpeedtest.GetServersAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<NetPace.Core.IServer![]!>!
+override NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.<Clone>$() -> NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings!
+override NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.Equals(object? obj) -> bool
+override NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.GetHashCode() -> int
+override NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.ToString() -> string!
+override NetPace.Core.LatencyTestProgress.Equals(object? obj) -> bool
+override NetPace.Core.LatencyTestProgress.GetHashCode() -> int
+override NetPace.Core.LatencyTestProgress.ToString() -> string!
+override NetPace.Core.LatencyTestResult.Equals(object? obj) -> bool
+override NetPace.Core.LatencyTestResult.GetHashCode() -> int
+override NetPace.Core.LatencyTestResult.ToString() -> string!
+override NetPace.Core.RequestDiagnostic.Equals(object? obj) -> bool
+override NetPace.Core.RequestDiagnostic.GetHashCode() -> int
+override NetPace.Core.RequestDiagnostic.ToString() -> string!
+override NetPace.Core.Settings.DownloadTestSettings.Equals(object? obj) -> bool
+override NetPace.Core.Settings.DownloadTestSettings.GetHashCode() -> int
+override NetPace.Core.Settings.DownloadTestSettings.ToString() -> string!
+override NetPace.Core.Settings.LatencyTestSettings.Equals(object? obj) -> bool
+override NetPace.Core.Settings.LatencyTestSettings.GetHashCode() -> int
+override NetPace.Core.Settings.LatencyTestSettings.ToString() -> string!
+override NetPace.Core.Settings.ServerScreeningSettings.Equals(object? obj) -> bool
+override NetPace.Core.Settings.ServerScreeningSettings.GetHashCode() -> int
+override NetPace.Core.Settings.ServerScreeningSettings.ToString() -> string!
+override NetPace.Core.Settings.SpeedTestSettings.Equals(object? obj) -> bool
+override NetPace.Core.Settings.SpeedTestSettings.GetHashCode() -> int
+override NetPace.Core.Settings.SpeedTestSettings.ToString() -> string!
+override NetPace.Core.Settings.UploadTestSettings.Equals(object? obj) -> bool
+override NetPace.Core.Settings.UploadTestSettings.GetHashCode() -> int
+override NetPace.Core.Settings.UploadTestSettings.ToString() -> string!
+override NetPace.Core.SpeedTestProgress.Equals(object? obj) -> bool
+override NetPace.Core.SpeedTestProgress.GetHashCode() -> int
+override NetPace.Core.SpeedTestProgress.ToString() -> string!
+override NetPace.Core.SpeedTestResult.Equals(object? obj) -> bool
+override NetPace.Core.SpeedTestResult.GetHashCode() -> int
+override NetPace.Core.SpeedTestResult.ToString() -> string!
+override sealed NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.Equals(NetPace.Core.Settings.SpeedTestSettings? other) -> bool
+override sealed NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.Equals(NetPace.Core.Settings.SpeedTestSettings? other) -> bool
+static NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.operator !=(NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? left, NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? right) -> bool
+static NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings.operator ==(NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? left, NetPace.Core.Clients.LibreSpeed.LibreSpeedtestSettings? right) -> bool
+static NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.operator !=(NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? left, NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? right) -> bool
+static NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings.operator ==(NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? left, NetPace.Core.Clients.Ookla.OoklaSpeedtestSettings? right) -> bool
+static NetPace.Core.Clients.Testing.SpeedTestProgressClimb.Towards(NetPace.Core.SpeedTestResult! result) -> System.Collections.Generic.IEnumerable<NetPace.Core.SpeedTestProgress!>!
+static NetPace.Core.LatencyTestProgress.operator !=(NetPace.Core.LatencyTestProgress? left, NetPace.Core.LatencyTestProgress? right) -> bool
+static NetPace.Core.LatencyTestProgress.operator ==(NetPace.Core.LatencyTestProgress? left, NetPace.Core.LatencyTestProgress? right) -> bool
+static NetPace.Core.LatencyTestResult.operator !=(NetPace.Core.LatencyTestResult? left, NetPace.Core.LatencyTestResult? right) -> bool
+static NetPace.Core.LatencyTestResult.operator ==(NetPace.Core.LatencyTestResult? left, NetPace.Core.LatencyTestResult? right) -> bool
+static NetPace.Core.RequestDiagnostic.operator !=(NetPace.Core.RequestDiagnostic? left, NetPace.Core.RequestDiagnostic? right) -> bool
+static NetPace.Core.RequestDiagnostic.operator ==(NetPace.Core.RequestDiagnostic? left, NetPace.Core.RequestDiagnostic? right) -> bool
+static NetPace.Core.Settings.DownloadTestSettings.operator !=(NetPace.Core.Settings.DownloadTestSettings? left, NetPace.Core.Settings.DownloadTestSettings? right) -> bool
+static NetPace.Core.Settings.DownloadTestSettings.operator ==(NetPace.Core.Settings.DownloadTestSettings? left, NetPace.Core.Settings.DownloadTestSettings? right) -> bool
+static NetPace.Core.Settings.LatencyTestSettings.operator !=(NetPace.Core.Settings.LatencyTestSettings? left, NetPace.Core.Settings.LatencyTestSettings? right) -> bool
+static NetPace.Core.Settings.LatencyTestSettings.operator ==(NetPace.Core.Settings.LatencyTestSettings? left, NetPace.Core.Settings.LatencyTestSettings? right) -> bool
+static NetPace.Core.Settings.ServerScreeningSettings.operator !=(NetPace.Core.Settings.ServerScreeningSettings? left, NetPace.Core.Settings.ServerScreeningSettings? right) -> bool
+static NetPace.Core.Settings.ServerScreeningSettings.operator ==(NetPace.Core.Settings.ServerScreeningSettings? left, NetPace.Core.Settings.ServerScreeningSettings? right) -> bool
+static NetPace.Core.Settings.SpeedTestSettings.operator !=(NetPace.Core.Settings.SpeedTestSettings? left, NetPace.Core.Settings.SpeedTestSettings? right) -> bool
+static NetPace.Core.Settings.SpeedTestSettings.operator ==(NetPace.Core.Settings.SpeedTestSettings? left, NetPace.Core.Settings.SpeedTestSettings? right) -> bool
+static NetPace.Core.Settings.UploadTestSettings.operator !=(NetPace.Core.Settings.UploadTestSettings? left, NetPace.Core.Settings.UploadTestSettings? right) -> bool
+static NetPace.Core.Settings.UploadTestSettings.operator ==(NetPace.Core.Settings.UploadTestSettings? left, NetPace.Core.Settings.UploadTestSettings? right) -> bool
+static NetPace.Core.SpeedTestExtensions.GetBitsPerSecond(this NetPace.Core.SpeedTestResult! result) -> long
+static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> string!
+static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> string!
+static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> string!
+static NetPace.Core.SpeedTestExtensions.GetSpeedString(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> string!
+static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> (string! speed, string! unit)
+static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestProgress! progress, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> (string! speed, string! unit)
+static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem) -> (string! speed, string! unit)
+static NetPace.Core.SpeedTestExtensions.GetSpeedStringParts(this NetPace.Core.SpeedTestResult! result, NetPace.Core.SpeedUnit unit, NetPace.Core.SpeedUnitSystem unitSystem, NetPace.Core.SpeedScale scale) -> (string! speed, string! unit)
+static NetPace.Core.SpeedTestProgress.operator !=(NetPace.Core.SpeedTestProgress? left, NetPace.Core.SpeedTestProgress? right) -> bool
+static NetPace.Core.SpeedTestProgress.operator ==(NetPace.Core.SpeedTestProgress? left, NetPace.Core.SpeedTestProgress? right) -> bool
+static NetPace.Core.SpeedTestResult.operator !=(NetPace.Core.SpeedTestResult? left, NetPace.Core.SpeedTestResult? right) -> bool
+static NetPace.Core.SpeedTestResult.operator ==(NetPace.Core.SpeedTestResult? left, NetPace.Core.SpeedTestResult? right) -> bool
+virtual NetPace.Core.Settings.SpeedTestSettings.EqualityContract.get -> System.Type!
+virtual NetPace.Core.Settings.SpeedTestSettings.Equals(NetPace.Core.Settings.SpeedTestSettings? other) -> bool
+virtual NetPace.Core.Settings.SpeedTestSettings.PrintMembers(System.Text.StringBuilder! builder) -> bool

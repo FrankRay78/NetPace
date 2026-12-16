@@ -4,8 +4,8 @@ namespace NetPace.Core.Settings;
 
 /// <summary>
 /// The configuration every speed test provider shares: how latency is measured, how candidate
-/// servers are screened, how much data each phase may move and at what concurrency, which
-/// proxy to go through, and which local address to connect from.
+/// servers are screened, how much data each phase may move and at what concurrency, and which
+/// local address to connect from.
 /// </summary>
 /// <remarks>
 /// A provider's own settings record derives from this and adds what only that provider's protocol
@@ -53,35 +53,21 @@ public abstract record SpeedTestSettings
     /// <para>
     /// It must be an address one of this machine's network interfaces carries, which the provider
     /// checks as it is constructed. An IPv6 link-local address needs its zone, such as
-    /// <c>fe80::1%2</c>. The provider connects only to addresses of the same family, so without a
-    /// proxy an IPv4 source cannot reach a server that only has an IPv6 address.
+    /// <c>fe80::1%2</c>. The provider connects only to addresses of the same family, so an IPv4
+    /// source cannot reach a server that only has an IPv6 address.
     /// </para>
     /// <para>
-    /// With a proxy, it is the connection to the proxy that is made from this address. Name lookups
-    /// are left to the host's resolver and are not made from it, and the host's routing decides
-    /// where traffic from the address goes.
+    /// Name lookups are left to the host's resolver and are not made from it, and the host's
+    /// routing decides where traffic from the address goes.
     /// </para>
     /// <para>
     /// It configures the HTTP client the provider creates, so it cannot be combined with one the
-    /// caller supplies: bind that client's own handler instead.
+    /// caller supplies: bind that client's own handler instead. The client the provider creates
+    /// never uses a proxy, not even the system's, so a caller who needs one supplies an
+    /// <see cref="HttpClient"/> configured with it.
     /// </para>
     /// </remarks>
     public IPAddress? LocalIPAddress { get; init; }
-
-    /// <summary>
-    /// Gets the network credentials for proxy authentication.
-    /// </summary>
-    public NetworkCredential? ProxyCredential { get; init; }
-
-    /// <summary>
-    /// Gets the proxy server address.
-    /// </summary>
-    public Uri? ProxyAddress { get; init; }
-
-    /// <summary>
-    /// Gets a value indicating whether to use a proxy for HTTP requests.
-    /// </summary>
-    public bool UseProxy { get; init; }
 
     /// <summary>
     /// Populates the shared settings for the given profile.

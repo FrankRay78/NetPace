@@ -13,7 +13,8 @@ namespace NetPace.Core.Settings;
 public sealed record DownloadTestSettings
 {
     /// <summary>
-    /// The number of parallel tasks used to download test data concurrently.
+    /// The number of parallel tasks used to download test data concurrently. It must be at least 1:
+    /// a download test run with fewer throws <see cref="ArgumentOutOfRangeException"/>.
     /// </summary>
     public int DownloadParallelTasks { get; init; } = 8;
 

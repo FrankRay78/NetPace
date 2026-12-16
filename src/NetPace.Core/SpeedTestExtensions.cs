@@ -47,7 +47,7 @@ public static class SpeedTestExtensions
     /// <see cref="SpeedTestExtensions"/> describes: below 10 two decimal places (<c>8.00</c>), from
     /// 10 to below 100 one place (<c>18.7</c>), and from 100 up a whole number (<c>245</c>).
     /// </summary>
-    public static string GetSpeedString(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale = SpeedScale.Auto)
+    public static string GetSpeedString(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -90,7 +90,7 @@ public static class SpeedTestExtensions
     /// <see cref="SpeedTestExtensions"/> describes: below 10 two decimal places (<c>8.00</c>), from
     /// 10 to below 100 one place (<c>18.7</c>), and from 100 up a whole number (<c>245</c>).
     /// </summary>
-    public static (string speed, string unit) GetSpeedStringParts(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale = SpeedScale.Auto)
+    public static (string speed, string unit) GetSpeedStringParts(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -114,7 +114,7 @@ public static class SpeedTestExtensions
     /// <see cref="SpeedTestExtensions"/> describes: below 10 two decimal places (<c>8.00</c>), from
     /// 10 to below 100 one place (<c>18.7</c>), and from 100 up a whole number (<c>245</c>).
     /// </summary>
-    public static string GetSpeedString(this SpeedTestProgress progress, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale = SpeedScale.Auto)
+    public static string GetSpeedString(this SpeedTestProgress progress, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale)
     {
         ArgumentNullException.ThrowIfNull(progress);
 
@@ -138,7 +138,7 @@ public static class SpeedTestExtensions
     /// <see cref="SpeedTestExtensions"/> describes: below 10 two decimal places (<c>8.00</c>), from
     /// 10 to below 100 one place (<c>18.7</c>), and from 100 up a whole number (<c>245</c>).
     /// </summary>
-    public static (string speed, string unit) GetSpeedStringParts(this SpeedTestProgress progress, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale = SpeedScale.Auto)
+    public static (string speed, string unit) GetSpeedStringParts(this SpeedTestProgress progress, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale)
     {
         ArgumentNullException.ThrowIfNull(progress);
 

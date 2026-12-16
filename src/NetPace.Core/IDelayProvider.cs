@@ -20,7 +20,7 @@ public interface IDelayProvider
 /// <summary>
 /// Default implementation of <see cref="IDelayProvider"/> that uses <see cref="Task.Delay(int, CancellationToken)"/>.
 /// </summary>
-public sealed class DelayProvider : IDelayProvider
+internal sealed class DelayProvider : IDelayProvider
 {
     /// <inheritdoc/>
     public Task DelayAsync(int milliseconds, CancellationToken cancellationToken = default)

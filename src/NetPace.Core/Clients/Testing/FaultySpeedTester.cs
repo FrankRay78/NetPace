@@ -1,5 +1,3 @@
-using NetPace.Core.Clients.Ookla;
-
 namespace NetPace.Core.Clients.Testing;
 
 /// <summary>

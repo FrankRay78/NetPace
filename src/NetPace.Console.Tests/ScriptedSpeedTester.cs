@@ -104,13 +104,13 @@ public sealed class ScriptedSpeedTester : ISpeedTestService
         GetFastestServerByLatencyAsync(servers, cancellationToken);
 
     public Task<SpeedTestResult> GetDownloadSpeedAsync(IServer server, CancellationToken cancellationToken = default) =>
-        GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), cancellationToken);
+        GetDownloadSpeedAsync(server, new Progress<SpeedTestProgress>(), cancellationToken);
 
     public Task<SpeedTestResult> GetDownloadSpeedAsync(IServer server, IProgress<SpeedTestProgress> progress, CancellationToken cancellationToken = default) =>
         Task.FromResult(ReportClimbTo(DownloadFactory(downloadCall++), progress));
 
     public Task<SpeedTestResult> GetUploadSpeedAsync(IServer server, CancellationToken cancellationToken = default) =>
-        GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), cancellationToken);
+        GetUploadSpeedAsync(server, new Progress<SpeedTestProgress>(), cancellationToken);
 
     public Task<SpeedTestResult> GetUploadSpeedAsync(IServer server, IProgress<SpeedTestProgress> progress, CancellationToken cancellationToken = default) =>
         Task.FromResult(ReportClimbTo(UploadFactory(uploadCall++), progress));

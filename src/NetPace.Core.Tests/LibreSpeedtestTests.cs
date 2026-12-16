@@ -1,6 +1,7 @@
 using System.Net;
 using NetPace.Core.Clients.LibreSpeed;
 using NetPace.Core.Clients.Ookla;
+using NetPace.Core.Settings;
 using RichardSzalay.MockHttp;
 using Shouldly;
 
@@ -550,6 +551,31 @@ public sealed class LibreSpeedtestTests
 
         // Then the one that answered as LibreSpeed is chosen, as screening a list does for Ookla.
         fastest.Server.Url.ShouldBe(InstallUrl);
+    }
+
+    // SCENARIO: Zero parallel tasks is refused
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(true, -1)]
+    [InlineData(false, 0)]
+    [InlineData(false, -1)]
+    public async Task Transfer_ParallelTasksZeroOrNegative_ThrowsArgumentOutOfRangeException(bool download, int parallelTasks)
+    {
+        // Given a LibreSpeed provider whose count of parallel tasks for the direction cannot run anything
+        using var mockHttp = new MockHttpMessageHandler();
+        using var httpClient = new HttpClient(mockHttp, disposeHandler: false);
+        var settings = download
+            ? Quick() with { DownloadTest = new() { DownloadParallelTasks = parallelTasks } }
+            : Quick() with { UploadTest = new() { UploadParallelTasks = parallelTasks } };
+        var speedtest = new LibreSpeedtest(settings, httpClient);
+        var server = new Server { Url = InstallUrl, Sponsor = "Test", Location = "Test" };
+
+        // When the test is run, then it fails at once rather than hanging
+        var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => (download ? speedtest.GetDownloadSpeedAsync(server) : speedtest.GetUploadSpeedAsync(server)).WaitAsync(TimeSpan.FromSeconds(30)));
+
+        // Then it is rejected by name
+        Assert.Equal(download ? nameof(DownloadTestSettings.DownloadParallelTasks) : nameof(UploadTestSettings.UploadParallelTasks), exception.ParamName);
     }
 
     /// <summary>

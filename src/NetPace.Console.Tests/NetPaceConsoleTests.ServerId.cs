@@ -1,5 +1,4 @@
 using System.Text.Json;
-using NetPace.Core.Clients.Ookla;
 
 namespace NetPace.Console.Tests;
 
@@ -15,13 +14,13 @@ public sealed partial class NetPaceConsoleTests
         private const string NamedUrl = "http://named.example/upload.php";
 
         /// <summary>
-        /// A nearby list of two Ookla servers. Screening takes the first it is offered, so a run
+        /// A nearby list of two servers. Screening takes the first it is offered, so a run
         /// that measures 1234 can only have been given it by ID.
         /// </summary>
         private static readonly IServer[] nearby =
         [
-            new OoklaServer { Id = 1111, Location = "Nearby Town", Sponsor = "Nearby Networks", Url = NearbyUrl },
-            new OoklaServer { Id = 1234, Location = "Named City", Sponsor = "Named Fibre", Url = NamedUrl },
+            new Server { Id = 1111, Location = "Nearby Town", Sponsor = "Nearby Networks", Url = NearbyUrl },
+            new Server { Id = 1234, Location = "Named City", Sponsor = "Named Fibre", Url = NamedUrl },
         ];
 
         /// <summary>
