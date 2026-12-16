@@ -71,7 +71,7 @@ If the winner's full measurement fails, the run fails. It does not fall back to 
 
 Rows keep their discovered order and are not re-sorted by latency, though they fill in as each server answers rather than top to bottom: "ranked" means the user can see and compare the figures, not that the table reorders itself.
 
-`servers -f` routes through the same selection path and so stays consistent for free. It reports the screening figure, as the `-l` table does.
+`servers --fastest` routes through the same selection path and so stays consistent for free. It reports the screening figure, as the `-l` table does.
 
 ## What is deliberately not here
 
