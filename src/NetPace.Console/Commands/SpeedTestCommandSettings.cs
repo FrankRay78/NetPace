@@ -14,7 +14,7 @@ public sealed record SpeedTestCommandSettings
     public required bool Loop { get; init; }
 
     /// <summary>
-    /// Stop speed testing after this many times.
+    /// Stop speed testing after this many times. Always one or more.
     /// </summary>
     public required int Count { get; init; }
 

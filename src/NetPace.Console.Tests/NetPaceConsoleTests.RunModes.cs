@@ -433,6 +433,7 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("lots", "words")]
         [InlineData("+2", "signed")]
         [InlineData("2147483648", "past-the-largest")]
+        [InlineData("99999999999999999999", "past-a-long")]
         public async Task A_Count_The_Run_Cannot_Use_Is_Refused_Before_Any_Test_Runs(string count, string caseName)
         {
             // SCENARIO: A count below 1 is refused

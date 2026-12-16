@@ -16,7 +16,7 @@ Both post as `github-actions[bot]`, and a hand run of either posts as `FrankRay7
 ## What not to flag
 
 - Anything a CI check already gates here — build and tests, traceability (`scripts/traceability-check.sh`), issue link — unless the check itself is what the PR breaks. All five fixed-name checks, `issue-link` among them, are required checks in the `Main CI/CD` ruleset.
-- Breaking changes as such. While NetPace is pre-1.0 they need no approval or deprecation period (`CONVENTIONS.md` → *Public API and breaking changes*).
+- Breaking changes, stated in the pull request or not. While NetPace is pre-1.0 they need no approval or deprecation period (`CONVENTIONS.md` → *Public API and breaking changes*).
 - The absence of a "this option was removed" message for a removed or renamed option. While NetPace is pre-1.0 that message is a preference (`CLAUDE.md` → *Product Principles*), never a gap.
 
 ## Risk tier

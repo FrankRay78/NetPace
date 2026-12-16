@@ -1,5 +1,6 @@
 using System.CommandLine.Parsing;
 using System.Globalization;
+using System.Numerics;
 
 namespace NetPace.Console;
 
@@ -48,10 +49,10 @@ internal static class WholeNumberOption
         // unguarded would throw there instead of reporting the option.
         string value = result.Tokens.Count > 0 ? result.Tokens[0].Value : string.Empty;
 
-        // Read as a long so that a number past the ceiling can be told what the ceiling is, rather
-        // than reaching the message for values that are not numbers at all. NumberStyles.None is
-        // what refuses a leading sign and surrounding whitespace, which the default styles accept.
-        if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out long number) || number < Smallest)
+        // Read as a BigInteger so that a number past the ceiling can be told what the ceiling is,
+        // rather than reaching the message for values that are not numbers at all. NumberStyles.None
+        // is what refuses a leading sign and surrounding whitespace, which the default styles accept.
+        if (!BigInteger.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out BigInteger number) || number < Smallest)
         {
             result.AddError($"{optionName} must be a whole number of {Range}, but was '{value}'.");
             return 0;

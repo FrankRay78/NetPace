@@ -229,7 +229,7 @@ Neither option reaches the default or simple output. Both describe the run for a
 
 #### When the columns change, start a new log
 
-`--file` appends by default, and NetPace writes the header only into a log that is still empty (see [Collecting CSV in a log](#collecting-csv-in-a-log)), so an appended log keeps the header its first run wrote. Changing the set of `--custom-field` pairs, therefore leaves later rows sitting under a header that no longer describes them, with nothing in the file to mark where the columns changed. Changing `--device-id` alone changes a cell, not a column. **Start a new log whenever the columns change** — nothing stops you doing otherwise, and the result is a file no CSV reader can make sense of as a whole.
+`--file` appends by default, and NetPace writes the header only into a log that is still empty (see [Collecting CSV in a log](#collecting-csv-in-a-log)), so an appended log keeps the header its first run wrote. Changing the set of `--custom-field` pairs therefore leaves later rows sitting under a header that no longer describes them, with nothing in the file to mark where the columns changed. Changing `--device-id` alone changes a cell, not a column. **Start a new log whenever the columns change** — nothing stops you doing otherwise, and the result is a file no CSV reader can make sense of as a whole.
 
 ### Numeric values in CSV
 
@@ -876,13 +876,13 @@ Upload: 0 bps (32 of 32 requests failed)
 2026-10-16 08:21:17, Latency: 24 ms, Download: 513 Mbps, Upload: 0 bps (32 of 32 requests failed)
 ```
 
-**CSV** — a `Succeeded` and `Failed` column sits next to each speed column, and a test where nothing arrived reports a speed of `0` beside the counts that say so. Its latency-under-load cells are empty rather than `0`: a transfer whose every request failed never loaded the line, so there was nothing to measure.
+**CSV** — a `…SuccessCount` and `…FailureCount` column sits next to each speed column, and a test where nothing arrived reports a speed of `0` beside the counts that say so. Its latency-under-load cells are empty rather than `0`: a transfer whose every request failed never loaded the line, so there was nothing to measure.
 ```
 Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSuccessCount,DownloadFailureCount,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSuccessCount,UploadFailureCount,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,24,5,512600000,150,0,106430464,61,34,148,14,0,0,32,0,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
-**JSON** — each test that ran gains integer `…Succeeded` / `…Failed` fields alongside its speed. A test where nothing arrived reports `0` with the counts beside it, exactly as the other formats do, and leaves out its latency-under-load fields, since nothing was measured. Only a test you skipped (`--no-download`, `--no-upload`) omits its fields entirely:
+**JSON** — each test that ran gains integer `…SuccessCount` / `…FailureCount` fields alongside its speed. A test where nothing arrived reports `0` with the counts beside it, exactly as the other formats do, and leaves out its latency-under-load fields, since nothing was measured. Only a test you skipped (`--no-download`, `--no-upload`) omits its fields entirely:
 ```json
 { "UploadSpeedBitsPerSecond": 0, "UploadSuccessCount": 0, "UploadFailureCount": 32, … }
 ```
