@@ -80,6 +80,10 @@ public sealed partial class NetPaceConsoleTests
         [InlineData("--uploadsize 5", "--upload-size")]
         [InlineData("--uploadsize=5", "--upload-size")]
         [InlineData("--uploadsize", "--upload-size")]
+        [InlineData("--downloadsize 5 servers", "--download-size")]
+        [InlineData("--uploadsize 5 servers", "--upload-size")]
+        [InlineData("servers --downloadsize 5", "--download-size")]
+        [InlineData("servers --uploadsize 5", "--upload-size")]
         public async Task ARenamedSizeOption_IsRefusedWithTheNameThatReplacesIt(string commandLine, string replacement)
         {
             // SCENARIO: A renamed size option names its replacement

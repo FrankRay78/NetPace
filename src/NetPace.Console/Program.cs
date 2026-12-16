@@ -706,7 +706,9 @@ public static class Program
         var option = new Option<string>(oldName)
         {
             Arity = ArgumentArity.ZeroOrOne,
-            Hidden = true
+            Hidden = true,
+            // Without this the validator is skipped when a subcommand is on the line.
+            Recursive = true
         };
         option.Validators.Add(result => result.AddError($"{oldName} has been renamed to {newName}."));
         return option;
