@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace NetPace.Console.Tests;
@@ -25,16 +26,16 @@ public sealed partial class NetPaceConsoleTests
             "LatencyMilliseconds",
             "JitterMilliseconds",
             "DownloadSpeedBitsPerSecond",
-            "DownloadSucceeded",
-            "DownloadFailed",
+            "DownloadSuccessCount",
+            "DownloadFailureCount",
             "DownloadBytesProcessed",
             "DownloadLatencyMilliseconds",
             "DownloadLowestLatencyMilliseconds",
             "DownloadHighestLatencyMilliseconds",
             "DownloadJitterMilliseconds",
             "UploadSpeedBitsPerSecond",
-            "UploadSucceeded",
-            "UploadFailed",
+            "UploadSuccessCount",
+            "UploadFailureCount",
             "UploadBytesProcessed",
             "UploadLatencyMilliseconds",
             "UploadLowestLatencyMilliseconds",
@@ -48,6 +49,41 @@ public sealed partial class NetPaceConsoleTests
             "ServerUrl",
             "DeviceId"
         ];
+
+        [Fact]
+        public async Task Should_Report_The_Request_Counts_Under_Names_That_Say_They_Are_Counts()
+        {
+            // SCENARIO: Request counts carry their new names
+
+            // Given the same speed test reported in both machine-readable formats.
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+
+            // Then both carry each count under its new name, and neither holds an old one.
+            Assert.Equal(0, csv.ExitCode);
+            Assert.Equal(0, json.ExitCode);
+            string[][] records = CsvOutput.Records(csv.Output);
+            using var document = JsonDocument.Parse(json.Output);
+            (string Name, int Value)[] counts =
+            [
+                ("DownloadSuccessCount", 150),
+                ("DownloadFailureCount", 0),
+                ("UploadSuccessCount", 32),
+                ("UploadFailureCount", 0)
+            ];
+            foreach (var (name, value) in counts)
+            {
+                Assert.Equal(value.ToString(CultureInfo.InvariantCulture), CsvOutput.Field(records, name));
+                Assert.Equal(value, document.RootElement.GetProperty(name).GetInt32());
+            }
+
+            string[] oldNames = ["DownloadSucceeded", "DownloadFailed", "UploadSucceeded", "UploadFailed"];
+            foreach (string oldName in oldNames)
+            {
+                Assert.DoesNotContain(oldName, csv.Output, StringComparison.Ordinal);
+                Assert.DoesNotContain(oldName, json.Output, StringComparison.Ordinal);
+            }
+        }
 
         [Fact]
         public async Task Should_Report_The_Same_Server_In_Csv_As_In_Json_For_The_Same_Run()

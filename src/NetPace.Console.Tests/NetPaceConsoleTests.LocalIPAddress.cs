@@ -62,8 +62,8 @@ public sealed partial class NetPaceConsoleTests
 
                 using var json = JsonDocument.Parse(result.Output);
                 Assert.Equal(address.ToString(), json.RootElement.GetProperty("LocalIPAddress").GetString());
-                Assert.Equal(0, json.RootElement.GetProperty("DownloadFailed").GetInt32());
-                Assert.Equal(0, json.RootElement.GetProperty("UploadFailed").GetInt32());
+                Assert.Equal(0, json.RootElement.GetProperty("DownloadFailureCount").GetInt32());
+                Assert.Equal(0, json.RootElement.GetProperty("UploadFailureCount").GetInt32());
             }
         }
 

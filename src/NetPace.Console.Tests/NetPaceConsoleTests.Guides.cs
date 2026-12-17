@@ -57,7 +57,7 @@ public sealed partial class NetPaceConsoleTests
             // Then
             string[] header = result.Output.ReplaceLineEndings("\n").Split('\n')[0].Split(',');
             Assert.Equal(
-                ["Timestamp", "LatencyMilliseconds", "DownloadSpeedBitsPerSecond", "DownloadFailed", "UploadSpeedBitsPerSecond", "UploadFailed"],
+                ["Timestamp", "LatencyMilliseconds", "DownloadSpeedBitsPerSecond", "DownloadFailureCount", "UploadSpeedBitsPerSecond", "UploadFailureCount"],
                 columns.Select(column => header[column - 1]));
         }
 
@@ -156,7 +156,6 @@ public sealed partial class NetPaceConsoleTests
                 .SelectMany(argument => argument.StartsWith("--", StringComparison.Ordinal) ? argument.Split('=', 2) : [argument])
                 .ToArray();
 
-            // -f is also --fastest, which takes no value.
             return words
                 .Select((word, index) => index > 0 && OutputFileOptions.Contains(words[index - 1]) && !word.StartsWith('-')
                     ? Path.Combine(directory, Path.GetFileName(word))

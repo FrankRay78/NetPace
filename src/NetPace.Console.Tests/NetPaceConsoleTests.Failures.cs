@@ -220,7 +220,7 @@ public sealed partial class NetPaceConsoleTests
             // When
             var result = await host.RunAsync(["--csv"]);
 
-            // Then the data row carries UploadSucceeded=0 and UploadFailed=32 beside the zero
+            // Then the data row carries UploadSuccessCount=0 and UploadFailureCount=32 beside the zero
             // speed.
             Assert.Equal(0, result.ExitCode);
             await Verify(result.Output);

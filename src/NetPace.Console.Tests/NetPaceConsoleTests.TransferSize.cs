@@ -7,19 +7,19 @@ public sealed partial class NetPaceConsoleTests
     public sealed class TransferSize
     {
         [Theory]
-        [InlineData("--downloadsize", "0", "download-zero")]
-        [InlineData("--downloadsize", "-1", "download-negative")]
-        [InlineData("--downloadsize", "2.5", "download-fraction")]
-        [InlineData("--downloadsize", "lots", "download-words")]
-        [InlineData("--uploadsize", "0", "upload-zero")]
-        [InlineData("--uploadsize", "-1", "upload-negative")]
-        [InlineData("--uploadsize", "2.5", "upload-fraction")]
-        [InlineData("--uploadsize", "lots", "upload-words")]
-        [InlineData("--downloadsize", "1,024", "download-separated")]
-        [InlineData("--downloadsize", "+1", "download-signed")]
-        [InlineData("--uploadsize", " 1", "upload-padded")]
-        [InlineData("--downloadsize", "2147483647", "download-past-the-largest")]
-        [InlineData("--uploadsize", "2147483648", "upload-past-the-largest")]
+        [InlineData("--download-size", "0", "download-zero")]
+        [InlineData("--download-size", "-1", "download-negative")]
+        [InlineData("--download-size", "2.5", "download-fraction")]
+        [InlineData("--download-size", "lots", "download-words")]
+        [InlineData("--upload-size", "0", "upload-zero")]
+        [InlineData("--upload-size", "-1", "upload-negative")]
+        [InlineData("--upload-size", "2.5", "upload-fraction")]
+        [InlineData("--upload-size", "lots", "upload-words")]
+        [InlineData("--download-size", "1,024", "download-separated")]
+        [InlineData("--download-size", "+1", "download-signed")]
+        [InlineData("--upload-size", " 1", "upload-padded")]
+        [InlineData("--download-size", "2147483647", "download-past-the-largest")]
+        [InlineData("--upload-size", "2147483648", "upload-past-the-largest")]
         public async Task EitherSize_GivenAValueTheRunCannotUse_IsRefusedBeforeAnyTestRuns(string option, string value, string caseName)
         {
             // SCENARIO: A download or upload size below one exits two
@@ -40,8 +40,8 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Theory]
-        [InlineData("--downloadsize", "0", "--no-download")]
-        [InlineData("--uploadsize", "0", "--no-upload")]
+        [InlineData("--download-size", "0", "--no-download")]
+        [InlineData("--upload-size", "0", "--no-upload")]
         public async Task EitherSize_GivenAValueTheRunCannotUse_IsRefusedEvenWhereThatTestWouldNotHaveRun(string option, string value, string skipSwitch)
         {
             // Given a size the run cannot use, alongside the switch that turns that very test off.
@@ -57,8 +57,8 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Theory]
-        [InlineData("--downloadsize")]
-        [InlineData("--uploadsize")]
+        [InlineData("--download-size")]
+        [InlineData("--upload-size")]
         public async Task EitherSize_GivenNoValueAtAll_IsRefusedBeforeAnyTestRuns(string option)
         {
             // Given the option named with nothing after it.
@@ -74,12 +74,41 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Theory]
-        [InlineData("--downloadsize", "1", 1)]
-        [InlineData("--uploadsize", "1", 1)]
-        [InlineData("--downloadsize", "2147483646", 2147483646)]
-        [InlineData("--uploadsize", "2147483646", 2147483646)]
+        [InlineData("--downloadsize 5", "--download-size")]
+        [InlineData("--downloadsize=5", "--download-size")]
+        [InlineData("--downloadsize", "--download-size")]
+        [InlineData("--uploadsize 5", "--upload-size")]
+        [InlineData("--uploadsize=5", "--upload-size")]
+        [InlineData("--uploadsize", "--upload-size")]
+        [InlineData("--downloadsize 5 servers", "--download-size")]
+        [InlineData("--uploadsize 5 servers", "--upload-size")]
+        [InlineData("servers --downloadsize 5", "--download-size")]
+        [InlineData("servers --uploadsize 5", "--upload-size")]
+        public async Task ARenamedSizeOption_IsRefusedWithTheNameThatReplacesIt(string commandLine, string replacement)
+        {
+            // SCENARIO: A renamed size option names its replacement
+
+            // Given
+            var (host, serviceCalls) = HostRecordingMeasurements();
+
+            // When
+            var result = await host.RunAsync(commandLine.Split(' '));
+
+            // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Contains(replacement, result.ErrorOutput, StringComparison.Ordinal);
+        }
+
+        [Theory]
+        [InlineData("--download-size", "1", 1)]
+        [InlineData("--upload-size", "1", 1)]
+        [InlineData("--download-size", "2147483646", 2147483646)]
+        [InlineData("--upload-size", "2147483646", 2147483646)]
         public async Task EitherSize_AtEitherEndOfTheAcceptedRange_IsAccepted(string option, string value, int expected)
         {
+            // SCENARIO: The new size options cap the test
+
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
@@ -91,7 +120,7 @@ public sealed partial class NetPaceConsoleTests
             // fails here rather than only when a user types the largest size.
             Assert.Equal(0, result.ExitCode);
             var settings = Ookla(accessor);
-            Assert.Equal(expected, option == "--downloadsize" ? settings.DownloadTest.DownloadSizeMb : settings.UploadTest.UploadSizeMb);
+            Assert.Equal(expected, option == "--download-size" ? settings.DownloadTest.DownloadSizeMb : settings.UploadTest.UploadSizeMb);
         }
     }
 }

@@ -184,4 +184,4 @@ With a second machine, compare `local.csv` over the same hours. Its gaps are exp
 | Normal | Slow | Wi-Fi, boosters or cabling in the house |
 | Slow | Slow | The router, or `pi-router` itself |
 
-For charts, [import the CSV into a spreadsheet](USER_GUIDE.md#what---file-writes), or feed it to a dashboard tool such as Grafana. After an upgrade that changes the CSV columns, [start a new log](USER_GUIDE.md#when-the-columns-change-start-a-new-log).
+For charts, [import the CSV into a spreadsheet](USER_GUIDE.md#what---file-writes), or feed it to a dashboard tool such as Grafana.

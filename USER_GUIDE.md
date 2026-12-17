@@ -44,6 +44,8 @@ Run 3 tests in a row, with 30 seconds delay between each:
 netpace --count 3 --delay 30s
 ```
 
+`--count` takes a whole number of 1 or more. Anything else is refused before any test runs, and NetPace exits `2`.
+
 Bound a run to two minutes instead of the default ten:
 ```bash
 netpace --time-limit 2m
@@ -98,7 +100,7 @@ The timestamp has one fixed format per output mode, with no option to change it 
 
 Limit download to 50 MiB and upload to 20 MiB (for low bandwidth connections):  
 ```bash
-netpace --downloadsize 50 --uploadsize 20
+netpace --download-size 50 --upload-size 20
 ```
 
 Run the test over a single connection, the way an ordinary file transfer behaves:  
@@ -227,7 +229,7 @@ Neither option reaches the default or simple output. Both describe the run for a
 
 #### When the columns change, start a new log
 
-`--file` appends by default, and NetPace writes the header only into a log that is still empty (see [Collecting CSV in a log](#collecting-csv-in-a-log)), so an appended log keeps the header its first run wrote. Changing the set of `--custom-field` pairs, or upgrading to a NetPace that writes more columns of its own, therefore leaves later rows sitting under a header that no longer describes them, with nothing in the file to mark where the columns changed. Changing `--device-id` alone changes a cell, not a column. **Start a new log whenever the columns change** — nothing stops you doing otherwise, and the result is a file no CSV reader can make sense of as a whole.
+`--file` appends by default, and NetPace writes the header only into a log that is still empty (see [Collecting CSV in a log](#collecting-csv-in-a-log)), so an appended log keeps the header its first run wrote. Changing the set of `--custom-field` pairs therefore leaves later rows sitting under a header that no longer describes them, with nothing in the file to mark where the columns changed. Changing `--device-id` alone changes a cell, not a column. **Start a new log whenever the columns change** — nothing stops you doing otherwise, and the result is a file no CSV reader can make sense of as a whole.
 
 ### Numeric values in CSV
 
@@ -251,7 +253,7 @@ CSV is read by spreadsheets, importers and logs, so every measurement is a plain
 netpace --csv
 ```
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSuccessCount,DownloadFailureCount,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSuccessCount,UploadFailureCount,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
@@ -271,7 +273,7 @@ The built-in columns are the same columns in the same order on every run, whiche
 netpace --csv --no-upload
 ```
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSuccessCount,DownloadFailureCount,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSuccessCount,UploadFailureCount,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,,,,,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
@@ -291,7 +293,7 @@ netpace --csv --file /var/log/netpace.csv
 After two runs, `/var/log/netpace.csv` holds:
 
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSuccessCount,DownloadFailureCount,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSuccessCount,UploadFailureCount,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,48200000,32,0,26869760,52,33,104,11,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 1980-01-01T10:20:00+01:00,14,4,498300000,150,0,105381888,61,34,148,14,47100000,32,0,26476544,58,35,121,12,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
@@ -307,8 +309,6 @@ netpace --csv --no-csv-header >> ~/netpace.csv
 `--no-csv-header` leaves the header out of everything: the terminal, redirected or piped standard output, and a `--file` target even when it is new or empty, on every iteration of `--loop` and `--count`. It is accepted alongside the other formats and changes nothing there.
 
 Errors go to standard error, never into the file ([Where errors are written](#where-errors-are-written)), so a new log whose first run failed is still empty, and the next run that writes a row gives it the header. Within one `--loop` or `--count` run the header sits directly above the first row the run writes, so an earlier test that failed costs the run no column names.
-
-**Start a new log after an upgrade that changes the columns.** While NetPace is below 1.0.0 the CSV columns may gain or move fields between releases, and nothing checks an existing log's header against the columns being written. Rows from a newer version appended to an older log sit under a header that no longer describes them. After an upgrade that changes the columns, move the old log aside and let NetPace start a fresh one.
 
 ### Numeric values in JSON
 
@@ -341,16 +341,16 @@ NetPace --json-pretty
   "LatencyMilliseconds": 12,
   "JitterMilliseconds": 3,
   "DownloadSpeedBitsPerSecond": 512600000,
-  "DownloadSucceeded": 150,
-  "DownloadFailed": 0,
+  "DownloadSuccessCount": 150,
+  "DownloadFailureCount": 0,
   "DownloadBytesProcessed": 106430464,
   "DownloadLatencyMilliseconds": 48,
   "DownloadLowestLatencyMilliseconds": 31,
   "DownloadHighestLatencyMilliseconds": 96,
   "DownloadJitterMilliseconds": 9,
   "UploadSpeedBitsPerSecond": 48200000,
-  "UploadSucceeded": 32,
-  "UploadFailed": 0,
+  "UploadSuccessCount": 32,
+  "UploadFailureCount": 0,
   "UploadBytesProcessed": 26869760,
   "UploadLatencyMilliseconds": 52,
   "UploadLowestLatencyMilliseconds": 33,
@@ -469,7 +469,7 @@ netpace --provider librespeed --server-url http://pi.local:8081/
 netpace --provider librespeed --server-url http://nas.local/speedtest/
 ```
 
-A LibreSpeed run reports everything an Ookla run does, in every output format, and the options that shape an Ookla run shape it the same way: `--profile`, `--connections`, `--downloadsize`, `--uploadsize`, `--no-latency`, `--no-download`, `--no-upload`, and the repetition, file, exit-code and diagnostics options all apply. The server fields in CSV and JSON show the LibreSpeed URL tested; the sponsor and location read as they do for any server named by URL, because nothing else is known about one, except that a `--server-file` entry's `name` is shown as the sponsor and its `id` as `ServerId`.
+A LibreSpeed run reports everything an Ookla run does, in every output format, and the options that shape an Ookla run shape it the same way: `--profile`, `--connections`, `--download-size`, `--upload-size`, `--no-latency`, `--no-download`, `--no-upload`, and the repetition, file, exit-code and diagnostics options all apply. The server fields in CSV and JSON show the LibreSpeed URL tested; the sponsor and location read as they do for any server named by URL, because nothing else is known about one, except that a `--server-file` entry's `name` is shown as the sponsor and its `id` as `ServerId`.
 
 There is nothing to discover: LibreSpeed publishes no server list, so `--provider librespeed` is rejected before any test runs unless `--server-url` or `--server-file` says which server to test. `netpace servers` lists Ookla's nearby servers and takes no `--provider`.
 
@@ -710,13 +710,13 @@ Decision guide:
 - Gigabit fibre or business link? → `--profile large`.
 - 10 Gbps inter-DC saturation? → `--profile mega`.
 
-You can still pin a hard cap on top of a profile — the profile sets per-request shape, `--downloadsize` / `--uploadsize` override only the total cap:
+You can still pin a hard cap on top of a profile — the profile sets per-request shape, `--download-size` / `--upload-size` override only the total cap:
 
 ```bash
-netpace --profile large --downloadsize 200
+netpace --profile large --download-size 200
 ```
 
-Each takes a whole number of mebibytes, one or more. A value below one caps a test at nothing to measure, so `--downloadsize 0`, `--uploadsize -1` and anything that is not a whole number are refused before any test runs, with a message naming the option and the range, and exit `2`. The value is refused whatever else is on the command line, so `--downloadsize 0 --no-download` is refused too rather than excused by the download test not running.
+Each takes a whole number of mebibytes, one or more. A value below one caps a test at nothing to measure, so `--download-size 0`, `--upload-size -1` and anything that is not a whole number are refused before any test runs, with a message naming the option and the range, and exit `2`. The value is refused whatever else is on the command line, so `--download-size 0 --no-download` is refused too rather than excused by the download test not running.
 
 > [!WARNING]\
 > **`--profile mega` uses undocumented OoklaServer payloads** (`5000`, `6000`, `7000`)
@@ -750,10 +750,10 @@ Reach for it when:
 
 - You are tuning your router's queue settings (SQM) and need every run to push the line the same way, so the before and after are comparable.
 - You want the speed of one ordinary file transfer: that is `--connections 1`.
-- You are on a fast link with a small data allowance — use Small or above with a count no higher than the profile's request count, such as `netpace --profile small --connections 4`. Small's whole download plan is only about 12 MiB, so it cannot overshoot by much whatever count you set. Avoid a high count on Large or Mega with a small `--downloadsize`: as the note below explains, that can move several times the cap.
+- You are on a fast link with a small data allowance — use Small or above with a count no higher than the profile's request count, such as `netpace --profile small --connections 4`. Small's whole download plan is only about 12 MiB, so it cannot overshoot by much whatever count you set. Avoid a high count on Large or Mega with a small `--download-size`: as the note below explains, that can move several times the cap.
 
 > [!NOTE]\
-> More connections means more data in flight when a cap is reached. NetPace stops scheduling transfers and cancels those still running once the total-byte cap is hit, so the bytes actually transferred can overshoot the profile's cap (or `--downloadsize` / `--uploadsize`) by roughly what was in flight at that moment — and that overshoot grows with the connection count. On a metered connection, choose the profile and the connection count together.
+> More connections means more data in flight when a cap is reached. NetPace stops scheduling transfers and cancels those still running once the total-byte cap is hit, so the bytes actually transferred can overshoot the profile's cap (or `--download-size` / `--upload-size`) by roughly what was in flight at that moment — and that overshoot grows with the connection count. On a metered connection, choose the profile and the connection count together.
 
 ---
 
@@ -876,15 +876,15 @@ Upload: 0 bps (32 of 32 requests failed)
 2026-10-16 08:21:17, Latency: 24 ms, Download: 513 Mbps, Upload: 0 bps (32 of 32 requests failed)
 ```
 
-**CSV** — a `Succeeded` and `Failed` column sits next to each speed column, and a test where nothing arrived reports a speed of `0` beside the counts that say so. Its latency-under-load cells are empty rather than `0`: a transfer whose every request failed never loaded the line, so there was nothing to measure.
+**CSV** — a `…SuccessCount` and `…FailureCount` column sits next to each speed column, and a test where nothing arrived reports a speed of `0` beside the counts that say so. Its latency-under-load cells are empty rather than `0`: a transfer whose every request failed never loaded the line, so there was nothing to measure.
 ```
-Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSucceeded,DownloadFailed,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSucceeded,UploadFailed,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
+Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSuccessCount,DownloadFailureCount,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSuccessCount,UploadFailureCount,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,24,5,512600000,150,0,106430464,61,34,148,14,0,0,32,0,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
-**JSON** — each test that ran gains integer `…Succeeded` / `…Failed` fields alongside its speed. A test where nothing arrived reports `0` with the counts beside it, exactly as the other formats do, and leaves out its latency-under-load fields, since nothing was measured. Only a test you skipped (`--no-download`, `--no-upload`) omits its fields entirely:
+**JSON** — each test that ran gains integer `…SuccessCount` / `…FailureCount` fields alongside its speed. A test where nothing arrived reports `0` with the counts beside it, exactly as the other formats do, and leaves out its latency-under-load fields, since nothing was measured. Only a test you skipped (`--no-download`, `--no-upload`) omits its fields entirely:
 ```json
-{ "UploadSpeedBitsPerSecond": 0, "UploadSucceeded": 0, "UploadFailed": 32, … }
+{ "UploadSpeedBitsPerSecond": 0, "UploadSuccessCount": 0, "UploadFailureCount": 32, … }
 ```
 
 The counts are the whole signal — no output format adds a prose warning on top of them. `--quiet` suppresses them along with the rest of the output; use `--fail-on` to detect an all-failed measurement in that mode. A measurement that failed outright, and so reported no counts, still writes its `Error:` line to standard error under `--quiet` ([Where errors are written](#where-errors-are-written)).

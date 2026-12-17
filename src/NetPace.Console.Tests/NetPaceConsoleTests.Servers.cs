@@ -121,10 +121,8 @@ public sealed partial class NetPaceConsoleTests
             await Verify(AnsiSnapshot.Readable(result.Output));
         }
 
-        [InlineData("-f")]
-        [InlineData("--fastest")]
-        [Theory]
-        public async Task Should_Display_Fastest_Speed_Test_Server(string fastest)
+        [Fact]
+        public async Task Should_Display_Fastest_Speed_Test_Server()
         {
             // Given
             var services = new ServiceCollection();
@@ -132,11 +130,26 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", fastest]);
+            var result = await host.RunAsync(["servers", "--fastest"]);
 
             // Then
             Assert.Equal(0, result.ExitCode);
-            await Verify(result.Output).DisableRequireUniquePrefix();
+            await Verify(result.Output);
+        }
+
+        [Fact]
+        public async Task Should_Not_Accept_The_File_Short_Option_As_Fastest()
+        {
+            // Given
+            var (host, serviceCalls) = HostRecordingMeasurements();
+
+            // When
+            var result = await host.RunAsync(["servers", "-f"]);
+
+            // Then
+            Assert.Equal(2, result.ExitCode);
+            Assert.Empty(serviceCalls);
+            Assert.Contains("'-f'", result.ErrorOutput, StringComparison.Ordinal);
         }
 
         [Fact]

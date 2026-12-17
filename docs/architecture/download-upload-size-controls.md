@@ -69,7 +69,7 @@ Total candidate requests = `UploadIncrements × UploadSizeIterations` (Medium de
    {base}/random4000x4000.jpg?r=1
    ```
 2. `GenericTestSpeedAsync` consumes that list with `DownloadParallelTasks` workers, streaming each response with an 80 KB pooled buffer and counting each chunk as it arrives, whatever becomes of the request carrying it (§2.3).
-3. The loop **terminates early** once `downloadSizeMb × 1024 × 1024` bytes have been received *by requests that completed successfully* (the budget cap from the `--downloadsize` overload). What the budget is spent on and what the figure counts are two different totals: see §2.3.
+3. The loop **terminates early** once `downloadSizeMb × 1024 × 1024` bytes have been received *by requests that completed successfully* (the budget cap from the `--download-size` overload). What the budget is spent on and what the figure counts are two different totals: see §2.3.
 
 #### Per-request bytes are server-determined, not derivable from N
 
@@ -113,7 +113,7 @@ total = (sum of one iteration) × DownloadSizeIterations
       ≈ 164.18 MiB  ≈ 172.16 MB
 ```
 
-That exceeds the Medium profile's 100 MiB `DownloadSizeMb` cap, so with `--downloadsize` left at its default (see §3) the loop stops at ~100 MiB.
+That exceeds the Medium profile's 100 MiB `DownloadSizeMb` cap, so with `--download-size` left at its default (see §3) the loop stops at ~100 MiB.
 
 #### Cross-server validation
 
@@ -161,7 +161,7 @@ If a future OoklaServer release changes these values, re-run the same HEAD probe
    ```
    Note that the `Kb` suffix is **binary** (1024), not decimal. Each increment is then yielded `UploadSizeIterations` times.
 2. Each length is POSTed to the provider's upload address for the server (`server.Url` itself for Ookla, the install's `backend/empty.php` for LibreSpeed), after an empty probe POST has resolved any redirect in front of it, using `RandomStreamContent` to stream cryptographically-random bytes in 8 KB chunks (avoids LOH allocations). `UploadParallelTasks` workers run concurrently.
-3. The loop **terminates early** once `uploadSizeMb × 1024 × 1024` bytes have been sent *by requests that completed successfully* (the budget cap from the `--uploadsize` overload). `RandomStreamContent` reports each 8 KB chunk once written, so an upload the server cuts off partway still contributes what it sent (§2.3).
+3. The loop **terminates early** once `uploadSizeMb × 1024 × 1024` bytes have been sent *by requests that completed successfully* (the budget cap from the `--upload-size` overload). `RandomStreamContent` reports each 8 KB chunk once written, so an upload the server cuts off partway still contributes what it sent (§2.3).
 
 #### Default total under defaults
 
@@ -206,17 +206,17 @@ The budget stays on the first total: spending it on delivered bytes would trip t
 | Switch           | Property         | Default                | Effect                                                                                                                                  |
 | ---------------- | ---------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `--profile`      | `Profile`        | `medium`               | Sets per-request shape (`DownloadSizes`, iterations, parallel tasks) and total-byte cap defaults, via the settings record the chosen provider builds.    |
-| `--downloadsize` | `DownloadSizeMb` | (profile-supplied)     | Overrides the download cap via a `with`-expression. Accepts 1 or more; zero, a negative value, one not a whole number, or one past `int.MaxValue - 1`, the run is refused before any test starts. Does **not** change per-request file size — the profile remains authoritative for shape. |
-| `--uploadsize`   | `UploadSizeMb`   | (profile-supplied)     | Overrides the upload cap via a `with`-expression. Accepts the same sizes as `--downloadsize`, and is refused on the same terms before any test starts. Does **not** change per-request payload — the profile remains authoritative for shape.     |
+| `--download-size` | `DownloadSizeMb` | (profile-supplied)     | Overrides the download cap via a `with`-expression. Accepts 1 or more; zero, a negative value, one not a whole number, or one past `int.MaxValue - 1`, the run is refused before any test starts. Does **not** change per-request file size — the profile remains authoritative for shape. |
+| `--upload-size`   | `UploadSizeMb`   | (profile-supplied)     | Overrides the upload cap via a `with`-expression. Accepts the same sizes as `--download-size`, and is refused on the same terms before any test starts. Does **not** change per-request payload — the profile remains authoritative for shape.     |
 | `--connections`  | `Connections`    | (profile-supplied)     | Overrides `DownloadParallelTasks` **and** `UploadParallelTasks` together, via a `with`-expression. Accepts 1–32; outside that range, or not a whole number, the run is refused before any test starts. Leaves per-request shape and both caps alone. |
 
 `--connections` is a ceiling on concurrency, not a request count: the number of requests stays `DownloadSizes.Length × DownloadSizeIterations` (and `UploadIncrements × UploadSizeIterations`), so a profile with fewer requests than the requested count never reaches it — Tiny has one download request whatever `--connections` says. The ceiling of 32 is the largest count any profile uses (Mega).
 
 Because the cap check stops *scheduling* and cancels in-flight transfers rather than awaiting them (§2.1 step 3, §2.2 step 3), the bytes crossing the wire can exceed the cap by roughly what was in flight when it tripped — so raising `--connections` raises the possible overshoot. Those bytes are counted in the reported figure (§2.3), so a higher `--connections` can raise the reported total above the cap as well.
 
-> **Important distinction:** `--downloadsize` / `--uploadsize` are **total-byte budget caps**, not per-request size controls. The per-request sizes (`DownloadSizes`, `UploadSizeIncrementKb`, etc.) are set by the chosen profile and are otherwise reachable only via the `NetPace.Core` library API, not the CLI.
+> **Important distinction:** `--download-size` / `--upload-size` are **total-byte budget caps**, not per-request size controls. The per-request sizes (`DownloadSizes`, `UploadSizeIncrementKb`, etc.) are set by the chosen profile and are otherwise reachable only via the `NetPace.Core` library API, not the CLI.
 >
-> When `--downloadsize` / `--uploadsize` are omitted, the profile-supplied caps apply (e.g. Medium = 100 MiB down + 25 MiB up). To see all five profile shapes at once, see §5.
+> When `--download-size` / `--upload-size` are omitted, the profile-supplied caps apply (e.g. Medium = 100 MiB down + 25 MiB up). To see all five profile shapes at once, see §5.
 
 The library-level cap-removal default — a fresh `new DownloadTestSettings()` literal (no profile) — is `int.MaxValue` MiB, which is far larger than any iteration would ever transfer, so the cap is **inactive** in that bare-record case.
 
