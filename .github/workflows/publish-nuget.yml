@@ -1,18 +1,22 @@
 name: Publish NuGet Package
 
-# Only semver-shaped tags trigger it, as for every release workflow: a tag means a release.
-# docs/RELEASING.md, Release tags.
+# Publishes the NetPace.Core library to NuGet.
+#
+# Runs when the binary release for a tag succeeds, so nothing reaches NuGet from a tag whose tests,
+# vulnerable-package check or release archives failed. docs/RELEASING.md, Release gating.
 on:
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
-      - '[0-9]+.[0-9]+.[0-9]+-*'
+  workflow_run:
+    # Matched on release-binaries.yml's `name:`, verbatim. Renaming that workflow stops this one
+    # firing at all, with nothing red and no issue raised.
+    workflows: ["Build and Release Cross-Platform Binaries"]
+    types: [completed]
 
 jobs:
-  # Every release tag publishes NetPace.Core, whether or not the library changed since the last
-  # one, so a release never leaves the library behind. docs/RELEASING.md, NetPace.Core publishes
-  # on every release.
+  # Every tag whose binary release succeeds publishes NetPace.Core, whether or not the library
+  # changed since the last one, so a release never leaves the library behind. docs/RELEASING.md,
+  # NetPace.Core publishes on every release.
   publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     # id-token: write lets the job request the OIDC token the NuGet login step exchanges for a key.
     # Naming permissions replaces the defaults, so contents: read keeps the checkout working.
@@ -21,8 +25,23 @@ jobs:
       id-token: write
 
     steps:
-      - name: Checkout code
+      # refs/tags/, so only a real tag (which only the maintainer can push) is ever published: any
+      # branch push can complete a run under the release workflow's name.
+      - name: Checkout the release tag
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event.workflow_run.head_branch }}
+
+      - name: Verify the tag is the commit the release tested
+        shell: bash
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$TESTED_SHA" ]; then
+            echo "FAIL: the tag no longer points at $TESTED_SHA, the commit the release tested."
+            exit 1
+          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -34,8 +53,14 @@ jobs:
       # Prerelease tags.
       - name: Extract version from tag
         id: get_version
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
         run: |
-          version="${GITHUB_REF#refs/tags/}"
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "FAIL: '$TAG' is not a release tag."
+            exit 1
+          fi
+          version="$TAG"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "numeric_version=${version%%-*}" >> "$GITHUB_OUTPUT"
 
@@ -112,3 +137,32 @@ jobs:
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
+
+  # A workflow_run failure notifies nobody, so the failure is written where it will be read.
+  report-failure:
+    name: Report a failed publish
+    needs: publish
+    if: >-
+      always() && (needs.publish.result == 'failure' || needs.publish.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Raise an issue naming the version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          printf '%s\n\n%s\n\n%s\n' \
+            "The NetPace.Core library publish for \`$VERSION\` did not complete, so NuGet may not carry this release." \
+            "Run: $RUN_URL" \
+            "See docs/RELEASING.md, *If a NuGet publish fails*." > issue-body.md
+          gh issue create \
+            --title "NuGet library publish failed for $VERSION" \
+            --body-file issue-body.md

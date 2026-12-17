@@ -69,7 +69,7 @@ Total candidate requests = `UploadIncrements × UploadSizeIterations` (Medium de
    {base}/random4000x4000.jpg?r=1
    ```
 2. `GenericTestSpeedAsync` consumes that list with `DownloadParallelTasks` workers, streaming each response with an 80 KB pooled buffer and counting each chunk as it arrives, whatever becomes of the request carrying it (§2.3).
-3. The loop **terminates early** once `downloadSizeMb × 1024 × 1024` bytes have been received *by requests that completed successfully* (the budget cap from the `--download-size` overload). What the budget is spent on and what the figure counts are two different totals: see §2.3.
+3. The loop **terminates early** once `DownloadSizeMb × 1024 × 1024` bytes have been received *by requests that completed successfully* (the budget cap: `DownloadSizeMb`, which the profile sets and `--download-size` overrides). What the budget is spent on and what the figure counts are two different totals: see §2.3.
 
 #### Per-request bytes are server-determined, not derivable from N
 
@@ -161,7 +161,7 @@ If a future OoklaServer release changes these values, re-run the same HEAD probe
    ```
    Note that the `Kb` suffix is **binary** (1024), not decimal. Each increment is then yielded `UploadSizeIterations` times.
 2. Each length is POSTed to the provider's upload address for the server (`server.Url` itself for Ookla, the install's `backend/empty.php` for LibreSpeed), after an empty probe POST has resolved any redirect in front of it, using `RandomStreamContent` to stream cryptographically-random bytes in 8 KB chunks (avoids LOH allocations). `UploadParallelTasks` workers run concurrently.
-3. The loop **terminates early** once `uploadSizeMb × 1024 × 1024` bytes have been sent *by requests that completed successfully* (the budget cap from the `--upload-size` overload). `RandomStreamContent` reports each 8 KB chunk once written, so an upload the server cuts off partway still contributes what it sent (§2.3).
+3. The loop **terminates early** once `UploadSizeMb × 1024 × 1024` bytes have been sent *by requests that completed successfully* (the budget cap: `UploadSizeMb`, which the profile sets and `--upload-size` overrides). `RandomStreamContent` reports each 8 KB chunk once written, so an upload the server cuts off partway still contributes what it sent (§2.3).
 
 #### Default total under defaults
 
