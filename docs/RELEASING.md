@@ -53,7 +53,7 @@ Both variants of a RID build and run on the same runner.
 
 Native AOT cannot be cross-compiled across operating systems — `dotnet publish` errors out with `Cross-OS native compilation is not supported`. Hence the per-RID native runners on Linux, Windows and macOS. A self-contained publish could be cross-built, but its archive could not then be run, which is why `standalone` uses the same runners. Splitting the two Mac RIDs across two runners is the smoke test's doing rather than the compiler's. Crossing architectures within one operating system is a different matter and does work; `linux-arm` is the only target that relies on it, because no hosted 32-bit ARM runner exists. Every other target builds on its own architecture, so its smoke test needs no emulator.
 
-Every build job guards the runner it landed on: `RUNNER_OS` and `RUNNER_ARCH` must both match the RID. Architecture matters because an x64 binary also runs on the ARM64 Windows and Apple silicon runners, by emulation, so a wrong `runs_on` there would pass the smoke test. `uname -m` is not used because it reports the shell's architecture. `linux-arm` is pinned to an x64 runner, because its cross-toolchain step assumes one.
+Every `build-cross-platform` entry guards the runner it landed on: `RUNNER_OS` and `RUNNER_ARCH` must both match the RID. Architecture matters because an x64 binary also runs on the ARM64 Windows and Apple silicon runners, by emulation, so a wrong `runs_on` there would pass the smoke test. `uname -m` is not used because it reports the shell's architecture. `linux-arm` is pinned to an x64 runner, because its cross-toolchain step assumes one.
 
 ### 32-bit ARM Linux cross-compilation
 
@@ -73,10 +73,10 @@ The alternatives weighed and rejected, for the sysroot and for the linker, are i
 
 `macos-15-intel` has an announced end of life. When it goes:
 
-- **AOT:** drop the `osx-x64` AOT archive and the `osx-x64` entry from `pack-native` in `publish-tool.yml`, and move `NetPace.osx-x64` back to a framework-dependent cross-pack in the `publish` job (the form it had before macOS AOT). The changes reach `scripts/homebrew-formula.sh` too, which requires that archive, and the size check in `attach-to-release`, which expects an AOT archive for every RID in its loop.
+- **AOT:** drop the `osx-x64` AOT archive and the `osx-x64` entry from `pack-native` in `publish-tool.yml`, and move `NetPace.osx-x64` back to a framework-dependent cross-pack in the `publish` job (the form it had before macOS AOT). The changes reach `scripts/homebrew-formula.sh` too, which requires that archive, the size check in `attach-to-release`, which expects an AOT archive for every RID in its loop, the check in `publish-tool.yml` that every RID package is Native AOT, and `homebrew-publish.yml`, which installs on `macos-15-intel`.
 - **Standalone:** keep the `osx-x64-standalone` download, built and checked under Rosetta on an Apple silicon runner; the runner guard then expects `macOS ARM64` for it. If Rosetta is unavailable there, drop the archive rather than ship one that is never run.
 
-Intel Mac users keep a working `dotnet tool install` and, while Rosetta is available to check it, the `standalone` archive; they lose the `-aot` download, and the tool no longer starts without a .NET runtime.
+Intel Mac users keep a working `dotnet tool install` and, while Rosetta is available to check it, the `standalone` archive; they lose the `-aot` download and `brew install`, and the tool no longer starts without a .NET runtime.
 
 ## Smoke-test contract
 
@@ -218,7 +218,7 @@ The GitHub Release and its archives are unaffected by any of this. A tap update 
 - `<IsAotCompatible>true</IsAotCompatible>` is declared in both `src/NetPace.Core/NetPace.Core.csproj` and `src/NetPace.Console/NetPace.Console.csproj`. This activates the AOT/trim analyzers continuously during `dotnet build` and surfaces `IL2026`/`IL2090`/`IL3050`/`IL3056` warnings at compile time, not just at publish time.
 - AOT publishes set `PublishAot=true`, which activates a conditional `<WarningsAsErrors>IL2026;IL2090;IL3050;IL3056</WarningsAsErrors>` block in `NetPace.Console.csproj`. The workflow also passes `-p:InvariantGlobalization=true`, which the Linux self-contained publishes take too (*Smoke-test contract*). `-p:PublishSingleFile=true` is **not** passed for AOT — native AOT already produces a single executable.
 - `<PublishAot>` is **never** set as a static property in any csproj. AOT is opt-in via the workflow's `-p:PublishAot=true` flag; dev-machine builds remain non-AOT.
-- The `linux-arm` entry additionally passes `-p:SysRoot=`, `-p:LinkerFlavor=lld` and `-p:ObjCopyName=arm-linux-gnueabihf-objcopy`, the three properties its cross-compile needs. They are appended only when the matrix RID is `linux-arm`, so every other entry publishes the command it published before. The RID is the condition; the `NETPACE_SYSROOT` variable the sysroot step exports is only asserted, with `${NETPACE_SYSROOT:?…}`, never used as the condition. Keyed on the variable instead, a sysroot step that stopped running would silently publish a host-targeted build rather than fail. See *32-bit ARM Linux cross-compilation* for what each one buys.
+- The `linux-arm` entry additionally passes `-p:SysRoot=`, `-p:LinkerFlavor=lld` and `-p:ObjCopyName=arm-linux-gnueabihf-objcopy`, the three properties its cross-compile needs. They are appended only when the matrix RID is `linux-arm`. The RID is the condition; the `NETPACE_SYSROOT` variable the sysroot step exports is only asserted, with `${NETPACE_SYSROOT:?…}`, never used as the condition. Keyed on the variable instead, a sysroot step that stopped running would silently publish a host-targeted build rather than fail. See *32-bit ARM Linux cross-compilation* for what each one buys.
 
 ## NuGet metadata
 
@@ -234,7 +234,7 @@ The `IsAotCompatible=true` property on `NetPace.Core.csproj` causes `dotnet pack
 
 ## NetPace.Core publishes on every release
 
-Every release tag packs and pushes `NetPace.Core` at the tag's version, whether or not the library changed since the previous tag. Most releases change only the CLI, so most library versions are identical in content to the one before.
+Every release tag whose binary release succeeds packs and pushes `NetPace.Core` at the tag's version, whether or not the library changed since the previous tag. Most releases change only the CLI, so most library versions are identical in content to the one before.
 
 **Why**: the workflow used to publish only when `src/NetPace.Core/**` differed from the nearest earlier tag. That tag could be a release candidate, so a stable release tagged after an rc that carried the library's last change found no difference and never published the stable library. The diff also never saw `src/Directory.Build.props` or `src/Directory.Packages.props`, which shape the library too. Before 1.0 a version number makes no compatibility promise (`CONVENTIONS.md` → *Public API and breaking changes*), so the skip protected nothing worth the risk of a release with no library.
 
@@ -268,11 +268,11 @@ Every semver tag whose binary release succeeds publishes the `NetPace` .NET tool
 
 **Push order.** The six RID packages are pushed first and the wrapper last. The wrapper carries no nuspec dependencies — it resolves its RID package at install time — so nuget.org will accept a wrapper pointing at packages that were never published. Pushing it last means a push that dies part-way leaves the version simply not installable, which re-running the failed `publish-tool.yml` run fixes (`--skip-duplicate` makes that safe; see *If a NuGet publish fails*), rather than installable-and-broken for every user on the platform that did not make it.
 
-**The tool package cannot withhold the archives, but the archives withhold the package.** A failed native pack or tool-package gate leaves the GitHub Release created with every binary attached and only the NuGet push missing. A failed binary release publishes nothing. Each native RID is compiled once by each workflow — no more than packing inside the archive matrix cost, because a tool package is packed from the project rather than from the archive's binary — and the six native runners are listed in both files, which must change together.
+**The tool package cannot withhold the archives, but the archives withhold the package.** A failed native pack or tool-package gate leaves the GitHub Release created with every binary attached and only the tool package missing from NuGet. A failed binary release publishes nothing. Each native RID is compiled once by each workflow — no more than packing inside the archive matrix cost, because a tool package is packed from the project rather than from the archive's binary — and the six native runners are listed in both files, which must change together.
 
 **Authentication.** The push uses trusted publishing, like the library's — see *Trusted publishing*.
 
-**Every tag publishes.** Like `NetPace.Core` (*NetPace.Core publishes on every release*), the tool package publishes on every release tag, because a user installing by version needs the release they asked for to exist.
+**Every release publishes.** Like `NetPace.Core` (*NetPace.Core publishes on every release*), the tool package publishes on every release tag whose binary release succeeds, because a user installing by version needs the release they asked for to exist.
 
 **Local verification.** `scripts/tool-package.tests.sh` packs the console project at two versions, installs the result from a sandbox feed and runs it, then updates from the older version to the newer — covering `dotnet tool install`, `dotnet tool update` and `dnx`, the install-nothing path. It also opens all six RID packages and checks each carries the command for its platform, and that the wrapper advertises exactly the six the release publishes. It packs the framework-dependent form, because one machine cannot produce the six native binaries; the AOT pack and its shape are gated by `publish-tool.yml` alone. The matrix runs on every pull request via `shell-tests.yml`.
 

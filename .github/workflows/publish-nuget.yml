@@ -1,5 +1,7 @@
 name: Publish NuGet Package
 
+# Publishes the NetPace.Core library to NuGet.
+#
 # Runs when the binary release for a tag succeeds, so nothing reaches NuGet from a tag whose tests,
 # vulnerable-package check or release archives failed. docs/RELEASING.md, Release gating.
 on:
@@ -10,9 +12,9 @@ on:
     types: [completed]
 
 jobs:
-  # Every release tag publishes NetPace.Core, whether or not the library changed since the last
-  # one, so a release never leaves the library behind. docs/RELEASING.md, NetPace.Core publishes
-  # on every release.
+  # Every tag whose binary release succeeds publishes NetPace.Core, whether or not the library
+  # changed since the last one, so a release never leaves the library behind. docs/RELEASING.md,
+  # NetPace.Core publishes on every release.
   publish:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest

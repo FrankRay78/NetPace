@@ -1,7 +1,8 @@
 name: Build and Release Cross-Platform Binaries
 
-# Only semver-shaped tags trigger it, as for every release workflow: a tag means a release.
-# docs/RELEASING.md, Release tags.
+# Builds, runs and attaches the release archives. Only semver-shaped tags trigger it: a tag means a
+# release. The publish, Homebrew and winget workflows match this `name:` verbatim, so renaming it
+# silently stops them. docs/RELEASING.md, Release tags and Release gating.
 on:
   push:
     tags:
@@ -148,8 +149,7 @@ jobs:
       - name: Publish Console App
         run: |
           set -euo pipefail
-          # Only the cross-compiled target adds anything here, so every other matrix entry publishes exactly the
-          # command it did before. The RID is the condition and the sysroot step's variable is an assertion, not
+          # Only the cross-compiled target sets cross_args. The RID is the condition and the sysroot step's variable is an assertion, not
           # the other way about: keyed on the variable alone, a sysroot step that stopped running would silently
           # publish a host-targeted build instead of failing. Held as a word-split string rather than an array
           # because this script also runs under the macOS runners' bash 3.2, where expanding an empty array
@@ -283,7 +283,7 @@ jobs:
               sh -c './netpace --version && ./netpace --help'
           elif [[ "${{ matrix.runtime }}" == linux-* && "${{ matrix.deployment }}" == "self-contained" ]]; then
             # A stock container, because the runner image carries libraries (libicu among them) that
-            # a bare system lacks, and "standalone" promises to need nothing installed.
+            # a bare system lacks.
             docker run --rm -v "$smoke_dir:/smoke:ro" -w /smoke debian:12 \
               sh -c './netpace --version && ./netpace --help'
           else

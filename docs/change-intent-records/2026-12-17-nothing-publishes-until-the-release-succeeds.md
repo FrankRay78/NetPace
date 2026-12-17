@@ -4,7 +4,7 @@
 
 **Behaviour:** Specified in [#673](https://github.com/FrankRay78/NetPace/issues/673) and `docs/RELEASING.md`, *Release gating*.
 
-**Supersedes:** [`2026-10-16-tool-package-ships-every-release.md`](2026-10-16-tool-package-ships-every-release.md), in part: the publish still cannot withhold the archives, but the archives now withhold the publish.
+**Supersedes:** [`2026-10-16-tool-package-ships-every-release.md`](2026-10-16-tool-package-ships-every-release.md), in part: the publish still cannot withhold the archives, but the archives now withhold the publish. [`2026-10-18-macos-native-aot.md`](2026-10-18-macos-native-aot.md), decisions 6 and 8: there is no `net10` archive to keep, and the library publishes only once the release succeeds.
 
 **Constraints:**
 

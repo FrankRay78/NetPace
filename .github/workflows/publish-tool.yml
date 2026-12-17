@@ -4,10 +4,9 @@ name: Publish .NET Tool Package
 # one RID-specific package per platform it covers. docs/RELEASING.md, .NET tool package, records the
 # package set, the gates and the push order.
 #
-# Its own workflow, so a tool-package problem never withholds the release archives. The reverse
-# does not hold: see below.
+# Its own workflow, so a tool-package problem never withholds the release archives.
 #
-# A prerelease-shaped tag such as 0.29.0-rc1 publishes too. docs/RELEASING.md, Release tags.
+# A prerelease-shaped tag such as 0.29.0-rc1 publishes like any other. docs/RELEASING.md, Release tags.
 #
 # Runs when the binary release for a tag succeeds, so nothing reaches NuGet from a tag whose tests,
 # vulnerable-package check or release archives failed. docs/RELEASING.md, Release gating.
