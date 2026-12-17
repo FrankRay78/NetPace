@@ -3,6 +3,8 @@ name: Build and Test
 on:
   pull_request:
     branches: [ "main" ]
+  # release-binaries.yml calls this to gate a tag.
+  workflow_call:
 
 jobs:
   build:

@@ -4,22 +4,26 @@ name: Publish .NET Tool Package
 # one RID-specific package per platform it covers. docs/RELEASING.md, .NET tool package, records the
 # package set, the gates and the push order.
 #
-# Its own workflow, independent of release-binaries.yml, so neither can fail the other: a tool-package
-# problem never withholds the release archives, and an archive problem never withholds the package.
+# Its own workflow, so a tool-package problem never withholds the release archives. The reverse
+# does not hold: see below.
 #
-# Only semver-shaped tags trigger it, as for every release workflow: a tag means a release, and a
-# prerelease-shaped tag such as 0.29.0-rc1 publishes too. docs/RELEASING.md, Release tags.
+# A prerelease-shaped tag such as 0.29.0-rc1 publishes too. docs/RELEASING.md, Release tags.
+#
+# Runs when the binary release for a tag succeeds, so nothing reaches NuGet from a tag whose tests,
+# vulnerable-package check or release archives failed. docs/RELEASING.md, Release gating.
 on:
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
-      - '[0-9]+.[0-9]+.[0-9]+-*'
+  workflow_run:
+    # Matched on release-binaries.yml's `name:`, verbatim. Renaming that workflow stops this one
+    # firing at all, with nothing red and no issue raised.
+    workflows: ["Build and Release Cross-Platform Binaries"]
+    types: [completed]
 
 jobs:
   # A RID-specific package carrying a Native AOT binary can only be packed on a runner matching its RID:
   # Native AOT cannot be cross-compiled across operating systems or architectures. Same runners as the
   # AOT entries in release-binaries.yml, for the same reason — docs/RELEASING.md, Runner per RID.
   pack-native:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ${{ matrix.runs_on }}
     strategy:
       matrix:
@@ -42,8 +46,23 @@ jobs:
         shell: bash
 
     steps:
-      - name: Checkout code
+      # refs/tags/, so only a real tag (which only the maintainer can push) is ever published: any
+      # branch push can complete a run under the release workflow's name.
+      - name: Checkout the release tag
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event.workflow_run.head_branch }}
+
+      - name: Verify the tag is the commit the release tested
+        shell: bash
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$TESTED_SHA" ]; then
+            echo "FAIL: the tag no longer points at $TESTED_SHA, the commit the release tested."
+            exit 1
+          fi
 
       # A runs_on pointing at a valid runner of the wrong OS would compile, or fail, for the wrong RID.
       - name: Verify runner matches runtime
@@ -82,8 +101,14 @@ jobs:
       # Prerelease tags.
       - name: Extract version from tag
         id: get_version
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
         run: |
-          version="${GITHUB_REF#refs/tags/}"
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "FAIL: '$TAG' is not a release tag."
+            exit 1
+          fi
+          version="$TAG"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "numeric_version=${version%%-*}" >> "$GITHUB_OUTPUT"
 
@@ -179,8 +204,23 @@ jobs:
       id-token: write
 
     steps:
-      - name: Checkout code
+      # refs/tags/, so only a real tag (which only the maintainer can push) is ever published: any
+      # branch push can complete a run under the release workflow's name.
+      - name: Checkout the release tag
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event.workflow_run.head_branch }}
+
+      - name: Verify the tag is the commit the release tested
+        shell: bash
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$TESTED_SHA" ]; then
+            echo "FAIL: the tag no longer points at $TESTED_SHA, the commit the release tested."
+            exit 1
+          fi
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
@@ -192,8 +232,14 @@ jobs:
       # Prerelease tags.
       - name: Extract version from tag
         id: get_version
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
         run: |
-          version="${GITHUB_REF#refs/tags/}"
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "FAIL: '$TAG' is not a release tag."
+            exit 1
+          fi
+          version="$TAG"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "numeric_version=${version%%-*}" >> "$GITHUB_OUTPUT"
 
@@ -314,3 +360,32 @@ jobs:
             --api-key "$NUGET_API_KEY" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
+
+  # A workflow_run failure notifies nobody, so the failure is written where it will be read.
+  report-failure:
+    name: Report a failed publish
+    needs: [ pack-native, publish ]
+    if: >-
+      always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Raise an issue naming the version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          printf '%s\n\n%s\n\n%s\n' \
+            "The .NET tool package publish for \`$VERSION\` did not complete, so NuGet may not carry this release." \
+            "Run: $RUN_URL" \
+            "See docs/RELEASING.md, *If a NuGet publish fails*." > issue-body.md
+          gh issue create \
+            --title "NuGet tool publish failed for $VERSION" \
+            --body-file issue-body.md
