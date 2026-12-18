@@ -26,10 +26,8 @@ name: Claude Code
 # requests* names them and the commands that read them back. The release credentials are secrets of
 # environments only `main` may deploy to, so a workflow on a branch the agent pushes cannot read
 # them (docs/RELEASING.md, *Release credentials*). The token is still not fully bounded: such a
-# branch can run a workflow that reads the two repository secrets left, CLAUDE_CODE_OAUTH_TOKEN and
-# GAFFER_STATS_APP_KEY. That is an accepted risk, because the review and refresh workflows use them
-# on pull request branches. The worst a leak does is spend the maintainer's Claude subscription or
-# write to the stats repository, not ship a release.
+# branch can still read CLAUDE_CODE_OAUTH_TOKEN and GAFFER_STATS_APP_KEY, an accepted risk
+# (docs/RELEASING.md, *Release credentials*): neither can ship a release.
 # A label this run adds starts no workflow today: review-followup.yml accepts only FrankRay78 as the
 # sender, so `@claude` cannot ask for a follow-up round by labelling. Nor does adding one queue a
 # build: `.gaffer/chain.json` must never name `Bot:claude` a writer, so the local chain skips any issue

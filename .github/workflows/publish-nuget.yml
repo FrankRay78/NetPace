@@ -18,8 +18,9 @@ jobs:
   publish:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
-    # The nuget.org policy for this workflow requires this environment, which only main may deploy
-    # to, so a workflow on any other branch is issued no key (docs/RELEASING.md, *Release credentials*).
+    # The nuget.org policy requires this environment, which only main may deploy to, so removing it
+    # fails the login and a workflow on any other branch is issued no key (docs/RELEASING.md,
+    # *Release credentials*).
     # The environment is limited to main, not to tags: this job starts through workflow_run, which runs
     # on main.
     environment: nuget-publish
