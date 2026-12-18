@@ -148,7 +148,7 @@ Each URL carries its architecture explicitly, so the submission never depends on
 
 Two things must exist before the automation can run. Both are one-time; neither repeats per release. There is no fork to create — `wingetcreate` forks `microsoft/winget-pkgs` to the token owner's account itself on first submission, and pushes its branch there.
 
-1. **A repository secret `WINGET_PKGS_TOKEN`** holding a GitHub personal access token with the `public_repo` and `workflow` scopes, owned by the maintainer. `workflow` is there because `wingetcreate` syncs the fork with `microsoft/winget-pkgs` before it submits, and GitHub refuses a token without that scope when the sync brings in changes to upstream's own workflow files. It must be a **classic** token; `wingetcreate` does not support fine-grained tokens, which is not something the workflow can detect — the secret is present, so the run proceeds and fails later at the submit step. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before downloading or submitting anything, rather than skipping — a skip would report a release as published to winget when nothing was sent.
+1. **A secret `WINGET_PKGS_TOKEN` of the `release-credentials` environment** (*Release credentials*), not a repository secret, holding a GitHub personal access token with the `public_repo` and `workflow` scopes, owned by the maintainer and set to expire in one year. To renew it, generate a replacement with the same scopes, replace the environment secret and revoke the old token. `workflow` is there because `wingetcreate` syncs the fork with `microsoft/winget-pkgs` before it submits, and GitHub refuses a token without that scope when the sync brings in changes to upstream's own workflow files. It must be a **classic** token; `wingetcreate` does not support fine-grained tokens, which is not something the workflow can detect — the secret is present, so the run proceeds and fails later at the submit step. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before downloading or submitting anything, rather than skipping — a skip would report a release as published to winget when nothing was sent. A token that has expired is not missing, so the run proceeds and fails at the submit step.
 2. **The first manifest, submitted by hand.** `wingetcreate update` can only move an existing manifest forward; it cannot create one. Run `wingetcreate new` interactively on a Windows machine against both Windows AOT archive URLs of a published release and answer the nested-installer prompts with the values in *winget package* above. When asked whether to modify the optional default-locale fields, answer yes and set `Moniker: netpace` and `PrivacyUrl` (*winget package* above) — neither is among the installer prompts, and a manifest submitted without them carries neither into every later release. Then submit. Once that pull request is merged, every subsequent release is automated.
 
 ### If a submission fails or is rejected
@@ -198,7 +198,7 @@ The formula covers **four platforms — macOS and Linux, each on x64 and ARM64 �
 Three things must exist before the automation can run. All are one-time; none repeats per release.
 
 1. **The tap repository `FrankRay78/homebrew-tap`**, public. The name must carry the `homebrew-` prefix, which is what makes `brew install FrankRay78/tap/netpace` resolve. No `Formula/` directory is needed — the workflow creates it and writes `Formula/netpace.rb` on the first automated release. The repository does need at least one commit, so create it with a README rather than leaving it bare: a repository with no commits has no default branch for the workflow to check out, and the first tap update would fail and raise an issue for a release that was otherwise fine.
-2. **A repository secret `HOMEBREW_TAP_TOKEN`** holding a GitHub personal access token with write access to the tap repository, owned by the maintainer. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before rendering or pushing anything, rather than skipping — a skip would report a release as published to the tap when nothing was pushed.
+2. **A secret `HOMEBREW_TAP_TOKEN` of the `release-credentials` environment** (*Release credentials*), not a repository secret, holding a fine-grained GitHub personal access token owned by the maintainer, with access to `FrankRay78/homebrew-tap` only, the `Contents` repository permission set to read and write, and a one-year expiry. To renew it, generate a replacement the same way, replace the environment secret and revoke the old token. It cannot be `GITHUB_TOKEN`, which has no access to another repository. The workflow fails on the missing secret before rendering or pushing anything, rather than skipping — a skip would report a release as published to the tap when nothing was pushed.
 3. **A hand-check of the macOS binaries on real hardware.** Before the tap is announced, install it on one Intel and one Apple silicon Mac and run `netpace`. The runners prove the formula installs and the binary starts, but they are not a user's machine. If either Mac refuses to run it, stop and raise a signing issue — NetPace's macOS binaries are not signed or notarised (*macOS code signing*).
 
 Seeding the tap by hand is not necessary: unlike the winget manifest, a formula has no upstream review and the generator creates the file as readily as it updates it. To do it anyway, run `bash scripts/homebrew-formula.sh <version> > netpace.rb` against a published release and commit the result to the tap as `Formula/netpace.rb`.
@@ -282,12 +282,14 @@ Both NuGet publishes — `publish-nuget.yml` for `NetPace.Core` and `publish-too
 
 nuget.org issues the key only to a workflow it has a policy for. A policy names the repository owner, the repository and **one workflow file**, so there are two, one per publishing workflow:
 
-| nuget.org trusted publishing policy | Repository | Workflow file | Pushes |
-|-------------------------------------|------------|---------------|--------|
-| Publish NetPace Core | `FrankRay78/NetPace` | `publish-nuget.yml` | `NetPace.Core` |
-| Publish NetPace tool | `FrankRay78/NetPace` | `publish-tool.yml` | `NetPace` and the six `NetPace.<rid>` packages |
+| nuget.org trusted publishing policy | Repository | Workflow file | Environment | Pushes |
+|-------------------------------------|------------|---------------|-------------|--------|
+| Publish NetPace Core | `FrankRay78/NetPace` | `publish-nuget.yml` | `nuget-publish` | `NetPace.Core` |
+| Publish NetPace tool | `FrankRay78/NetPace` | `publish-tool.yml` | `nuget-publish` | `NetPace` and the six `NetPace.<rid>` packages |
 
-**What the repository holds.** One secret, `NUGET_USER`: the nuget.org profile name (not the email address) that owns the policies, which `NuGet/login` sends with the exchange. Each publish job declares `id-token: write`, without which GitHub issues no OIDC token, and `contents: read` for the checkout.
+**What the repository holds.** One secret, `NUGET_USER`: the nuget.org profile name (not the email address) that owns the policies, which `NuGet/login` sends with the exchange. It names an account and grants nothing, so it stays a repository secret. Each publish job declares `id-token: write`, without which GitHub issues no OIDC token, `contents: read` for the checkout, and `environment: nuget-publish` (*Release credentials*).
+
+**Both policies require the `nuget-publish` environment** (*Release credentials*), so nuget.org issues a key only to a job that runs in it. A policy that requires an environment rejects a job that names none, so set it on a policy only after the workflow naming the environment is on `main`.
 
 **Renaming a publishing workflow breaks its publish.** The policy matches the workflow file by name, so a rename or move makes the next push fail at the login step until the policy is edited to match. The failure is before anything is pushed.
 
@@ -298,6 +300,29 @@ A failed publish **raises a GitHub issue** titled `NuGet library publish failed 
 To retry, re-run the failed publish run; `--skip-duplicate` makes that safe. A re-run uses the workflow as it was when that run started, so a fault in the publish workflow itself is fixed on `main` and proven by the next tag.
 
 If the binary release failed there is no publish to retry and no issue: fix the release, and the publishes start when its run succeeds.
+
+## Release credentials
+
+Every credential a release uses sits where only a job running on `main` can read it. A workflow on any other branch can carry a job that asks for one, and GitHub or nuget.org refuses it.
+
+| Credential | Where it lives | Read by | Which ref may use it |
+|------------|----------------|---------|----------------------|
+| `HOMEBREW_TAP_TOKEN` | Secret of the `release-credentials` environment | `formula` and `publish` in `homebrew-publish.yml` | `main` only |
+| `WINGET_PKGS_TOKEN` | Secret of the `release-credentials` environment | `submit` in `winget-submit.yml` | `main` only |
+| A NuGet publishing key | Issued by nuget.org to a job that runs in the `nuget-publish` environment | `publish` in `publish-nuget.yml` and `publish-tool.yml` | `main` only |
+
+Both environments have a deployment branch policy of `main` only (Settings → Environments), and neither token is also a repository secret, which any job could read. A job on another branch that names either environment is refused by GitHub before it starts. `nuget-publish` is limited to `main` and not to release tags, because the NuGet publishes start through `workflow_run`, which runs on `main`; an environment limited to tags would refuse every publish. The manual retry of the Homebrew or winget workflow runs from `main` too, so it can read its token.
+
+**What stops a branch from misusing a publish its own run sets off.** The environment stops a branch workflow that asks for a credential itself. It does not stop a branch from carrying a workflow named like `release-binaries.yml`, whose completion starts the real publish jobs on `main`, inside the environment. Those jobs run `main`'s own code and read the triggering ref through `env:`, and they publish only a real release tag. The NuGet publishes check out `refs/tags/<head_branch>` only and stop unless the tag is the commit the release tested (*Release gating*). The Homebrew and winget jobs reject a ref that is not version-shaped and read the archives off the published GitHub Release of that version, which only a pushed tag creates, and only the maintainer can push a tag (`CONVENTIONS.md` → *Pull requests*). That does not protect the archives themselves: immutable releases are off, so a branch workflow granted `contents: write` can replace the archives of a release already published, and a Homebrew or winget run set off for that version would publish a formula or manifest hashed over them. This route is open.
+
+**Accepted risk.** `CLAUDE_CODE_OAUTH_TOKEN` and `GAFFER_STATS_APP_KEY` stay repository secrets, because the review and close-record workflows use them on pull request branches. A leak of either spends the maintainer's Claude subscription or writes to the stats repository. It ships no release.
+
+**Setting up or moving a credential, in this order, so a release is never broken part-way.** An environment secret wins over a repository secret of the same name.
+
+1. Create both environments with a deployment branch policy of `main` only, and add the regenerated tokens to `release-credentials` (*One-off setup* and *One-off tap setup*).
+2. Merge the workflow change that names the environments.
+3. Require `nuget-publish` on both nuget.org policies (*Trusted publishing*).
+4. Delete any repository secret of the same name as a token, then revoke the old tokens.
 
 ## Source-build version
 

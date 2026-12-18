@@ -23,9 +23,11 @@ name: Claude Code
 # fixed-name checks, and `Only the maintainer merges into main` leaves merging into `main` to the
 # Repository admin role, so the app cannot merge a green pull request; `Only the maintainer pushes
 # tags` leaves every tag to the same role, so it cannot push one to start a release. CONVENTIONS.md → *Pull
-# requests* names them and the commands that read them back. The token is not fully bounded: any
-# other branch the agent pushes can still run a workflow that reads a repository secret, and the
-# release credentials are not yet in an environment that only `main` may use.
+# requests* names them and the commands that read them back. The release credentials are secrets of
+# environments only `main` may deploy to, so a workflow on a branch the agent pushes cannot read
+# them (docs/RELEASING.md, *Release credentials*). The token is still not fully bounded: such a
+# branch can still read CLAUDE_CODE_OAUTH_TOKEN and GAFFER_STATS_APP_KEY, an accepted risk
+# (docs/RELEASING.md, *Release credentials*): neither can ship a release.
 # A label this run adds starts no workflow today: review-followup.yml accepts only FrankRay78 as the
 # sender, so `@claude` cannot ask for a follow-up round by labelling. Nor does adding one queue a
 # build: `.gaffer/chain.json` must never name `Bot:claude` a writer, so the local chain skips any issue

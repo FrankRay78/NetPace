@@ -46,6 +46,10 @@ jobs:
     name: Render the formula
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # HOMEBREW_TAP_TOKEN is a secret of this environment, which only main may deploy to, so a
+    # workflow on any other branch cannot read it. Every job that reads it names the environment
+    # (docs/RELEASING.md, *Release credentials*).
+    environment: release-credentials
 
     # A run of release-binaries.yml that did not succeed has no complete set of archives to
     # publish. That workflow also builds on release-candidate tags; which tags are releases is
@@ -116,7 +120,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${HOMEBREW_TAP_TOKEN:-}" ]; then
-            echo "::error::Secret HOMEBREW_TAP_TOKEN is not set — see docs/RELEASING.md, One-off tap setup."
+            echo "::error::The release-credentials environment has no HOMEBREW_TAP_TOKEN secret — see docs/RELEASING.md, One-off tap setup."
             exit 1
           fi
 
@@ -253,6 +257,7 @@ jobs:
     if: needs.formula.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: release-credentials
     # One push at a time, so two releases close together cannot race — one would be rejected as a
     # non-fast-forward and raise a false failure issue. Set on this job, not the workflow, so
     # prereleases and failed builds never queue here. Any release run still can, including a

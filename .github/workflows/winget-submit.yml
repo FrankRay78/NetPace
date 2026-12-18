@@ -47,6 +47,9 @@ jobs:
     # needs a Windows host regardless of where the manifest ends up.
     runs-on: windows-latest
     timeout-minutes: 20
+    # WINGET_PKGS_TOKEN is a secret of this environment, which only main may deploy to, so a
+    # workflow on any other branch cannot read it (docs/RELEASING.md, *Release credentials*).
+    environment: release-credentials
     permissions:
       contents: read
       # A failed submission raises an issue (see the final step), because a workflow_run-triggered
@@ -111,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${WINGET_CREATE_GITHUB_TOKEN:-}" ]; then
-            echo "::error::Secret WINGET_PKGS_TOKEN is not set — see docs/RELEASING.md, One-off setup."
+            echo "::error::The release-credentials environment has no WINGET_PKGS_TOKEN secret — see docs/RELEASING.md, One-off setup."
             exit 1
           fi
 
