@@ -196,6 +196,9 @@ jobs:
     needs: pack-native
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The nuget.org policy for this workflow requires this environment, which only main may deploy
+    # to, so a workflow on any other branch is issued no key (docs/RELEASING.md, *Release credentials*).
+    environment: nuget-publish
     # id-token: write lets the job request the OIDC token the NuGet login step exchanges for a key.
     # Naming permissions replaces the defaults, so contents: read keeps the checkout working.
     permissions:
