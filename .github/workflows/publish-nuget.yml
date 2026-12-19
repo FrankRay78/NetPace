@@ -1,174 +1,50 @@
 name: Publish NuGet Package
 
-# Publishes the NetPace.Core library to NuGet.
-#
-# Runs when the binary release for a tag succeeds, so nothing reaches NuGet from a tag whose tests,
-# vulnerable-package check or release archives failed. docs/RELEASING.md, Release gating.
+# Proof run only: never merge. A branch copy of publish-nuget.yml that runs on a push to this
+# branch, to show that a workflow on a branch other than main cannot reach the release credentials
+# or a NuGet publishing key. Every job is expected to fail. No job packs or pushes anything.
+
 on:
-  workflow_run:
-    # Matched on release-binaries.yml's `name:`, verbatim. Renaming that workflow stops this one
-    # firing at all, with nothing red and no issue raised.
-    workflows: ["Build and Release Cross-Platform Binaries"]
-    types: [completed]
+  push:
+    branches: [proof/687-branch-refused]
+
+permissions:
+  contents: read
 
 jobs:
-  # Every tag whose binary release succeeds publishes NetPace.Core, whether or not the library
-  # changed since the last one, so a release never leaves the library behind. docs/RELEASING.md,
-  # NetPace.Core publishes on every release.
-  publish:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+  # Expected: GitHub refuses the job, since release-credentials only allows main to deploy.
+  names-release-credentials:
     runs-on: ubuntu-latest
-    # The nuget.org policy requires this environment, which only main may deploy to, so removing it
-    # fails the login and a workflow on any other branch is issued no key (docs/RELEASING.md,
-    # *Release credentials*).
-    # The environment is limited to main, not to tags: this job starts through workflow_run, which runs
-    # on main.
+    environment: release-credentials
+    steps:
+      - run: |
+          echo "::error::This job ran in release-credentials from a branch. The environment's branch rule did not hold."
+          exit 1
+
+  # Expected: GitHub refuses the job, since nuget-publish only allows main to deploy.
+  names-nuget-publish:
+    runs-on: ubuntu-latest
     environment: nuget-publish
-    # id-token: write lets the job request the OIDC token the NuGet login step exchanges for a key.
-    # Naming permissions replaces the defaults, so contents: read keeps the checkout working.
+    steps:
+      - run: |
+          echo "::error::This job ran in nuget-publish from a branch. The environment's branch rule did not hold."
+          exit 1
+
+  # Expected: nuget.org refuses the key, since both trusted publishing policies require
+  # the nuget-publish environment and this job names none.
+  login-without-environment:
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
-
     steps:
-      # refs/tags/, so only a real tag (which only the maintainer can push) is ever published: any
-      # branch push can complete a run under the release workflow's name.
-      - name: Checkout the release tag
-        uses: actions/checkout@v7
-        with:
-          ref: refs/tags/${{ github.event.workflow_run.head_branch }}
-
-      - name: Verify the tag is the commit the release tested
-        shell: bash
-        env:
-          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          set -euo pipefail
-          if [ "$(git rev-parse HEAD)" != "$TESTED_SHA" ]; then
-            echo "FAIL: the tag no longer points at $TESTED_SHA, the commit the release tested."
-            exit 1
-          fi
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 10.0.x
-
-      # AssemblyVersion and FileVersion accept numbers alone, so they take the tag's numeric part
-      # (0.27.0 for 0.27.0-rc1); every other version property takes the whole tag. docs/RELEASING.md,
-      # Prerelease tags.
-      - name: Extract version from tag
-        id: get_version
-        env:
-          TAG: ${{ github.event.workflow_run.head_branch }}
-        run: |
-          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "FAIL: '$TAG' is not a release tag."
-            exit 1
-          fi
-          version="$TAG"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "numeric_version=${version%%-*}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore dependencies
-        run: dotnet restore src
-
-      # The compiler stamps the library's version, so the Build step needs the tag: Pack runs
-      # with --no-build and can only set the package's own version.
-      - name: Build
-        env:
-          VERSION: ${{ steps.get_version.outputs.version }}
-          NUMERIC_VERSION: ${{ steps.get_version.outputs.numeric_version }}
-        run: |
-          dotnet build src \
-            --configuration Release \
-            --no-restore \
-            -p:Version="$VERSION" \
-            -p:AssemblyVersion="$NUMERIC_VERSION" \
-            -p:FileVersion="$NUMERIC_VERSION" \
-            -p:InformationalVersion="$VERSION"
-
-      - name: Pack
-        env:
-          VERSION: ${{ steps.get_version.outputs.version }}
-          NUMERIC_VERSION: ${{ steps.get_version.outputs.numeric_version }}
-        run: |
-          dotnet pack src/NetPace.Core/NetPace.Core.csproj \
-            --configuration Release \
-            --no-build \
-            -p:PackageVersion="$VERSION" \
-            -p:Version="$VERSION" \
-            -p:AssemblyVersion="$NUMERIC_VERSION" \
-            -p:FileVersion="$NUMERIC_VERSION" \
-            -p:InformationalVersion="$VERSION" \
-            -p:RepositoryUrl=https://github.com/FrankRay78/NetPace \
-            -o ./output
-
-      - name: Verify packed library version
-        shell: pwsh
-        env:
-          EXPECTED_VERSION: ${{ steps.get_version.outputs.version }}
-          EXPECTED_NUMERIC_VERSION: ${{ steps.get_version.outputs.numeric_version }}
-        run: |
-          $unpacked = Join-Path $env:RUNNER_TEMP 'nupkg'
-          [System.IO.Compression.ZipFile]::ExtractToDirectory((Get-Item ./output/*.nupkg).FullName, $unpacked)
-          $libraries = @(Get-ChildItem $unpacked -Recurse -Filter NetPace.Core.dll)
-          if ($libraries.Count -eq 0) { throw 'No NetPace.Core.dll found in the package.' }
-          foreach ($library in $libraries) {
-            $assembly = [System.Reflection.AssemblyName]::GetAssemblyName($library.FullName).Version.ToString(3)
-            $info = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($library.FullName)
-            $informational = ($info.ProductVersion -split '\+')[0]
-            Write-Host "$($library.FullName): assembly=$assembly file=$($info.FileVersion) informational=$informational"
-            # The assembly and file versions carry only the tag's numeric part; the informational version carries the whole tag.
-            if ($assembly -ne $env:EXPECTED_NUMERIC_VERSION -or $info.FileVersion -ne $env:EXPECTED_NUMERIC_VERSION -or $informational -ne $env:EXPECTED_VERSION) {
-              throw "Packed library does not report the tag's version $env:EXPECTED_VERSION."
-            }
-          }
-
-      # Trusted publishing: nuget.org trusts this workflow file in this repository (a policy on the
-      # nuget.org account) and exchanges the job's GitHub OIDC token for an API key that expires within
-      # the hour, so no long-lived key is stored anywhere. Run immediately before the push, after every
-      # gate, so the key exists only for the push. docs/RELEASING.md, Trusted publishing.
       - name: Log in to NuGet
-        id: nuget_login
         uses: NuGet/login@v1
         with:
           user: ${{ secrets.NUGET_USER }}
 
-      - name: Publish to NuGet
-        env:
-          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+      # Only reached if nuget.org issued a key. The key is never used and expires within the hour.
+      - name: Fail if a key was issued
         run: |
-          dotnet nuget push ./output/*.nupkg \
-            --api-key "$NUGET_API_KEY" \
-            --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
-
-  # A workflow_run failure notifies nobody, so the failure is written where it will be read.
-  report-failure:
-    name: Report a failed publish
-    needs: publish
-    if: >-
-      always() && (needs.publish.result == 'failure' || needs.publish.result == 'cancelled')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      issues: write
-
-    steps:
-      - name: Raise an issue naming the version
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ github.event.workflow_run.head_branch }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          printf '%s\n\n%s\n\n%s\n' \
-            "The NetPace.Core library publish for \`$VERSION\` did not complete, so NuGet may not carry this release." \
-            "Run: $RUN_URL" \
-            "See docs/RELEASING.md, *If a NuGet publish fails*." > issue-body.md
-          gh issue create \
-            --title "NuGet library publish failed for $VERSION" \
-            --body-file issue-body.md
+          echo "::error::nuget.org issued a publishing key to a branch run with no environment. The policy does not require nuget-publish."
+          exit 1
