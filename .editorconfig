@@ -191,9 +191,6 @@ csharp_prefer_braces = true:silent
 csharp_preserve_single_line_blocks = true
 csharp_preserve_single_line_statements = true
 
-# warning RS0037: PublicAPI.txt is missing '#nullable enable'
-dotnet_diagnostic.RS0037.severity = none
-
 # RS0026 and RS0027 warn against public overloads that each take an optional parameter, which
 # ISpeedTestService's CancellationToken overloads do. That shape is part of the listed surface.
 dotnet_diagnostic.RS0026.severity = none
