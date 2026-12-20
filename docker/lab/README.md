@@ -40,6 +40,7 @@ LibreSpeed needs no `Dockerfile`: it publishes an official image, which the lab 
 - Docker Desktop (Windows, macOS) or Docker Engine (Linux), running. The slow-link profiles are confirmed on Linux Docker Engine only. See *Confirmed host platforms*.
 - Host TCP and UDP port 18080 free, and host TCP port 18081.
 - `bash` and `curl` on PATH (Git Bash, WSL, macOS, Linux are all fine).
+- The .NET SDK, for `check-slow-links.sh` only: it builds NetPace from the working tree before checking. `start.sh` does not need it.
 
 ---
 
@@ -306,7 +307,7 @@ Both ports are published by the `link` service, because that is the container th
       - "127.0.0.1:28081:8081/tcp"
 ```
 
-Then point NetPace at the new ports. Update `start.sh`'s `OOKLA_PORT` and `LIBRESPEED_PORT` to match if you want the readiness checks and the printed commands to follow.
+Then point NetPace at the new ports. Update `start.sh`'s `OOKLA_PORT` and `LIBRESPEED_PORT` to match if you want the readiness checks and the printed commands to follow, and `check-slow-links.sh`'s `SERVER_URL`, which names the OoklaServer port itself.
 
 The **right** side of each mapping is the port inside the containers, and the two must stay different: both servers share one network namespace. 8081 for LibreSpeed is set by `WEBPORT` in `docker-compose.yml`. OoklaServer's ports are set by `OoklaServer.tcpPorts` and `OoklaServer.udpPorts` in its properties file, which would mean editing the file at image build time, so LibreSpeed is the cheaper of the two to move. Note that OoklaServer binds 5060 as well as 8080, so both are taken inside the namespace.
 

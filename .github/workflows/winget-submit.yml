@@ -59,8 +59,8 @@ jobs:
 
     # A run of release-binaries.yml that did not succeed has no complete set of archives to submit.
     # `event == 'push'` does not on its own prove a tag push, and release-binaries.yml builds on
-    # any tag; which tags are releases is decided by the version step below, since an expression
-    # here cannot match a pattern.
+    # release-candidate tags too; which tags are releases is decided by the version step below,
+    # since an expression here cannot match a pattern.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
@@ -76,7 +76,7 @@ jobs:
       # On a workflow_run the tag that triggered release-binaries.yml arrives as head_branch;
       # GitHub populates it with the short ref, which for a tag push is the tag name.
       #
-      # A release candidate or test tag is a clean skip, not a failure: it is not a release, and
+      # A release candidate is a clean skip, not a failure: it is not a release, and
       # reporting it as a failed submission would raise a false issue on every such tag. A version
       # given by hand is never skipped — the resolver refuses a bad one loudly instead.
       - name: Resolve version

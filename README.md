@@ -69,7 +69,7 @@ For most users, running a simple speed test is as easy as:
 netpace
 ```
 
-On a metered or IoT connection? Use the `tiny` profile (≤ 1 MiB total per run):
+On a metered or IoT connection? Use the `tiny` profile (≤ 2 MiB total per run):
 
 ```bash
 netpace --profile tiny

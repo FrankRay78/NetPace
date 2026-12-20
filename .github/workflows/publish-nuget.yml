@@ -91,16 +91,11 @@ jobs:
       - name: Pack
         env:
           VERSION: ${{ steps.get_version.outputs.version }}
-          NUMERIC_VERSION: ${{ steps.get_version.outputs.numeric_version }}
         run: |
           dotnet pack src/NetPace.Core/NetPace.Core.csproj \
             --configuration Release \
             --no-build \
             -p:PackageVersion="$VERSION" \
-            -p:Version="$VERSION" \
-            -p:AssemblyVersion="$NUMERIC_VERSION" \
-            -p:FileVersion="$NUMERIC_VERSION" \
-            -p:InformationalVersion="$VERSION" \
             -p:RepositoryUrl=https://github.com/FrankRay78/NetPace \
             -o ./output
 

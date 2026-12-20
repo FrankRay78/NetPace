@@ -22,7 +22,7 @@ Both post as `github-actions[bot]`, and a hand run of either posts as `FrankRay7
 ## Risk tier
 
 - A changed snapshot (`src/NetPace.Console.Tests/Expectations/*.verified.txt`) is never Low: a snapshot is a user-visible contract, and a changed one means the output changed. It is Medium at least.
-- **High** includes logic in server selection or measurement — server screening, the latency probe and the download and upload measurement under `src/NetPace.Core/Clients/`, which [`docs/architecture/server-screening-and-measurement.md`](docs/architecture/server-screening-and-measurement.md) describes.
+- **High** includes logic in server selection or measurement — server screening, the latency probe and the download and upload measurement, written once in `src/NetPace.Core/SpeedTestProviderBase.cs` and supplied with its provider specifics under `src/NetPace.Core/Clients/`, which [`docs/architecture/server-screening-and-measurement.md`](docs/architecture/server-screening-and-measurement.md) describes.
 
 ## Always a person
 

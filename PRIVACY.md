@@ -18,7 +18,7 @@ A speed test works by exchanging data with a test server. Your public IP address
 - **With the default Ookla provider**, NetPace downloads the public list of Speedtest servers from `www.speedtest.net`, then measures against one or more servers from that list. Those servers are run by Ookla's partners, typically internet service providers and hosting companies. NetPace downloads test files from them and uploads randomly generated data to them. Ookla's handling of the connection is covered by the [Ookla Privacy Policy](https://www.speedtest.net/about/privacy), and each server's operator is responsible for its own server.
 - **With the LibreSpeed provider** (`--provider librespeed`), NetPace connects only to the servers you name (`--server-url` or `--server-file`), and each server's operator is responsible for it.
 
-Speed test traffic, including the Ookla server list, travels over plain HTTP, as the speed test servers themselves use it. It carries no personal information beyond the public IP address the connection itself reveals.
+The Ookla server list is fetched over plain HTTP. A speed test uses the scheme in the address of the server it measures: HTTP for the servers that list names, and HTTPS when you give a server with an `https` address. It carries no personal information beyond the public IP address the connection itself reveals.
 
 ## What NetPace keeps
 

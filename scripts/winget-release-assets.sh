@@ -41,8 +41,8 @@ case "$version" in
   "") die "version must not be empty" ;;
 esac
 
-# Only a MAJOR.MINOR.PATCH version is a release. release-binaries.yml builds on any tag push, and
-# creates the GitHub Release itself, so a test tag or a release candidate arrives here behind a
+# Only a MAJOR.MINOR.PATCH version is a release. release-binaries.yml builds on any X.Y.Z or
+# X.Y.Z-* tag, and creates the GitHub Release itself, so a release candidate arrives here behind a
 # perfectly green release run. Submitting one publishes it to every `winget upgrade` as the
 # current NetPace, and only a moderated pull request upstream can take it back.
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then

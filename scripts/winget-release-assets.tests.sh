@@ -95,8 +95,8 @@ ok "refs/tags/ prefix → rejected" '[ "$RC" != 0 ] && grep -q "not a ref" <<<"$
 run "v0.9.0" "STUB_ASSETS=$(assets_complete)"
 ok "v prefix → rejected" '[ "$RC" != 0 ] && grep -q "carry no .v. prefix" <<<"$OUTPUT"'
 
-# release-binaries.yml builds on any tag push and creates the release itself, so a non-release
-# tag arrives here behind a green release run. Submitting one publishes it to every user as the
+# release-binaries.yml builds on any X.Y.Z or X.Y.Z-* tag and creates the release itself, so a
+# release candidate arrives here behind a green release run. Submitting one publishes it to every user as the
 # current NetPace.
 # Each tag is given archives named after itself, as release-binaries.yml would attach, so that
 # with the guard removed the script would find them — and "emits no URL" is what catches it.
