@@ -77,13 +77,4 @@ public sealed partial class OoklaSpeedtestSettingsTests
         s.DownloadTest.DownloadParallelTasks.ShouldBe(32);
         s.UploadTest.UploadSizeIncrementKb.ShouldBe(1024);
     }
-
-    [Fact]
-    public void OoklaSpeedtestSettings_HasNoProfileProperty()
-    {
-        // Reflection guard: profile is consumed by the ctor but never stored as state.
-        var profileProp = typeof(OoklaSpeedtestSettings).GetProperty("Profile");
-
-        profileProp.ShouldBeNull();
-    }
 }

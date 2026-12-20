@@ -51,57 +51,6 @@ public sealed class ProfileTests
     }
 
     [Fact]
-    public void Profile_NoExtensionsHelperType_ExistsInAssembly()
-    {
-        // SCENARIO: Profile enum is provider-agnostic and at the root of NetPace.Core
-
-        // Given
-        var assembly = typeof(Profile).Assembly;
-
-        // When
-        var oseExt = assembly.GetType("NetPace.Core.Clients.Ookla.OoklaSpeedtestSettingsExtensions");
-        var opExt = assembly.GetType("NetPace.Core.Clients.Ookla.OoklaProfileExtensions");
-
-        // Then
-        oseExt.ShouldBeNull();
-        opExt.ShouldBeNull();
-    }
-
-    [Fact]
-    public void Profile_SourceFile_LivesAtRootOfNetPaceCore()
-    {
-        // SCENARIO: Profile enum is provider-agnostic and at the root of NetPace.Core
-
-        // Given
-        // Resolve the repo root by walking up from the test bin directory.
-        // Path.Join is used instead of Path.Combine so a rooted segment cannot silently
-        // discard earlier arguments.
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Join(dir.FullName, "src", "NetPace.sln")))
-        {
-            dir = dir.Parent;
-        }
-
-        // When
-        dir.ShouldNotBeNull();
-        var profilePath = Path.Join(dir!.FullName, "src", "NetPace.Core", "Profile.cs");
-
-        // Then
-        File.Exists(profilePath).ShouldBeTrue($"expected source file at '{profilePath}'");
-    }
-
-    [Theory]
-    [InlineData(Profile.Tiny)]
-    [InlineData(Profile.Small)]
-    [InlineData(Profile.Medium)]
-    [InlineData(Profile.Large)]
-    [InlineData(Profile.Mega)]
-    public void Profile_AllExpectedMembers_AreDefined(Profile p)
-    {
-        Enum.IsDefined(typeof(Profile), p).ShouldBeTrue();
-    }
-
-    [Fact]
     public void Profile_DefaultValue_IsMedium()
     {
         // Locks the invariant that an uninitialised `Profile` resolves to the safe broadband

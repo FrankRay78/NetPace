@@ -94,10 +94,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_CSV_No_Download()
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -112,10 +109,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_CSV_No_Upload()
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -130,10 +124,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_CSV_No_Latency()
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When

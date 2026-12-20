@@ -11,11 +11,7 @@ public sealed partial class NetPaceConsoleTests
     {
         private static CommandLineTestHost HostWith()
         {
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
-            return new CommandLineTestHost(services);
+            return new CommandLineTestHost(StubServices());
         }
 
         private static string[] ArgsFrom(string commandLine)

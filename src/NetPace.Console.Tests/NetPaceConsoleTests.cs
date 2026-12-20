@@ -246,10 +246,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: A completed run ends on its result
 
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -264,10 +261,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Perform_Speed_Test_With_Fixed_Unit_Scale()
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -366,10 +360,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Perform_Speed_Test_With_Server(string url)
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -386,10 +377,7 @@ public sealed partial class NetPaceConsoleTests
         // Given a named server and no latency test. This host is not a terminal, so what the
         // snapshot carries is the --simple lines; the bracketed placeholder sponsor is covered by
         // the interactive test that carries that scenario's marker.
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -410,10 +398,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: CSV and JSON carry the new label
 
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -434,10 +419,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: Unit accepts bits or bytes
 
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -454,10 +436,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Download_Speed_Test(bool simple)
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -474,10 +453,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Upload_Speed_Test(bool simple)
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -494,10 +470,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Download_Upload_Speed_Test(bool simple)
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -514,10 +487,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Latency_Test(bool simple)
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -532,10 +502,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Return_Validation_Error_When_No_Tests_Selected()
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -551,18 +518,17 @@ public sealed partial class NetPaceConsoleTests
     [Fact]
     public async Task Should_Cancel_When_User_Requests()
     {
-        // Given
+        // Given the user cancels while the server list is being fetched
+        var cancellationTokenSource = new CancellationTokenSource();
         var mock = new SpeedTestMock
         {
-            GetServersAsyncFunc = async (cancellationToken) =>
+            GetServersAsyncFunc = (cancellationToken) =>
             {
-                await Task.Delay(1000, cancellationToken);
-                return Array.Empty<IServer>();
+                cancellationTokenSource.Cancel();
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.FromResult(Array.Empty<IServer>());
             }
         };
-
-        var cancellationTokenSource = new CancellationTokenSource();
-        cancellationTokenSource.CancelAfter(200);
 
         var services = new ServiceCollection();
         services.AddSingleton<ISpeedTestService>(mock);
@@ -624,10 +590,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Handle_Configuration_Exceptions()
     {
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -823,10 +786,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: Unit system description fits on continuation lines
 
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
@@ -845,10 +805,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: A build from source reports a version below 1.0.0
 
         // Given
-        var services = new ServiceCollection();
-        services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-        services.AddSingleton<IClock, ClockStub>();
-        services.AddSingleton<IWaiter, NoDelayStub>();
+        var services = StubServices();
         var host = GetCommandLineTestHost(services);
 
         // When
