@@ -238,7 +238,7 @@ internal static class CustomHelpProvider
 
     private static string GetDefaultValue(Option option)
     {
-        // GetDefaultValue throws for an option that has none, which is most of them.
+        // GetDefaultValue throws for an option that has no default.
         if (!option.HasDefaultValue)
         {
             return "";
@@ -248,12 +248,9 @@ internal static class CustomHelpProvider
 
         return defaultValue switch
         {
-            null => "",
-            "" => "",
+            null or "" => "",
             bool boolValue => boolValue ? "True" : "",
-            int intValue when intValue == int.MaxValue => "",
-            int intValue when intValue == 0 => "",
-            int intValue when intValue == 1 => "",
+            0 or 1 or int.MaxValue => "",
             TimeSpan ts when ts == TimeSpan.Zero => "",
             _ => OptionValues.Spell(defaultValue)
         };

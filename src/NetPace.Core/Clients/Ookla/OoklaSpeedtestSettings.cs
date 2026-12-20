@@ -27,11 +27,13 @@ public sealed record OoklaSpeedtestSettings : SpeedTestSettings
     /// <remarks>
     /// These sizes are used to create URLs in the form of <c>random{size}x{size}.jpg</c>
     /// to simulate different file sizes for measuring download throughput.
+    /// An empty array is rejected when the download runs.
     /// </remarks>
     public int[] DownloadSizes { get; init; }
 
     /// <summary>
     /// The number of times to repeat the download for each size specified in <see cref="DownloadSizes"/>.
+    /// Zero or less is rejected when the download runs.
     /// </summary>
     public int DownloadSizeIterations { get; init; }
 

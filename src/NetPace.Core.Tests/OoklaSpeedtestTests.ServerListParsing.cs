@@ -123,7 +123,7 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetServersAsync_EntryWithoutCoordinates_StillListsEveryServer()
         {
-            // Given a list in which one entry carries no lat or lon, which nothing reads
+            // Given a list in which entries lack lat, lon or both
             const string Xml = """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <settings>

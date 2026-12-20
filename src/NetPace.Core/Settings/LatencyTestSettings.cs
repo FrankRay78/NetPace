@@ -28,7 +28,7 @@ public sealed record LatencyTestSettings
 
     /// <summary>
     /// The number of HTTP requests to send when measuring idle latency to a server.
-    /// The average latency across these iterations will be used.
+    /// The average latency across these iterations will be used. Zero or less is rejected when a latency test runs.
     /// </summary>
     public int LatencyTestIterations { get; init; } = 20;
 
