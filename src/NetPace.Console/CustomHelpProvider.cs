@@ -238,28 +238,26 @@ internal static class CustomHelpProvider
 
     private static string GetDefaultValue(Option option)
     {
-        try
-        {
-            // Get the default value from the option
-            var defaultValue = option.GetDefaultValue();
-
-            // Handle different default value types
-            return defaultValue switch
-            {
-                null => "",
-                "" => "",
-                bool boolValue => boolValue ? "True" : "",
-                int intValue when intValue == int.MaxValue => "",
-                int intValue when intValue == 0 => "",
-                int intValue when intValue == 1 => "",
-                TimeSpan ts when ts == TimeSpan.Zero => "",
-                _ => OptionValues.Spell(defaultValue)
-            };
-        }
-        catch (Exception)
+        // GetDefaultValue throws for an option that has none, so ask first; any other failure
+        // surfaces rather than showing as a blank DEFAULT cell.
+        if (!option.HasDefaultValue)
         {
             return "";
         }
+
+        var defaultValue = option.GetDefaultValue();
+
+        return defaultValue switch
+        {
+            null => "",
+            "" => "",
+            bool boolValue => boolValue ? "True" : "",
+            int intValue when intValue == int.MaxValue => "",
+            int intValue when intValue == 0 => "",
+            int intValue when intValue == 1 => "",
+            TimeSpan ts when ts == TimeSpan.Zero => "",
+            _ => OptionValues.Spell(defaultValue)
+        };
     }
 
     private static void RenderSubcommands(IAnsiConsole console, RootCommand command, Theme theme)

@@ -19,9 +19,10 @@ namespace NetPace.Core;
 /// discovery.
 /// <para>
 /// Derived providers live in <c>NetPace.Core</c>: the only constructor is <c>internal</c> and
-/// every override point is <c>private protected</c>, so a consumer can accept and use this type
-/// but not extend it. Opening it later, by widening those members, is a non-breaking change and
-/// waits for a third provider to prove the shape.
+/// every override point is <c>private protected</c> except <see cref="GetServersAsync"/>, which is
+/// <c>public abstract</c> because it is part of the interface; either way a consumer can accept
+/// and use this type but not extend it. Opening it later, by widening those members, is a
+/// non-breaking change and waits for a third provider to prove the shape.
 /// </para>
 /// </remarks>
 public abstract class SpeedTestProviderBase : ISpeedTestService
@@ -1366,8 +1367,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
                 }
                 finally
                 {
-                    // Release the semaphore to allow another task to proceed.
-                    // This must always execute, even if UpdateProgress throws.
+                    // Must run however the request ended, or a task waiting on the semaphore never starts.
                     throttler.Release();
                 }
             }

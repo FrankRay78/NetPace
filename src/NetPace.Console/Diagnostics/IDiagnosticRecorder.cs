@@ -5,7 +5,7 @@ namespace NetPace.Console.Diagnostics;
 /// </summary>
 /// <remarks>
 /// Buffered rather than written as it happens: console I/O per request would perturb the very
-/// numbers being measured, and interleaving with the live progress display shreds it (#245).
+/// numbers being measured, and interleaving with the live progress display shreds it.
 /// </remarks>
 public interface IDiagnosticRecorder
 {

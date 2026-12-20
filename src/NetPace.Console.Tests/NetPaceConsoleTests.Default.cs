@@ -12,11 +12,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Default output does not include LocalIPAddress or Hostname
 
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
+            var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub());
-            services.AddSingleton<IWaiter, NoDelayStub>();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -33,11 +30,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Default output remains clean even when IClientInfoProvider reports ERROR values
 
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
+            var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderErrorStub());
-            services.AddSingleton<IWaiter, NoDelayStub>();
             var host = GetCommandLineTestHost(services);
 
             // When

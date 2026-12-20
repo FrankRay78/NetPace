@@ -16,10 +16,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -51,10 +48,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -86,10 +80,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -119,10 +110,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -152,10 +140,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -188,10 +173,7 @@ public sealed partial class NetPaceConsoleTests
                 // Create a file with existing content
                 await System.IO.File.WriteAllTextAsync(testFile, "OLD CONTENT THAT SHOULD BE REPLACED");
 
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -223,10 +205,7 @@ public sealed partial class NetPaceConsoleTests
                 // Create a file with existing content
                 await System.IO.File.WriteAllTextAsync(testFile, "FIRST RUN\n");
 
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -258,10 +237,7 @@ public sealed partial class NetPaceConsoleTests
                 // Create a file with existing content
                 await System.IO.File.WriteAllTextAsync(testFile, "EXISTING CONTENT\n");
 
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -288,10 +264,7 @@ public sealed partial class NetPaceConsoleTests
             // Given
             var invalidPath = Path.Join(Path.GetTempPath(), "nonexistent-directory", "output.txt");
 
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -317,10 +290,7 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // Given
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When

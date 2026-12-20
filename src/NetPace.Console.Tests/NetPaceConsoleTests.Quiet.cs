@@ -12,10 +12,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Suppress_Console_In_Quiet_Mode(string quiet)
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -36,10 +33,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = new ServiceCollection();
-                services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-                services.AddSingleton<IClock, ClockStub>();
-                services.AddSingleton<IWaiter, NoDelayStub>();
+                var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
@@ -71,10 +65,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Suppress_Console_With_CSV_Format_In_Quiet_Mode(string quiet)
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -91,10 +82,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Suppress_Console_With_Json_Format_In_Quiet_Mode(string quiet)
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -111,10 +99,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Suppress_Console_With_Simple_In_Quiet_Mode(string quiet)
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
@@ -131,10 +116,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Handle_Configuration_Exceptions_In_Quiet_Mode(string quiet)
         {
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When
