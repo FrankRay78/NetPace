@@ -329,7 +329,7 @@ JSON reports each measured speed and latency once, as a plain number in a fixed 
 | `UploadLatencyMilliseconds`, `UploadLowestLatencyMilliseconds`, `UploadHighestLatencyMilliseconds`, `UploadJitterMilliseconds` | The same four figures, measured while the upload ran. |
 
 ```bash
-NetPace --json-pretty
+netpace --json-pretty
 ```
 ```json
 {
@@ -744,7 +744,7 @@ netpace --profile large --connections 2
 
 That runs Large's payloads and Large's 1 GiB download cap, but never more than two transfers at once in either direction. Leave `--connections` out and the profile's own count applies, exactly as before: Tiny 1, Small 2, Medium 4, Large 16, Mega 32.
 
-The number is a **maximum**, not a target. A profile only has so many requests to make — Tiny makes a single download request — so a small profile can finish without ever reaching the maximum you asked for. A profile needs at least as many requests as the count you ask for: on the download test that is 4 requests for Small, 10 for Medium, 60 for Large and 200 for Mega, so counts of 16 or 32 need Large or Mega to be reached at all.
+The number is a **maximum**, not a target. A profile only has so many requests to make — Tiny makes a single download request — so a small profile can finish without ever reaching the maximum you asked for. A profile needs at least as many requests as the count you ask for, and each provider schedules its own number of download requests. Ookla schedules 4 for Small, 10 for Medium, 60 for Large and 200 for Mega, so counts of 16 or 32 need Large or Mega to be reached at all. LibreSpeed schedules 8 for Small, 32 for Medium, 160 for Large and 800 for Mega, so Medium can reach 32 connections there. Tiny makes a single download request on both.
 
 Reach for it when:
 

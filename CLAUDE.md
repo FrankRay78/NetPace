@@ -45,7 +45,7 @@ Speeds support SI (1000-based) and IEC (1024-based) unit systems, in bits or byt
 
 ### Result, Extension and Settings Patterns
 
-- Results are immutable records of raw measurements (`SpeedTestResult { BytesProcessed, ElapsedMilliseconds, RequestsSucceeded, RequestsFailed }`). Formatting lives in extensions, not on the record:
+- Results are immutable records of raw measurements (`SpeedTestResult { BytesProcessed, ElapsedMilliseconds, RequestsSucceeded, RequestsFailed, Latency }`). Formatting lives in extensions, not on the record:
   ```csharp
   // src/NetPace.Core/SpeedTestExtensions.cs
   public static string GetSpeedString(this SpeedTestResult result, SpeedUnit unit, SpeedUnitSystem unitSystem, SpeedScale scale)

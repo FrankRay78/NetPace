@@ -21,7 +21,8 @@
 # No associative arrays and no `local -n`: macOS ships bash 3.2, and this file is
 # sourced by a host script that has to run there.
 
-# The profile names, in table order. The only valid arguments to start.sh.
+# The profile names, in table order. The only valid profile arguments to start.sh, which also takes
+# --ookla, --librespeed and -h/--help.
 LINK_PROFILES="satellite 3g-bloated gprs radio flaky"
 
 # link_profile <name>
