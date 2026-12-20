@@ -91,15 +91,35 @@ public sealed class OoklaSpeedtest : SpeedTestProviderBase
     /// http://manchester.speedtest.boundlessnetworks.uk:8080/speedtest/random1500x1500.jpg?r=1
     /// ...
     /// </example>
+    /// <exception cref="ArgumentException">
+    /// <see cref="OoklaSpeedtestSettings.DownloadSizes"/> is null or empty.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <see cref="OoklaSpeedtestSettings.DownloadSizeIterations"/> is zero or less.
+    /// </exception>
     private protected override IEnumerable<string> DownloadRequestUrls(string serverUrl)
     {
+        // Checked before any request is made rather than as the sequence is read, so settings
+        // that would request nothing fail the call instead of measuring zero bytes.
+        if (settings.DownloadSizes is not { Length: > 0 })
+        {
+            throw new ArgumentException("At least one download size is required.", nameof(settings.DownloadSizes));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.DownloadSizeIterations, nameof(settings.DownloadSizeIterations));
+
         var downloadUrl = GetBaseUrl(serverUrl) + "random{0}x{0}.jpg?r={1}";
 
-        foreach (var downloadSize in settings.DownloadSizes)
+        return Requests();
+
+        IEnumerable<string> Requests()
         {
-            for (var i = 0; i < settings.DownloadSizeIterations; i++)
+            foreach (var downloadSize in settings.DownloadSizes)
             {
-                yield return string.Format(downloadUrl, downloadSize, i);
+                for (var i = 0; i < settings.DownloadSizeIterations; i++)
+                {
+                    yield return string.Format(downloadUrl, downloadSize, i);
+                }
             }
         }
     }

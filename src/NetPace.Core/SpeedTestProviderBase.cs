@@ -18,10 +18,11 @@ namespace NetPace.Core;
 /// as a valid answer there, the download requests, the address uploads go to, and server
 /// discovery.
 /// <para>
-/// Derived providers live in <c>NetPace.Core</c>: the only constructor is <c>internal</c> and
-/// every override point is <c>private protected</c>, so a consumer can accept and use this type
-/// but not extend it. Opening it later, by widening those members, is a non-breaking change and
-/// waits for a third provider to prove the shape.
+/// Derived providers live in <c>NetPace.Core</c>: the only constructor is <c>internal</c>, and
+/// every override point other than <see cref="GetServersAsync(CancellationToken)"/> is
+/// <c>private protected</c>, so a consumer can accept and use this type but not extend it.
+/// Opening it later, by widening those members, is a non-breaking change and waits for a third
+/// provider to prove the shape.
 /// </para>
 /// </remarks>
 public abstract class SpeedTestProviderBase : ISpeedTestService
@@ -238,6 +239,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         // (Timeout.Infinite) would remove the bound on a probe altogether, letting one server that
         // never answers hang the measurement.
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.LatencyTest.HttpTimeoutMilliseconds, nameof(settings.LatencyTest.HttpTimeoutMilliseconds));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.LatencyTest.LatencyTestIterations, nameof(settings.LatencyTest.LatencyTestIterations));
 
         var latencyUrl = LatencyProbeUrl(server.Url);
         var pings = new List<long>();
@@ -1366,7 +1368,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
                 finally
                 {
                     // Release the semaphore to allow another task to proceed.
-                    // This must always execute, even if UpdateProgress throws.
+                    // This must always execute, even if the request throws.
                     throttler.Release();
                 }
             }

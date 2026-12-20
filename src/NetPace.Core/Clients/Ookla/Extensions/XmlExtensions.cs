@@ -47,8 +47,6 @@ internal static class XmlExtensions
             Sponsor = ReadRequiredString(element, "sponsor"),
             Host = element.Attribute("host")?.Value,
             Url = ReadRequiredString(element, "url"),
-            Latitude = ParseRequiredDouble(element, "lat"),
-            Longitude = ParseRequiredDouble(element, "lon"),
         };
     }
 
@@ -63,11 +61,5 @@ internal static class XmlExtensions
     {
         var raw = ReadRequiredString(element, name);
         return int.Parse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture);
-    }
-
-    private static double ParseRequiredDouble(XElement element, string name)
-    {
-        var raw = ReadRequiredString(element, name);
-        return double.Parse(raw, NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 }
