@@ -47,8 +47,8 @@ internal static class XmlExtensions
             Sponsor = ReadRequiredString(element, "sponsor"),
             Host = element.Attribute("host")?.Value,
             Url = ReadRequiredString(element, "url"),
-            Latitude = ParseRequiredDouble(element, "lat"),
-            Longitude = ParseRequiredDouble(element, "lon"),
+            Latitude = ParseOptionalDouble(element, "lat"),
+            Longitude = ParseOptionalDouble(element, "lon"),
         };
     }
 
@@ -65,9 +65,11 @@ internal static class XmlExtensions
         return int.Parse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture);
     }
 
-    private static double ParseRequiredDouble(XElement element, string name)
+    // Coordinates are optional because nothing in NetPace reads them: an entry without them is
+    // still a server that can be tested, and losing the whole list to one would cost every user.
+    private static double ParseOptionalDouble(XElement element, string name)
     {
-        var raw = ReadRequiredString(element, name);
-        return double.Parse(raw, NumberStyles.Float, CultureInfo.InvariantCulture);
+        var raw = element.Attribute(name)?.Value;
+        return raw is null ? 0 : double.Parse(raw, NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 }

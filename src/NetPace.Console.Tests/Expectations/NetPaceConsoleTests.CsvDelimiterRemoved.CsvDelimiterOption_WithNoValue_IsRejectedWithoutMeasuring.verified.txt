@@ -1,1 +1,1 @@
-﻿Error: Unrecognized command or argument '--csv-delimiter'.
+﻿Error: Unrecognized command or argument '--csv-delimiter'. Run 'netpace --help' for usage.

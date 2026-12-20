@@ -1019,9 +1019,13 @@ public static class Program
         // Handle parse errors - these should be shown even in quiet mode
         if (parseResult.Errors.Count > 0)
         {
-            foreach (var error in parseResult.Errors)
+            // The pointer rides on the last error rather than standing as an error of its own, so
+            // the stream still holds one "Error:" line per thing wrong.
+            var last = parseResult.Errors.Count - 1;
+            for (var i = 0; i <= last; i++)
             {
-                errorOutput.WriteLine(selection.Theme, error.Message);
+                var message = parseResult.Errors[i].Message;
+                errorOutput.WriteLine(selection.Theme, i == last ? $"{message} Run 'netpace --help' for usage." : message);
             }
             return ExitCode.UsageError;
         }

@@ -122,6 +122,34 @@ public sealed partial class OoklaSpeedtestTests
             server.Host.ShouldBeNull();
         }
 
+        [Theory]
+        [InlineData("""<server id="1" name="London" sponsor="Acme" url="http://one.example.com/upload.php" lon="-0.1278" />""")]
+        [InlineData("""<server id="1" name="London" sponsor="Acme" url="http://one.example.com/upload.php" lat="51.5074" />""")]
+        [InlineData("""<server id="1" name="London" sponsor="Acme" url="http://one.example.com/upload.php" />""")]
+        public async Task GetServersAsync_CoordinatesAbsent_StillListsTheServer(string serverElement)
+        {
+            // Given an entry with no coordinates, which nothing in NetPace reads, beside one that has them
+            var xml = $"""
+                <?xml version="1.0" encoding="UTF-8"?>
+                <settings>
+                  <servers>
+                    {serverElement}
+                    <server id="2" name="Tokyo" sponsor="Gamma" url="http://two.example.com/upload.php" lat="35.6762" lon="139.6503" />
+                  </servers>
+                </settings>
+                """;
+
+            using var mockHttp = new MockHttpMessageHandler();
+            mockHttp.When("*").Respond("application/xml", xml);
+            var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
+
+            // When
+            var servers = await speedtest.GetServersAsync();
+
+            // Then the list is not lost to it
+            servers.Select(s => s.Location).ShouldBe(["London", "Tokyo"]);
+        }
+
         [Fact]
         public async Task GetServersAsync_NumericAttributes_UsesInvariantCultureUnderCommaDecimalLocale()
         {

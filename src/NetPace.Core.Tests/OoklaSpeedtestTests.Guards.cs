@@ -302,6 +302,93 @@ public sealed partial class OoklaSpeedtestTests
             Assert.Equal(0, handler.Requests);
         }
 
+        // SCENARIO: A latency iteration count below one is rejected
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task GetServerLatencyAsync_LatencyTestIterations_NotPositive_ThrowsArgumentOutOfRangeException(int latencyTestIterations)
+        {
+            // Given settings that would send no latency probe at all
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings
+            {
+                LatencyTest = new() { LatencyTestIterations = latencyTestIterations }
+            };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Sponsor", Location = "Location" };
+
+            // When a latency test starts
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+                () => speedtest.GetServerLatencyAsync(server));
+
+            // Then it is rejected by name, and no request is sent
+            Assert.Equal(nameof(LatencyTestSettings.LatencyTestIterations), exception.ParamName);
+            Assert.Equal(0, handler.Requests);
+        }
+
+        // SCENARIO: Ookla download settings that request nothing are rejected
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task GetDownloadSpeedAsync_DownloadSizeIterations_NotPositive_ThrowsArgumentOutOfRangeException(int downloadSizeIterations)
+        {
+            // Given settings that would request no download
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings { DownloadSizeIterations = downloadSizeIterations };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Sponsor", Location = "Location" };
+
+            // When a download test starts
+            var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+                () => speedtest.GetDownloadSpeedAsync(server));
+
+            // Then it is rejected by name, and no request is sent
+            Assert.Equal(nameof(OoklaSpeedtestSettings.DownloadSizeIterations), exception.ParamName);
+            Assert.Equal(0, handler.Requests);
+        }
+
+        // SCENARIO: Ookla download settings that request nothing are rejected
+        [Fact]
+        public async Task GetDownloadSpeedAsync_DownloadSizesEmpty_ThrowsArgumentException()
+        {
+            // Given settings that list no download size
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings { DownloadSizes = [] };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Sponsor", Location = "Location" };
+
+            // When a download test starts
+            var exception = await Assert.ThrowsAsync<ArgumentException>(
+                () => speedtest.GetDownloadSpeedAsync(server));
+
+            // Then it is rejected by name, and no request is sent
+            Assert.Equal(nameof(OoklaSpeedtestSettings.DownloadSizes), exception.ParamName);
+            Assert.Equal(0, handler.Requests);
+        }
+
+        // SCENARIO: Ookla download settings that request nothing are rejected
+        [Fact]
+        public async Task GetDownloadSpeedAsync_DownloadSizesNull_ThrowsArgumentNullException()
+        {
+            // Given settings that list no download sizes at all
+            using var handler = new CountingHandler();
+            using var httpClient = new HttpClient(handler, disposeHandler: false);
+            var settings = new OoklaSpeedtestSettings { DownloadSizes = null! };
+            var speedtest = new OoklaSpeedtest(settings, httpClient);
+            var server = new Server { Url = "http://example.com/", Sponsor = "Sponsor", Location = "Location" };
+
+            // When a download test starts
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => speedtest.GetDownloadSpeedAsync(server));
+
+            // Then it is rejected by name, and no request is sent
+            Assert.Equal(nameof(OoklaSpeedtestSettings.DownloadSizes), exception.ParamName);
+            Assert.Equal(0, handler.Requests);
+        }
+
         [Fact]
         public async Task GetDownloadSpeedAsync_Server_Null_ThrowsArgumentNullException()
         {

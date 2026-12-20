@@ -1,1 +1,1 @@
-﻿Error: Unrecognized command or argument '-t'.
+﻿Error: Unrecognized command or argument '-t'. Run 'netpace --help' for usage.

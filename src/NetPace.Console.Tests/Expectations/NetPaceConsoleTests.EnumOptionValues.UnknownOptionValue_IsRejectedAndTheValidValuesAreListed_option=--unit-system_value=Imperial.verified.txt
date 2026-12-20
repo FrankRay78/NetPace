@@ -1,1 +1,1 @@
-﻿Error: 'Imperial' is not a valid value for --unit-system. Valid values: <SI, IEC>.
+﻿Error: 'Imperial' is not a valid value for --unit-system. Valid values: <SI, IEC>. Run 'netpace --help' for usage.

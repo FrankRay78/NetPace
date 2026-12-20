@@ -1,1 +1,1 @@
-﻿Error: Unrecognized command or argument '--timestamp'.
+﻿Error: Unrecognized command or argument '--timestamp'. Run 'netpace --help' for usage.

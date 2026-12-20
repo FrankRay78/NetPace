@@ -273,6 +273,27 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
+        public async Task AnUploadCutShortBeforeAnyDataArrived_AtATerminal_LeavesNoRowForIt()
+        {
+            // Given a run that reaches the limit during an upload that has delivered nothing.
+            var (services, _, tester) = CutShortServices();
+            tester.Stage = CutShortStage.Upload;
+            tester.CutShortBytes = 0;
+            var host = GetInteractiveCommandLineTestHost(services);
+
+            // When
+            var result = await host.RunAsync([]);
+
+            // Then the upload row goes, as the download row does in the same case, and the
+            // download that did finish keeps its own.
+            Assert.Equal(0, result.ExitCode);
+            Assert.Empty(result.ErrorOutput);
+            Assert.Equal(1, tester.UploadCalls);
+
+            await Verify(result.Output);
+        }
+
+        [Fact]
         public async Task TheLimitReachedBeforeAnyProbeAnswered_AtATerminal_DrawsNoTable()
         {
             // Given a run watched at a terminal whose limit is reached during the latency test,

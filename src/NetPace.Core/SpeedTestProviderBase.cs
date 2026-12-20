@@ -238,6 +238,7 @@ public abstract class SpeedTestProviderBase : ISpeedTestService
         // (Timeout.Infinite) would remove the bound on a probe altogether, letting one server that
         // never answers hang the measurement.
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.LatencyTest.HttpTimeoutMilliseconds, nameof(settings.LatencyTest.HttpTimeoutMilliseconds));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.LatencyTest.LatencyTestIterations, nameof(settings.LatencyTest.LatencyTestIterations));
 
         var latencyUrl = LatencyProbeUrl(server.Url);
         var pings = new List<long>();

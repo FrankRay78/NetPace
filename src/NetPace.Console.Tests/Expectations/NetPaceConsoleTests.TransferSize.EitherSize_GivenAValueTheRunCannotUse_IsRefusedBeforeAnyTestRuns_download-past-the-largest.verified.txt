@@ -1,1 +1,1 @@
-﻿Error: --download-size must be 2147483646 or less, but was '2147483647'.
+﻿Error: --download-size must be 2147483646 or less, but was '2147483647'. Run 'netpace --help' for usage.
