@@ -219,7 +219,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
 
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
@@ -388,7 +387,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
 
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
@@ -455,7 +453,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
 
@@ -657,7 +654,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
 
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
@@ -833,7 +829,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
             return new HttpResponseMessage(HttpStatusCode.OK);
         });
 
@@ -1019,7 +1014,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
 
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -1431,7 +1425,6 @@ public sealed partial class OoklaSpeedtestTests
         {
             // Cancelled from inside the request, so no timer decides whether it beats the response.
             cts.Cancel();
-            cts.Token.ThrowIfCancellationRequested();
 
             return new HttpResponseMessage(HttpStatusCode.OK);
         });

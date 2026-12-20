@@ -16,8 +16,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync([file, testFile]);
@@ -48,8 +47,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--csv", file, testFile]);
@@ -80,8 +78,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--json", file, testFile]);
@@ -110,8 +107,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--file", testFile, "--file-mode", "Append"]);
@@ -140,8 +136,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--file", testFile, "--file-mode", "Overwrite"]);
@@ -173,8 +168,7 @@ public sealed partial class NetPaceConsoleTests
                 // Create a file with existing content
                 await System.IO.File.WriteAllTextAsync(testFile, "OLD CONTENT THAT SHOULD BE REPLACED");
 
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--file", testFile, "--file-mode", "Overwrite"]);
@@ -205,8 +199,7 @@ public sealed partial class NetPaceConsoleTests
                 // Create a file with existing content
                 await System.IO.File.WriteAllTextAsync(testFile, "FIRST RUN\n");
 
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--file", testFile]);
@@ -237,8 +230,7 @@ public sealed partial class NetPaceConsoleTests
                 // Create a file with existing content
                 await System.IO.File.WriteAllTextAsync(testFile, "EXISTING CONTENT\n");
 
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync(["--file", testFile, "--file-mode", "Append"]);
@@ -264,8 +256,7 @@ public sealed partial class NetPaceConsoleTests
             // Given
             var invalidPath = Path.Join(Path.GetTempPath(), "nonexistent-directory", "output.txt");
 
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync(["--file", invalidPath]);
@@ -290,8 +281,7 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // Given
-                var services = StubServices();
-                var host = GetCommandLineTestHost(services);
+                var host = StubHost();
 
                 // When
                 var result = await host.RunAsync([quiet, "--count", "ABC", "--file", testFile]);

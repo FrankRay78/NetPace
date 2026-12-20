@@ -10,8 +10,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_Json(string jsonSwitch)
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync([jsonSwitch]);
@@ -29,8 +28,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: CSV and JSON carry the new label
 
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync([jsonSwitch, "--server-url", "http://test1.com"]);
@@ -137,8 +135,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_Json_No_Download(string jsonSwitch)
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync([jsonSwitch, "--no-download"]);
@@ -154,8 +151,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_Json_No_Upload(string jsonSwitch)
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync([jsonSwitch, "--no-upload"]);
@@ -171,8 +167,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_Json_No_Latency(string jsonSwitch)
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync([jsonSwitch, "--no-latency"]);

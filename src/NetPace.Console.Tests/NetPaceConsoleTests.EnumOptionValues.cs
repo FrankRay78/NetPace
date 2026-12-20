@@ -8,8 +8,7 @@ public sealed partial class NetPaceConsoleTests
     {
         private static CommandLineTestHost GetOptionValuesTestHost()
         {
-            var services = StubServices();
-            return GetCommandLineTestHost(services);
+            return StubHost();
         }
 
         [InlineData("--profile", "huge")]

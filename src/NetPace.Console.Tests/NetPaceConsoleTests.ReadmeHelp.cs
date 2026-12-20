@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-
 namespace NetPace.Console.Tests;
 
 public sealed partial class NetPaceConsoleTests
@@ -13,8 +11,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: README help drift fails the test suite
 
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync(["--help"]);

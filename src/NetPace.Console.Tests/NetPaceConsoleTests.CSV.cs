@@ -94,8 +94,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_CSV_No_Download()
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync(["--csv", "--no-download"]);
@@ -109,8 +108,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_CSV_No_Upload()
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync(["--csv", "--no-upload"]);
@@ -124,8 +122,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Perform_Speed_Test_With_CSV_No_Latency()
         {
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync(["--csv", "--no-latency"]);

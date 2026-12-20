@@ -65,8 +65,8 @@ internal static class XmlExtensions
         return int.Parse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture);
     }
 
-    // Coordinates are optional because nothing in NetPace reads them: an entry without them is
-    // still a server that can be tested, and losing the whole list to one would cost every user.
+    // Optional: nothing in NetPace reads coordinates, and an entry without them can still be
+    // tested. An absent one reads as 0; a present but malformed one still fails the list.
     private static double ParseOptionalDouble(XElement element, string name)
     {
         var raw = element.Attribute(name)?.Value;

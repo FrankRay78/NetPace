@@ -246,8 +246,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: A completed run ends on its result
 
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync([]);
@@ -261,8 +260,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Perform_Speed_Test_With_Fixed_Unit_Scale()
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--unit-scale", "Mega"]);
@@ -360,8 +358,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Perform_Speed_Test_With_Server(string url)
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--server-url", url]);
@@ -377,8 +374,7 @@ public sealed partial class NetPaceConsoleTests
         // Given a named server and no latency test. This host is not a terminal, so what the
         // snapshot carries is the --simple lines; the bracketed placeholder sponsor is covered by
         // the interactive test that carries that scenario's marker.
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--server-url", "http://test1.com", "--no-latency"]);
@@ -398,8 +394,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: CSV and JSON carry the new label
 
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--csv", "--count", "3", "--unit-scale", "Mega", "--server-url", url]);
@@ -419,8 +414,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: Unit accepts bits or bytes
 
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--unit", unit, "--unit-system", unitSystem.ToString()]);
@@ -436,8 +430,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Download_Speed_Test(bool simple)
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(simple ? ["--no-download", "--simple"] : ["--no-download"]);
@@ -453,8 +446,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Upload_Speed_Test(bool simple)
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(simple ? ["--no-upload", "--simple"] : ["--no-upload"]);
@@ -470,8 +462,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Download_Upload_Speed_Test(bool simple)
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(simple ? ["--no-download", "--no-upload", "--simple"] : ["--no-download", "--no-upload"]);
@@ -487,8 +478,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Not_Perform_Latency_Test(bool simple)
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(simple ? ["--no-latency", "--simple"] : ["--no-latency"]);
@@ -502,8 +492,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Return_Validation_Error_When_No_Tests_Selected()
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--no-latency", "--no-download", "--no-upload"]);
@@ -591,8 +580,7 @@ public sealed partial class NetPaceConsoleTests
     public async Task Should_Handle_Configuration_Exceptions()
     {
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync(["--count", "ABC"]);
@@ -787,8 +775,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: Unit system description fits on continuation lines
 
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync([help]);
@@ -806,8 +793,7 @@ public sealed partial class NetPaceConsoleTests
         // SCENARIO: A build from source reports a version below 1.0.0
 
         // Given
-        var services = StubServices();
-        var host = GetCommandLineTestHost(services);
+        var host = StubHost();
 
         // When
         var result = await host.RunAsync([version]);

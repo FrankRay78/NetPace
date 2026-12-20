@@ -11,8 +11,7 @@ public sealed partial class NetPaceConsoleTests
     {
         private static CommandLineTestHost HostWith()
         {
-            var services = StubServices();
-            return new CommandLineTestHost(services);
+            return StubHost();
         }
 
         private static string[] ArgsFrom(string commandLine)

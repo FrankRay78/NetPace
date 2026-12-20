@@ -31,12 +31,12 @@ internal sealed class OoklaServer : IServer
     public string Url { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the latitude coordinate of the server's physical location.
+    /// Gets or sets the latitude coordinate of the server's physical location, or 0 where Ookla's list omits it.
     /// </summary>
     public double Latitude { get; set; }
 
     /// <summary>
-    /// Gets or sets the longitude coordinate of the server's physical location.
+    /// Gets or sets the longitude coordinate of the server's physical location, or 0 where Ookla's list omits it.
     /// </summary>
     public double Longitude { get; set; }
 }

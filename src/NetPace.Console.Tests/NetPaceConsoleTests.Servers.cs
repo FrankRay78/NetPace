@@ -420,8 +420,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Help shows the lowercase command name
 
             // Given
-            var services = StubServices();
-            var host = GetCommandLineTestHost(services);
+            var host = StubHost();
 
             // When
             var result = await host.RunAsync(["servers", help]);
