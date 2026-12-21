@@ -21,7 +21,7 @@ class Program
 /// Represents a memory benchmarking class for measuring network speed using Ookla's speed test service.
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net80, launchCount: 1, warmupCount: 0, iterationCount: 1)]
+[SimpleJob(RuntimeMoniker.Net10_0, launchCount: 1, warmupCount: 0, iterationCount: 1)]
 public class OoklaMemoryBench
 {
     private ISpeedTestService speedtest = null!;

@@ -1,8 +1,0 @@
-<Project>
-  <ItemGroup>
-    <PackageVersion Include="Roslynator.Analyzers" Version="4.15.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageVersion>
-  </ItemGroup>
-</Project>

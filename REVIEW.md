@@ -28,7 +28,7 @@ Both post as `github-actions[bot]`, and a hand run of either posts as `FrankRay7
 
 - anything under `.github/` or `scripts/`
 - the release and publish pipeline, including `docs/RELEASING.md`
-- `src/Directory.Packages.props`, and package-reference changes in project files
+- package-reference changes in project files
 
 ## Contracts
 
