@@ -138,7 +138,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Empty_LocalIPAddress_And_Hostname_In_CSV_When_Device_Identity_Unavailable()
         {
-            // SCENARIO: CSV LocalIPAddress and Hostname columns contain empty values when device identity is unavailable
 
             // Given
             var services = StubServices();
@@ -156,7 +155,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_LocalIPAddress_In_CSV_When_IP_Retrieval_Fails()
         {
-            // SCENARIO: CSV LocalIPAddress column contains ERROR when IP address retrieval raises an exception
 
             // Given
             var services = StubServices();
@@ -174,8 +172,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_Hostname_In_CSV_When_Hostname_Retrieval_Fails()
         {
-            // SCENARIO: CSV Hostname column contains ERROR when hostname retrieval raises an exception
-            // SCENARIO: CSV speed test completes and writes output when hostname retrieval raises an exception
 
             // Given
             var services = StubServices();
@@ -193,7 +189,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_LocalIPAddress_And_Hostname_In_CSV_When_Both_Retrievals_Fail()
         {
-            // SCENARIO: CSV speed test completes and writes output when both device identity lookups raise exceptions
 
             // Given
             var services = StubServices();

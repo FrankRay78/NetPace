@@ -185,7 +185,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_IPv6_In_Json_Output_When_No_IPv4_Available()
         {
-            // SCENARIO: JSON LocalIPAddress field contains first IPv6 address when no IPv4 is available
 
             // Given
             var services = new ServiceCollection();
@@ -206,7 +205,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Empty_LocalIPAddress_In_Json_Output_When_No_Network_Interfaces()
         {
-            // SCENARIO: JSON LocalIPAddress field is empty string when no network interfaces are available
 
             // Given
             var services = new ServiceCollection();
@@ -227,7 +225,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Empty_Hostname_In_Json_Output_When_Hostname_Resolves_Empty()
         {
-            // SCENARIO: JSON Hostname field is empty string when the OS hostname resolves to empty
 
             // Given
             var services = new ServiceCollection();
@@ -248,8 +245,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_LocalIPAddress_In_Json_Output_When_IP_Retrieval_Fails()
         {
-            // SCENARIO: JSON LocalIPAddress field contains ERROR when IP address retrieval raises an exception
-            // SCENARIO: JSON speed test completes and writes output when IP address retrieval raises an exception
 
             // Given
             var services = new ServiceCollection();
@@ -270,7 +265,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_Hostname_In_Json_Output_When_Hostname_Retrieval_Fails()
         {
-            // SCENARIO: JSON Hostname field contains ERROR when hostname retrieval raises an exception
 
             // Given
             var services = new ServiceCollection();
@@ -291,7 +285,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_LocalIPAddress_And_Hostname_In_Json_Output_When_Both_Retrievals_Fail()
         {
-            // SCENARIO: JSON speed test completes and writes output when both device identity lookups raise exceptions
 
             // Given
             var services = new ServiceCollection();

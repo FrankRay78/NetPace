@@ -38,7 +38,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Profile_UnknownValue_ExitsNonZeroAndMentionsBadValue()
         {
-            // SCENARIO: Invalid --profile value is rejected by argument parsing
 
             // Given
             var (services, _) = BuildServicesWithSettingsAccessor();
@@ -55,7 +54,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Profile_AuthoritativeForPerRequestShape_OnTiny()
         {
-            // SCENARIO: Profile is authoritative for per-request shape
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
@@ -76,7 +74,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task NoProfileFlag_DefaultsToMedium()
         {
-            // SCENARIO: Omitted --profile defaults to Medium
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
@@ -107,7 +104,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task DownloadSizeOverride_PreservesProfileShape_OnTiny()
         {
-            // SCENARIO: --download-size overrides only the cap, profile shape is preserved
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
@@ -128,7 +124,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task UploadSizeOverride_PreservesProfileShape_OnSmall()
         {
-            // SCENARIO: --upload-size overrides only the upload cap
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
@@ -150,8 +145,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task DownloadSizeOverride_LargerThanNaturalTransfer_IsNoopBackstop()
         {
-            // SCENARIO: Override cap larger than natural transfer is a no-op backstop
-            //
             // Tiny's natural transfer (≤ 1 MiB) stays well below the override cap (5000 MiB),
             // so the cap-check never trips. Override is mechanically present on the settings record.
             // Tiny's natural-budget assertion is in OoklaSpeedtestSettingsTests.Profiles.Tiny_FieldsMatchDataModel.
@@ -171,7 +164,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task NoDownload_ShortCircuits_RegardlessOfProfile()
         {
-            // SCENARIO: --no-download short-circuits regardless of profile
 
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
