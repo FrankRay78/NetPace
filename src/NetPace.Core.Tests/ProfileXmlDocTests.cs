@@ -13,7 +13,6 @@ public sealed class ProfileXmlDocTests
     [Fact]
     public void Profile_Mega_XmlDoc_DocumentsBonusPayloadDependency()
     {
-
         // Given
         var xmlPath = ResolveCoreXmlDocPath();
 

@@ -138,7 +138,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Empty_LocalIPAddress_And_Hostname_In_CSV_When_Device_Identity_Unavailable()
         {
-
             // Given
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = "", Hostname = "" });
@@ -155,7 +154,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_LocalIPAddress_In_CSV_When_IP_Retrieval_Fails()
         {
-
             // Given
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = "ERROR", Hostname = "router-a" });
@@ -172,7 +170,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_Hostname_In_CSV_When_Hostname_Retrieval_Fails()
         {
-
             // Given
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { LocalIPAddress = "192.168.1.1", Hostname = "ERROR" });
@@ -189,7 +186,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Include_Error_LocalIPAddress_And_Hostname_In_CSV_When_Both_Retrievals_Fail()
         {
-
             // Given
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderErrorStub());

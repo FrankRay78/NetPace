@@ -13,7 +13,6 @@ public sealed class ProfileTests
     [Fact]
     public void Profile_IsLocatedAtTopLevelOfNetPaceCore_NotUnderClients()
     {
-
         // Given
         var profileType = typeof(Profile);
 
@@ -27,7 +26,6 @@ public sealed class ProfileTests
     [Fact]
     public void Profile_HasNoExtensionMethodReturningProviderType()
     {
-
         // Given
         var assembly = typeof(Profile).Assembly;
 

@@ -12,7 +12,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
     [Fact]
     public void ParameterlessCtor_EqualsMediumProfileCtor()
     {
-
         // Given / When
         var parameterless = new OoklaSpeedtestSettings();
         var medium = new OoklaSpeedtestSettings(Profile.Medium);
@@ -46,7 +45,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
     [Fact]
     public void Ctor_UnknownProfile_ThrowsArgumentOutOfRangeException()
     {
-
         // Given
         var bogus = (Profile)999;
 
@@ -60,7 +58,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
     [Fact]
     public void WithExpression_PreservesProfileFields_AndAppliesOverride()
     {
-
         // Given
         var s = new OoklaSpeedtestSettings(Profile.Mega) with { LatencyTest = new() { LatencyTestIterations = 3 } };
 

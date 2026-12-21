@@ -92,8 +92,7 @@ public sealed class LocalIPAddressBindingTests
         // which an unbound connection would pass too.
         // This is the one test that reads the host's real interfaces, and it cannot be mocked
         // (CONVENTIONS.md, Testing): LocalIPAddressBinding refuses an address no interface carries,
-        // so a substitute address would never reach the connection under test. A host with no
-        // such address fails it loudly rather than skipping it.
+        // so a substitute address would never reach the connection under test.
         var localAddress = NetworkInterface.GetAllNetworkInterfaces()
             .Where(networkInterface => networkInterface.OperationalStatus == OperationalStatus.Up && networkInterface.NetworkInterfaceType != NetworkInterfaceType.Loopback)
             .SelectMany(networkInterface => networkInterface.GetIPProperties().UnicastAddresses)

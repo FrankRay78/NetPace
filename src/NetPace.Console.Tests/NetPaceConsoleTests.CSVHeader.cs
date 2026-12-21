@@ -358,6 +358,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
+        [Trait("Category", "UnixFileModes")]
         [UnsupportedOSPlatform("windows")]
         public async Task Should_Write_To_An_Empty_Log_That_Can_Be_Written_But_Not_Read()
         {

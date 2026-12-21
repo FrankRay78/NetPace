@@ -7,7 +7,6 @@ public sealed class ClientInfoProviderTests
     [Fact]
     public void GetLocalIPAddress_ReturnsNonNullNonErrorString()
     {
-
         // Given
         var provider = new ClientInfoProvider();
 
@@ -63,7 +62,6 @@ public sealed class ClientInfoProviderTests
     [Fact]
     public void GetHostname_ReturnsNonNullNonErrorString()
     {
-
         // Given
         var provider = new ClientInfoProvider();
 

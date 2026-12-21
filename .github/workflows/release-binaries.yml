@@ -41,7 +41,13 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test
+        if: runner.os != 'Windows'
         run: dotnet test src --verbosity normal
+
+      # Two tests drive Unix file modes, which Windows lacks, and fail there by design.
+      - name: Test (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet test src --verbosity normal --filter "Category!=UnixFileModes"
 
   # Every entry builds and runs its archive on a runner of its own platform and architecture
   # (linux-arm excepted), so no archive is attached without having run. docs/RELEASING.md,

@@ -188,8 +188,7 @@ public sealed partial class SpeedTestExtensionsTests
             var withoutScale = progress.GetSpeedStringParts(unit, unitSystem);
             var atAutoScale = progress.GetSpeedStringParts(unit, unitSystem, SpeedScale.Auto);
 
-            // Then both give the same parts, so a caller that leaves the scale out reads the figure
-            // the auto-scaled form would give.
+            // Then both give the same parts.
             Assert.Equal(atAutoScale, withoutScale);
             Assert.NotEqual(progress.GetSpeedStringParts(unit, unitSystem, SpeedScale.Base), withoutScale);
         }

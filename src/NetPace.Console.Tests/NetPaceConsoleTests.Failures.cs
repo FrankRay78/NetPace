@@ -157,7 +157,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Partial_Failure_Is_Annotated_On_The_Token()
         {
-
             // Given some download requests fail but the test still measured throughput.
             var service = new ScriptedSpeedTester { DownloadFactory = _ => ScriptedSpeedTester.Partial(150, 5) };
             var host = HostWith(service);
@@ -173,7 +172,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Json_All_Failed_Self_Describes_Through_The_Counts()
         {
-
             // Given every upload request fails.
             var service = new ScriptedSpeedTester { UploadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
@@ -190,7 +188,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Json_Omits_Only_The_Fields_Of_A_Test_That_Did_Not_Run()
         {
-
             // Given the upload test is skipped and every download request fails.
             var service = new ScriptedSpeedTester { DownloadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
@@ -207,7 +204,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Csv_All_Failed_Row_Distinguishes_Total_Failure()
         {
-
             // Given every upload request fails.
             var service = new ScriptedSpeedTester { UploadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
@@ -224,7 +220,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Simple_All_Failed_Annotates_The_Token()
         {
-
             var service = new ScriptedSpeedTester { UploadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
 
@@ -239,7 +234,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task FailOn_Total_Exits_Four_On_All_Failed_Test()
         {
-
             var service = new ScriptedSpeedTester { UploadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
 
@@ -278,7 +272,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task FailOn_None_Exits_Zero_On_All_Failed_Test()
         {
-
             var service = new ScriptedSpeedTester { UploadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
 
@@ -292,7 +285,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task FailOn_Partial_Exits_Four_When_Any_Request_Failed()
         {
-
             var service = new ScriptedSpeedTester { DownloadFactory = _ => ScriptedSpeedTester.Partial(150, 5) };
             var host = HostWith(service);
 
@@ -306,7 +298,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task FailOn_Total_Exits_Zero_On_Partial_Failure()
         {
-
             var service = new ScriptedSpeedTester { DownloadFactory = _ => ScriptedSpeedTester.Partial(150, 5) };
             var host = HostWith(service);
 
@@ -376,7 +367,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task FailOn_Is_FailFast_Under_Count()
         {
-
             // Given the first iteration already all-fails.
             var service = new ScriptedSpeedTester { UploadFactory = _ => ScriptedSpeedTester.AllFailed(32) };
             var host = HostWith(service);
@@ -393,7 +383,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task FailOn_Is_FailFast_When_The_Measurement_Never_Ran()
         {
-
             // Given discovery throws on every iteration.
             var mock = new SpeedTestMock
             {

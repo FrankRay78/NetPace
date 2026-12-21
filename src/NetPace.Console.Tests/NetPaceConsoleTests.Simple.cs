@@ -188,7 +188,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Simple_Output()
         {
-
             // Given
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub());
@@ -205,7 +204,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Simple_Output_With_Stub_Providing_Error_Values()
         {
-
             // Given
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderErrorStub());

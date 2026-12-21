@@ -131,7 +131,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
         [Fact]
         public void Mega_DownloadSizes_ContainsBonusPayloads()
         {
-
             // Given / When
             var s = new OoklaSpeedtestSettings(Profile.Mega);
 

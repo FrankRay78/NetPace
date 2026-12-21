@@ -278,6 +278,7 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
+        [Trait("Category", "UnixFileModes")]
         [UnsupportedOSPlatform("windows")]
         public async Task AppendMode_StillWritesTheRecords_WhenTheFileCanBeWrittenButNotRead()
         {

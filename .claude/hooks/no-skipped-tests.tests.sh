@@ -262,8 +262,7 @@ ok "the hook entry carries no 'if:' filter" '[ "$RC" = "0" ] && [ "$OUTPUT" = "[
 echo ""
 echo "----------------------------------------"
 echo "passed: $pass   failed: $fail"
-# Declared exactly, never as a floor: a deleted block or an emptied loop list lowers the count with
-# no failure to show for it (CONVENTIONS.md, Testing). Change it together with the cases.
+# Exact, never a floor: change it together with the cases (CONVENTIONS.md, Testing).
 declared=61
 [ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" -eq 0 ] || exit 1

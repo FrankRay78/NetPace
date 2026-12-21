@@ -20,7 +20,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetUploadSpeedAsync_ShouldReportAllRequestsFailed_WhenEveryRequestThrows()
         {
-
             // Given every upload POST fails at the transport level.
             using var mockHttp = new MockHttpMessageHandler();
             mockHttp.When("*").Throw(new HttpRequestException("Connection reset by peer"));
@@ -51,7 +50,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetDownloadSpeedAsync_ShouldReportAllRequestsFailed_WhenEveryRequestThrows()
         {
-
             // Given every download GET fails at the transport level.
             using var mockHttp = new MockHttpMessageHandler();
             mockHttp.When("*").Throw(new HttpRequestException("Name or service not known"));
@@ -82,7 +80,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetUploadSpeedAsync_ShouldCountWhatEveryRequestDelivered_WhenSomeRequestsFail()
         {
-
             // Given a server that rejects the middle request but accepts the others (serialised so the
             // alternation is deterministic).
             var requestNumber = 0;
@@ -123,7 +120,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetUploadSpeedAsync_ShouldPropagateCancellation_WhenCallerCancels()
         {
-
             // Given a caller token that is already cancelled.
             using var mockHttp = new MockHttpMessageHandler();
             mockHttp.When("*").Respond(HttpStatusCode.OK);
@@ -255,7 +251,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetUploadSpeedAsync_ShouldCountNeitherSucceededNorFailed_WhenTheByteBudgetSkipsRequests()
         {
-
             // Given a server that accepts every request, and a run whose total-byte cap is reached
             // long before the scheduled requests are exhausted.
             using var mockHttp = new MockHttpMessageHandler();

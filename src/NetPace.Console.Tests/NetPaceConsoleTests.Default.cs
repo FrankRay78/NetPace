@@ -9,7 +9,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Not_Include_LocalIPAddress_Or_Hostname_In_Default_Output()
         {
-
             // Given
             var services = new ServiceCollection();
             services.AddSingleton<ISpeedTestService, SpeedTestStub>();

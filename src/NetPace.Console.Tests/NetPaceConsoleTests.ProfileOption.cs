@@ -38,7 +38,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Profile_UnknownValue_ExitsNonZeroAndMentionsBadValue()
         {
-
             // Given
             var (services, _) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
@@ -54,7 +53,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Profile_AuthoritativeForPerRequestShape_OnTiny()
         {
-
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
@@ -74,7 +72,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task NoProfileFlag_DefaultsToMedium()
         {
-
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
@@ -104,7 +101,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task DownloadSizeOverride_PreservesProfileShape_OnTiny()
         {
-
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
@@ -124,7 +120,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task UploadSizeOverride_PreservesProfileShape_OnSmall()
         {
-
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
@@ -164,7 +159,6 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task NoDownload_ShortCircuits_RegardlessOfProfile()
         {
-
             // Given
             var (services, accessor) = BuildServicesWithSettingsAccessor();
             var host = GetCommandLineTestHost(services);
