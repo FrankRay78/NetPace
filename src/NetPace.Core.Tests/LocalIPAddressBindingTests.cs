@@ -90,11 +90,16 @@ public sealed class LocalIPAddressBindingTests
 
         // Given a source other than the one the host picks unasked for a loopback server, without
         // which an unbound connection would pass too.
+        // This is the one test that reads the host's real interfaces, and it cannot be mocked
+        // (CONVENTIONS.md, Testing): LocalIPAddressBinding refuses an address no interface carries,
+        // so a substitute address would never reach the connection under test. A host with no
+        // such address fails it loudly rather than skipping it.
         var localAddress = NetworkInterface.GetAllNetworkInterfaces()
             .Where(networkInterface => networkInterface.OperationalStatus == OperationalStatus.Up && networkInterface.NetworkInterfaceType != NetworkInterfaceType.Loopback)
             .SelectMany(networkInterface => networkInterface.GetIPProperties().UnicastAddresses)
             .Select(unicast => unicast.Address)
-            .First(address => address.AddressFamily == AddressFamily.InterNetwork);
+            .FirstOrDefault(address => address.AddressFamily == AddressFamily.InterNetwork);
+        localAddress.ShouldNotBeNull("This test needs a network interface that is up and carries a non-loopback IPv4 address, and this host has none.");
         using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
         var speedtest = new OoklaSpeedtest(Ookla(localAddress));
 
