@@ -171,7 +171,9 @@ public sealed partial class NetPaceConsoleTests
         [Fact]
         public async Task Should_Display_Speed_Test_Servers_With_Latency()
         {
-            // Given
+            // SCENARIO: The servers command spells latency as the speed-test output does
+
+            // Given a server list with measured latencies
             var services = new ServiceCollection();
             services.AddSingleton<ISpeedTestService, SpeedTestStub>();
             var host = GetCommandLineTestHost(services);
@@ -179,7 +181,7 @@ public sealed partial class NetPaceConsoleTests
             // When
             var result = await host.RunAsync(["servers", "-l"]);
 
-            // Then
+            // Then each latency has a space between the number and ms, as simple output writes it
             Assert.Equal(0, result.ExitCode);
             await Verify(result.Output);
         }

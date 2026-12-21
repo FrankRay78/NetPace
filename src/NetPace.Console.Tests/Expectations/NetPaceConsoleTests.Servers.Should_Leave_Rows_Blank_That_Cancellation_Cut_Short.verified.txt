@@ -4,13 +4,13 @@ Press CTRL+C to exit.
 ┌────┬────────────┬────────────────┬──────────────────┬─────────┐
 │ Id │ Location   │ Sponsor        │ Url              │ Latency │
 ├────┼────────────┼────────────────┼──────────────────┼─────────┤
-│    │ Location 1 │ Test Sponsor 1 │ http://test1.com │ 12ms    │
+│    │ Location 1 │ Test Sponsor 1 │ http://test1.com │ 12 ms   │
 │    │ Location 2 │ Test Sponsor 2 │ http://test2.com │         │
 │    │ Location 3 │ Test Sponsor 3 │ http://test3.com │         │
 └────┴────────────┴────────────────┴──────────────────┴─────────┘┌────┬────────────┬────────────────┬──────────────────┬─────────┐
 │ Id │ Location   │ Sponsor        │ Url              │ Latency │
 ├────┼────────────┼────────────────┼──────────────────┼─────────┤
-│    │ Location 1 │ Test Sponsor 1 │ http://test1.com │ 12ms    │
+│    │ Location 1 │ Test Sponsor 1 │ http://test1.com │ 12 ms   │
 │    │ Location 2 │ Test Sponsor 2 │ http://test2.com │         │
 │    │ Location 3 │ Test Sponsor 3 │ http://test3.com │         │
 └────┴────────────┴────────────────┴──────────────────┴─────────┘

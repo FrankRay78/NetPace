@@ -280,10 +280,12 @@ public sealed class DefaultConsoleWriter(ILiveDisplayRefresh liveDisplayRefresh,
     }
 
     /// <summary>
-    /// Whether a destination can redraw. Interactivity alone decides it: "a terminal that cannot
-    /// redraw" means one Spectre.Console reports as not interactive.
+    /// Whether a destination can redraw: it is interactive and acts on ANSI escapes. Spectre.Console
+    /// reports a <c>TERM=dumb</c> pseudo-terminal as interactive while writing no escapes, so
+    /// interactivity alone would repeat the table header on every frame there.
     /// </summary>
-    internal static bool CanAnimate(IAnsiConsole console) => console.Profile.Capabilities.Interactive;
+    internal static bool CanAnimate(IAnsiConsole console) =>
+        console.Profile.Capabilities.Interactive && console.Profile.Capabilities.Ansi;
 
     private static IAnsiConsole? Wrap(IAnsiConsole[] destinations) => destinations.Length switch
     {

@@ -192,9 +192,9 @@ public sealed partial class NetPaceConsoleTests
             // than a snapshot because the rows fill in as the servers answer, and that order is
             // not part of what the listing promises.
             Assert.Equal(0, result.ExitCode);
-            Assert.Contains("71ms", result.Output);
-            Assert.Contains("72ms", result.Output);
-            Assert.Contains("73ms", result.Output);
+            Assert.Contains("71 ms", result.Output);
+            Assert.Contains("72 ms", result.Output);
+            Assert.Contains("73 ms", result.Output);
         }
     }
 }

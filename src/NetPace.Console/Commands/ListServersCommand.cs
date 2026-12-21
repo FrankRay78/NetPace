@@ -121,7 +121,7 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
             .AddColumn(new TableColumn("Url"))
             .AddColumn(new TableColumn("Latency"));
 
-        table.AddRow(Id(fastestLatencyResult.Server), Detail(fastestLatencyResult.Server.Location), Detail(fastestLatencyResult.Server.Sponsor), Detail(fastestLatencyResult.Server.Url), new Text($"{fastestLatencyResult.LatencyMilliseconds}ms"));
+        table.AddRow(Id(fastestLatencyResult.Server), Detail(fastestLatencyResult.Server.Location), Detail(fastestLatencyResult.Server.Sponsor), Detail(fastestLatencyResult.Server.Url), new Text($"{fastestLatencyResult.LatencyMilliseconds} ms"));
 
         console.WriteLine("");
         console.Write(table);
@@ -189,7 +189,7 @@ public sealed class ListServersCommand(IAnsiConsole console, ErrorOutput errorOu
                     {
                         var latencyResult = await speedTestClient.GetFastestServerByLatencyAsync([servers[row]], cancellationToken);
 
-                        latency = $"{latencyResult.LatencyMilliseconds}ms";
+                        latency = $"{latencyResult.LatencyMilliseconds} ms";
                     }
                     catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {

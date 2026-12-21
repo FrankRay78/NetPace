@@ -339,6 +339,22 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
+        public async Task An_Interactive_Terminal_Without_Ansi_Gets_Exactly_What_Simple_Writes()
+        {
+            // SCENARIO: Default output writes the simple lines on an interactive terminal without ANSI support
+
+            // Given an interactive console that does not support ANSI escapes.
+            var defaultRun = await new CommandLineTestHost(Services(new SpeedTestStub()), CommandLineTestHost.InteractiveTerminalWidth, interactive: true, ansi: false).RunAsync([]);
+
+            // When the same run is asked for --simple instead.
+            var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"]);
+
+            // Then default output is the simple lines, and no animated table.
+            Assert.Equal(0, defaultRun.ExitCode);
+            Assert.Equal(simpleRun.Output, defaultRun.Output);
+        }
+
+        [Fact]
         public async Task A_File_Gets_Simple_Output_While_The_Terminal_Gets_The_Table()
         {
             // SCENARIO: A file gets simple output while the terminal gets the table
