@@ -15,7 +15,7 @@ public sealed class DiagnosticTestScopeTests
     {
         // Given the recorder in play when --diagnostics was not passed.
         // When a scope is asked for.
-        var scope = DiagnosticTestScope.For(NullDiagnosticRecorder.Instance, "download", TestContext.Current.CancellationToken);
+        var scope = DiagnosticTestScope.For(NullDiagnosticRecorder.Instance, "download", CancellationToken.None);
 
         // Then there is none, so the provider is handed no reporter and skips building records
         // nobody will read.
@@ -29,8 +29,8 @@ public sealed class DiagnosticTestScopeTests
         // When a scope is asked for, with recording off and then on.
         // Then it is rejected both times: a guard that only fires under --diagnostics turns a
         // mistake into a crash that only one code path ever sees.
-        Assert.Throws<ArgumentException>(() => DiagnosticTestScope.For(NullDiagnosticRecorder.Instance, " ", TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => DiagnosticTestScope.For(new RecordingRecorder(), " ", TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => DiagnosticTestScope.For(NullDiagnosticRecorder.Instance, " ", CancellationToken.None));
+        Assert.Throws<ArgumentException>(() => DiagnosticTestScope.For(new RecordingRecorder(), " ", CancellationToken.None));
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class DiagnosticTestScopeTests
     {
         // Given a scope over a recorder that remembers what it was told.
         var recorder = new RecordingRecorder();
-        var scope = DiagnosticTestScope.For(recorder, "download", TestContext.Current.CancellationToken)!;
+        var scope = DiagnosticTestScope.For(recorder, "download", CancellationToken.None)!;
 
         // When it is disposed twice, as a nested using and an explicit call both would.
         scope.Dispose();
@@ -54,7 +54,7 @@ public sealed class DiagnosticTestScopeTests
         // Given a scope that has already closed, as the screening scope has by the time a candidate
         // abandoned at the ceiling finishes.
         var recorder = new RecordingRecorder();
-        var scope = DiagnosticTestScope.For(recorder, "screening", TestContext.Current.CancellationToken)!;
+        var scope = DiagnosticTestScope.For(recorder, "screening", CancellationToken.None)!;
 
         scope.Report(Diagnostic(1, RequestOutcome.Succeeded));
         scope.Dispose();
@@ -77,7 +77,7 @@ public sealed class DiagnosticTestScopeTests
         // cut off, and one dropped at the byte budget, both delivered what they delivered.
         var recorder = new RecordingRecorder();
 
-        using (var scope = DiagnosticTestScope.For(recorder, "download", TestContext.Current.CancellationToken)!)
+        using (var scope = DiagnosticTestScope.For(recorder, "download", CancellationToken.None)!)
         {
             scope.Report(Diagnostic(1, RequestOutcome.Succeeded, bytes: 500));
             scope.Report(Diagnostic(2, RequestOutcome.Failed, bytes: 120));
@@ -99,7 +99,7 @@ public sealed class DiagnosticTestScopeTests
         // Given a transfer test that reports one of its own requests and one latency probe.
         var recorder = new RecordingRecorder();
 
-        using (var scope = DiagnosticTestScope.For(recorder, test, TestContext.Current.CancellationToken)!)
+        using (var scope = DiagnosticTestScope.For(recorder, test, CancellationToken.None)!)
         {
             scope.Report(Diagnostic(1, RequestOutcome.Succeeded, bytes: 500));
             scope.Report(Diagnostic(1, RequestOutcome.Succeeded, bytes: 9, kind: RequestKind.LatencyProbe));
@@ -123,7 +123,7 @@ public sealed class DiagnosticTestScopeTests
         // stop, which for a NetPace run is what the time limit asks for.
         var recorder = new RecordingRecorder();
 
-        using (var scope = DiagnosticTestScope.For(recorder, test, TestContext.Current.CancellationToken)!)
+        using (var scope = DiagnosticTestScope.For(recorder, test, CancellationToken.None)!)
         {
             scope.Report(Diagnostic(1, RequestOutcome.Cancelled, kind: RequestKind.LatencyProbe, reason: RequestDiagnostic.StoppedByCaller));
         }
@@ -140,7 +140,7 @@ public sealed class DiagnosticTestScopeTests
         // Given an upload that resolves its endpoint with a probe before measuring.
         var recorder = new RecordingRecorder();
 
-        using (var scope = DiagnosticTestScope.For(recorder, "upload", TestContext.Current.CancellationToken)!)
+        using (var scope = DiagnosticTestScope.For(recorder, "upload", CancellationToken.None)!)
         {
             scope.Report(Diagnostic(1, RequestOutcome.Succeeded, kind: RequestKind.EndpointProbe));
         }
@@ -159,7 +159,7 @@ public sealed class DiagnosticTestScopeTests
         // Given a test whose probes are the measurement rather than something done alongside it.
         var recorder = new RecordingRecorder();
 
-        using (var scope = DiagnosticTestScope.For(recorder, test, TestContext.Current.CancellationToken)!)
+        using (var scope = DiagnosticTestScope.For(recorder, test, CancellationToken.None)!)
         {
             scope.Report(Diagnostic(1, RequestOutcome.Succeeded, bytes: 9, kind: RequestKind.LatencyProbe));
         }
