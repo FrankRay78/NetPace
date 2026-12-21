@@ -162,4 +162,8 @@ ok "a non-numeric argument exits 1 with usage, changing nothing" \
 
 echo ""
 echo "RESULT: $pass passed, $fail failed"
+# Declared exactly, never as a floor: a deleted block or an emptied loop list lowers the count with
+# no failure to show for it (CONVENTIONS.md, Testing). Change it together with the cases.
+declared=18
+[ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" = 0 ]
