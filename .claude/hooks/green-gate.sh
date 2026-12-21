@@ -8,9 +8,9 @@
 # feedback_trusting_a_test_run.
 #
 # SCOPE. This gate does exactly one thing: deny a `dotnet test --no-build` that would run a
-# stale or absent test assembly. The "tests are green" guarantee lives elsewhere — a whole-suite
-# run inside `/gaffer:verify`, plus the `gh pr create` PreToolUse hook that re-runs it at `/gaffer:raise-pr`
-# time — not in this hook.
+# stale or absent test assembly. The "tests are green" guarantee lives elsewhere — the whole-suite
+# run inside `/gaffer:verify` is the binding gate (the `gh pr create` hook re-runs the suite but
+# cannot block) — not in this hook.
 #
 # DESIGN RULE: fail OPEN. Any missing tool, unparseable input, or internal error exits
 # 0 (no objection). The one action taken (the --no-build deny) is the narrow, high-confidence case

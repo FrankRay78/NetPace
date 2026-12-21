@@ -8,11 +8,7 @@ public sealed partial class NetPaceConsoleTests
     {
         private static CommandLineTestHost GetOptionValuesTestHost()
         {
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
-            return GetCommandLineTestHost(services);
+            return GetCommandLineTestHost(StubServices());
         }
 
         [InlineData("--profile", "huge")]

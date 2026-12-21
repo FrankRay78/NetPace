@@ -13,10 +13,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: README help drift fails the test suite
 
             // Given
-            var services = new ServiceCollection();
-            services.AddSingleton<ISpeedTestService, SpeedTestStub>();
-            services.AddSingleton<IClock, ClockStub>();
-            services.AddSingleton<IWaiter, NoDelayStub>();
+            var services = StubServices();
             var host = GetCommandLineTestHost(services);
 
             // When

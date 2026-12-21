@@ -41,8 +41,6 @@ public sealed partial class OoklaSpeedtestTests
             first.Location.ShouldBe("London");
             first.Sponsor.ShouldBe("Acme ISP");
             first.Url.ShouldBe("http://speedtest.example.com/speedtest/upload.php");
-            first.Latitude.ShouldBe(51.5074);
-            first.Longitude.ShouldBe(-0.1278);
         }
 
         [Fact]
@@ -123,39 +121,29 @@ public sealed partial class OoklaSpeedtestTests
         }
 
         [Fact]
-        public async Task GetServersAsync_NumericAttributes_UsesInvariantCultureUnderCommaDecimalLocale()
+        public async Task GetServersAsync_EntryWithoutCoordinates_StillListsEveryServer()
         {
+            // Given a list in which entries lack lat, lon or both
             const string Xml = """
                 <?xml version="1.0" encoding="UTF-8"?>
                 <settings>
                   <servers>
-                    <server id="1" name="London" sponsor="Acme" url="http://host.example.com/upload.php" lat="51.5074" lon="-0.1278" />
+                    <server id="1" name="London" sponsor="Acme" url="http://one.example.com/upload.php" lat="51.5074" lon="-0.1278" />
+                    <server id="2" name="Tokyo" sponsor="Gamma" url="http://two.example.com/upload.php" />
+                    <server id="3" name="Sydney" sponsor="Delta" url="http://three.example.com/upload.php" lat="-33.8688" />
                   </servers>
                 </settings>
                 """;
 
-            var originalCulture = CultureInfo.CurrentCulture;
-            try
-            {
-                // Given
-                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+            using var mockHttp = new MockHttpMessageHandler();
+            mockHttp.When("*").Respond("application/xml", Xml);
+            var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
-                using var mockHttp = new MockHttpMessageHandler();
-                mockHttp.When("*").Respond("application/xml", Xml);
-                var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
+            // When
+            var servers = await speedtest.GetServersAsync();
 
-                // When
-                var servers = await speedtest.GetServersAsync();
-
-                // Then
-                var server = servers.ShouldHaveSingleItem().ShouldBeOfType<OoklaServer>();
-                server.Latitude.ShouldBe(51.5074);
-                server.Longitude.ShouldBe(-0.1278);
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = originalCulture;
-            }
+            // Then the list is not lost over the missing data
+            servers.Select(s => s.Location).ShouldBe(["London", "Tokyo", "Sydney"]);
         }
 
         [Fact]

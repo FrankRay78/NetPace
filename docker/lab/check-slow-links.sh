@@ -22,7 +22,7 @@
 #
 # It checks OoklaServer alone: the lab's LibreSpeed server is not started.
 #
-# Prerequisites are the same as start.sh: see README.md.
+# Prerequisites are those of start.sh (see README.md), plus the .NET SDK, which builds NetPace below.
 set -euo pipefail
 
 cd "$(dirname "$0")"

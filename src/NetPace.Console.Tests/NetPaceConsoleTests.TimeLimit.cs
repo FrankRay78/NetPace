@@ -329,6 +329,26 @@ public sealed partial class NetPaceConsoleTests
         }
 
         [Fact]
+        public async Task AnUploadCutShortBeforeAnyDataArrived_AtATerminal_LeavesNoRowForIt()
+        {
+            // Given the limit is reached during the upload, before it has delivered anything.
+            var (services, _, tester) = CutShortServices();
+            tester.Stage = CutShortStage.Upload;
+            tester.CutShortBytes = 0;
+            var host = GetInteractiveCommandLineTestHost(services);
+
+            // When
+            var result = await host.RunAsync([]);
+
+            // Then the upload row goes, as the row of a test that never ran does, and the download
+            // before it keeps its figure.
+            Assert.Equal(0, result.ExitCode);
+            Assert.Empty(result.ErrorOutput);
+
+            await Verify(result.Output);
+        }
+
+        [Fact]
         public async Task AScreeningProbeStoppedAtTheLimit_IsRecordedNamingTheTimeLimit()
         {
             // Given a run whose limit is reached while candidates are still being screened.

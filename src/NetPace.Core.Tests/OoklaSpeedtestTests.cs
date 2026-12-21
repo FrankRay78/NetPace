@@ -29,6 +29,53 @@ public sealed partial class OoklaSpeedtestTests
     private static readonly DateTimeOffset ClockStart = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     /// <summary>
+    /// Answers every request by cancelling <paramref name="cancellation"/>, so a test can cancel
+    /// mid-request without racing a timer against a real delay. The returned backend records
+    /// whether each request was itself cancelled as a result.
+    /// </summary>
+    private static CancellingBackend RespondByCancelling(MockHttpMessageHandler mockHttp, CancellationTokenSource cancellation)
+    {
+        var backend = new CancellingBackend(cancellation);
+        mockHttp.AddBackendDefinition(backend);
+        return backend;
+    }
+
+    /// <summary>
+    /// Cancels the caller's token on every request, then abandons the request if the token it was
+    /// sent with is cancelled too. A request whose token is not, because the caller's token never
+    /// reached it, is answered 200 and recorded: production code that checks the caller's token
+    /// again between requests would otherwise still end in <see cref="OperationCanceledException"/>
+    /// and hide the request that ran on regardless.
+    /// </summary>
+    private sealed class CancellingBackend(CancellationTokenSource cancellation) : IMockedRequest
+    {
+        private readonly Lock gate = new();
+        private volatile bool answeredUncancelledRequest;
+
+        public bool EveryRequestWasCancelled => !answeredUncancelledRequest;
+
+        public bool Matches(HttpRequestMessage message) => true;
+
+        public Task<HttpResponseMessage> SendAsync(HttpRequestMessage message, CancellationToken cancellationToken)
+        {
+            // Held across Cancel so that a parallel request reads its token only once another
+            // request's Cancel has finished reaching every token linked to the caller's.
+            lock (gate)
+            {
+                cancellation.Cancel();
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return Task.FromCanceled<HttpResponseMessage>(cancellationToken);
+            }
+
+            answeredUncancelledRequest = true;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+        }
+    }
+
+    /// <summary>
     /// Answers the request for <paramref name="url"/> after moving <paramref name="clock"/> on by
     /// <paramref name="duration"/>, so the request takes exactly that much of the supplied clock's
     /// time and none of the wall clock's.
@@ -214,19 +261,12 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetServersAsync(cts.Token));
@@ -234,7 +274,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
     }
 
     #endregion
@@ -384,20 +424,13 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
         var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, cts.Token));
@@ -405,7 +438,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
     }
 
     #endregion
@@ -452,12 +485,6 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
@@ -465,7 +492,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, new SynchronousProgress<LatencyTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), cts.Token));
@@ -473,7 +500,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
         progressReports.ShouldBeEmpty();
     }
 
@@ -655,13 +682,6 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
@@ -670,7 +690,7 @@ public sealed partial class OoklaSpeedtestTests
         var servers = new[] { slowServer, fastServer };
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, cts.Token));
@@ -678,7 +698,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
     }
 
     #endregion
@@ -832,12 +852,6 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
@@ -849,7 +863,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), cts.Token));
@@ -857,7 +871,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
         progressReports.ShouldBeEmpty();
     }
 
@@ -1019,23 +1033,13 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-
-            return new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(new string('X', 1024))
-            };
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(server, cts.Token));
@@ -1043,7 +1047,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
     }
 
     [Fact]
@@ -1432,20 +1436,13 @@ public sealed partial class OoklaSpeedtestTests
     {
         // Given
         using var mockHttp = new MockHttpMessageHandler();
-        mockHttp.When("*").Respond(async _ =>
-        {
-            // Simulate slow response.
-            await Task.Delay(1000);
-
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
 
         var httpClient = mockHttp.ToHttpClient();
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         using var cts = new CancellationTokenSource();
-        cts.CancelAfter(200);
+        var backend = RespondByCancelling(mockHttp, cts);
 
         // When
         var exception = await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(server, cts.Token));
@@ -1453,7 +1450,7 @@ public sealed partial class OoklaSpeedtestTests
         // Then
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        cts.IsCancellationRequested.ShouldBeTrue();
+        backend.EveryRequestWasCancelled.ShouldBeTrue();
     }
 
     [Fact]
