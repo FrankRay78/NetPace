@@ -15,11 +15,39 @@ jobs:
   gate:
     uses: ./.github/workflows/dotnet.yml
 
+  # `gate` runs the suite on Linux alone, so a test that only fails on Windows or macOS would pass it
+  # and ship. The same suite runs here on each runner a Windows or macOS archive is built on, and no
+  # archive is built until every one passes. Listed by hand rather than reused from the build matrix,
+  # which holds each of these runners twice (docs/RELEASING.md, Release gating).
+  test-platforms:
+    needs: gate
+    runs-on: ${{ matrix.runs_on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runs_on: [windows-latest, windows-11-arm, macos-15-intel, macos-latest]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test src --verbosity normal
+
   # Every entry builds and runs its archive on a runner of its own platform and architecture
   # (linux-arm excepted), so no archive is attached without having run. docs/RELEASING.md,
   # Runner per RID.
   build-cross-platform:
-    needs: gate
+    needs: [gate, test-platforms]
     runs-on: ${{ matrix.runs_on }}
     strategy:
       matrix:
