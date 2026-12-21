@@ -166,7 +166,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, screened, discoveries) = TesterRanking(url => url.Contains("listed2", StringComparison.Ordinal) ? 10 : 90);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the three listed servers are the candidates, discovery was never asked, and the
             // result is one of them.
@@ -192,7 +192,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _, _) = TesterRanking(url => url.Contains("fast", StringComparison.Ordinal) ? 9 : 120);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the fast one is what was tested.
             Assert.Equal(0, result.ExitCode);
@@ -216,7 +216,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _, _) = TesterRanking(_ => 11);
 
             // When the run tests it as a LibreSpeed server.
-            var result = await HostOf(mock).RunAsync(Invocation(outputFormat, "--provider", "librespeed", "--server-file", file.Path));
+            var result = await HostOf(mock).RunAsync(Invocation(outputFormat, "--provider", "librespeed", "--server-file", file.Path), TestContext.Current.CancellationToken);
 
             // Then the name the user chose is what the output calls the server, in place of the
             // placeholder a server named by URL alone carries.
@@ -243,7 +243,7 @@ public sealed partial class NetPaceConsoleTests
             services.AddSingleton<IWaiter, NoDelayStub>();
 
             // When
-            var result = await GetInteractiveCommandLineTestHost(services).RunAsync(["--server-file", file.Path]);
+            var result = await GetInteractiveCommandLineTestHost(services).RunAsync(["--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -263,8 +263,8 @@ public sealed partial class NetPaceConsoleTests
             var (named, _, _) = TesterRanking(_ => 11);
 
             // When each run is asked for.
-            var fromFile = await HostOf(listed).RunAsync(["--csv", "--server-file", file.Path]);
-            var fromUrl = await HostOf(named).RunAsync(["--csv", "--server-url", "http://pi.local:8080/"]);
+            var fromFile = await HostOf(listed).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
+            var fromUrl = await HostOf(named).RunAsync(["--csv", "--server-url", "http://pi.local:8080/"], TestContext.Current.CancellationToken);
 
             // Then the unnamed entry reads as the named server does: whatever the placeholder is,
             // the two agree on it.
@@ -290,7 +290,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await host.RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then nothing was contacted, the run exits non-zero, and the message names the file
             // and points at the entry that is wrong.
@@ -313,7 +313,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await host.RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the run fails before contacting anything, and the field the user wrote is what
             // the message names, so they can find it in their own file.
@@ -350,7 +350,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await host.RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then nothing was contacted, the run exits 1 whichever way the file is malformed, and
             // the message names the file so the user knows which one to go and look at.
@@ -373,7 +373,7 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // When
-                var result = await host.RunAsync(["--csv", "--server-file", path]);
+                var result = await host.RunAsync(["--csv", "--server-file", path], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Empty(serviceCalls);
@@ -401,7 +401,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, screened, _) = TesterRanking(url => url.Length == 0 ? null : 12);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the blank entry was carried to screening, where it lost as an unreachable server
             // does, and the run measured the entry that answered.
@@ -420,7 +420,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", path]);
+            var result = await host.RunAsync(["--csv", "--server-file", path], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Empty(serviceCalls);
@@ -438,7 +438,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", blank]);
+            var result = await host.RunAsync(["--csv", "--server-file", blank], TestContext.Current.CancellationToken);
 
             // Then it is refused naming the option, rather than quietly falling back to discovery:
             // the user asked for a file and would get an answer about another set of servers.
@@ -461,7 +461,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _, _) = TesterRanking(url => url.Contains("reachable.example", StringComparison.Ordinal) && !url.Contains("unreachable", StringComparison.Ordinal) ? 30 : null);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the reachable entry is tested and the run succeeds.
             Assert.Equal(0, result.ExitCode);
@@ -482,8 +482,8 @@ public sealed partial class NetPaceConsoleTests
             var (discovered, _, _) = TesterRanking(_ => null);
 
             // When each run is asked for.
-            var fromFile = await HostOf(listed).RunAsync(["--csv", "--server-file", file.Path]);
-            var fromDiscovery = await HostOf(discovered).RunAsync(["--csv"]);
+            var fromFile = await HostOf(listed).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
+            var fromDiscovery = await HostOf(discovered).RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the user is told the same thing either way: a curated list that nothing answers
             // on is the same dead end as a discovered one.
@@ -503,7 +503,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, screened, discoveries) = TesterRanking(url => url.Contains("listed2", StringComparison.Ordinal) ? 10 : 90);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--count", "3", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--count", "3", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then every test chose from the file's own entries, and none of them asked discovery.
             Assert.Equal(0, result.ExitCode);
@@ -527,7 +527,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, screened, discoveries) = TesterRanking(url => url.Contains("listed2", StringComparison.Ordinal) ? 10 : 90);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the first server listed is the one tested, nothing was screened to get there,
             // and discovery was not asked.
@@ -552,7 +552,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", file.Path, "--server-url", serverUrl]);
+            var result = await host.RunAsync(["--csv", "--server-file", file.Path, "--server-url", serverUrl], TestContext.Current.CancellationToken);
 
             // Then the run is refused before contacting anything as a usage error, naming both
             // options so the user knows which pair is in conflict.
@@ -575,7 +575,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _, _) = TesterRanking(_ => 11);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--provider", "librespeed", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--provider", "librespeed", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then the run goes ahead rather than being refused for having no server named.
             Assert.Equal(0, result.ExitCode);
@@ -594,8 +594,8 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _, discoveries) = TesterRanking(_ => 11);
 
             // When
-            var csv = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path]);
-            var json = await HostOf(mock).RunAsync(["--json", "--server-file", file.Path]);
+            var csv = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path], TestContext.Current.CancellationToken);
+            var json = await HostOf(mock).RunAsync(["--json", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then both formats record it, and Ookla's list was never asked about it.
             Assert.Equal(0, csv.ExitCode);
@@ -620,7 +620,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _, _) = TesterRanking(_ => 11);
 
             // When
-            var result = await HostOf(mock).RunAsync([format, "--provider", "librespeed", "--server-file", file.Path]);
+            var result = await HostOf(mock).RunAsync([format, "--provider", "librespeed", "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -695,7 +695,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = TesterRecordingCalls();
 
             // When
-            var result = await HostOf(mock).RunAsync([format, "--server-file", file.Path, "--server-id", "2"]);
+            var result = await HostOf(mock).RunAsync([format, "--server-file", file.Path, "--server-id", "2"], TestContext.Current.CancellationToken);
 
             // Then only the entry with that ID is contacted, and the result names it.
             Assert.Equal(0, result.ExitCode);
@@ -715,7 +715,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = TesterRecordingCalls();
 
             // When
-            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-file", file.Path, "--server-id", "2"]);
+            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-file", file.Path, "--server-id", "2"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -739,7 +739,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = TesterRecordingCalls();
 
             // When
-            var result = await HostOf(mock).RunAsync([option, "--server-file", file.Path, "--server-id", "9"]);
+            var result = await HostOf(mock).RunAsync([option, "--server-file", file.Path, "--server-id", "9"], TestContext.Current.CancellationToken);
 
             // Then nothing is contacted or written, and the user is sent to the file rather than
             // to Ookla's nearby list.
@@ -763,7 +763,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = TesterRecordingCalls();
 
             // When
-            var result = await HostOf(mock).RunAsync([format, "--provider", "librespeed", "--server-file", file.Path, "--server-id", "2"]);
+            var result = await HostOf(mock).RunAsync([format, "--provider", "librespeed", "--server-file", file.Path, "--server-id", "2"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -788,7 +788,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = TesterRecordingCalls();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path, "--server-id", "4"]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-file", file.Path, "--server-id", "4"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -803,7 +803,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = TesterRecordingCalls();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-file", file.Path, "--server-id", "2"]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-file", file.Path, "--server-id", "2"], TestContext.Current.CancellationToken);
 
             // Then the named entry is tested rather than the first listed.
             Assert.Equal(0, result.ExitCode);
@@ -818,7 +818,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--server-file", file.Path, "--server-id", "2", "--server-url", "http://named.example/"]);
+            var result = await host.RunAsync(["--csv", "--server-file", file.Path, "--server-id", "2", "--server-url", "http://named.example/"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -838,7 +838,7 @@ public sealed partial class NetPaceConsoleTests
             string[] fileOption = ["--server-file", file.Path];
 
             // When, with the two options in either order
-            var result = await host.RunAsync(fileFirst ? ["--csv", .. fileOption, serverId] : ["--csv", serverId, .. fileOption]);
+            var result = await host.RunAsync(fileFirst ? ["--csv", .. fileOption, serverId] : ["--csv", serverId, .. fileOption], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -867,7 +867,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--csv", "--provider", provider, "--server-file", file.Path]);
+            var result = await host.RunAsync(["--csv", "--provider", provider, "--server-file", file.Path], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(1, result.ExitCode);
@@ -885,7 +885,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, _) = HostRecordingEverything();
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then the option a user has to discover from --help is in it.
             Assert.Equal(0, result.ExitCode);

@@ -46,7 +46,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the measured figure is the one reported, so the latency NetPace prints stays as
             // accurate as it was before screening existed.
@@ -76,7 +76,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the measurement failure is what the user is told about, on the error stream,
             // and no download or upload figure is reported for a server whose latency could not be
@@ -123,7 +123,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", "-l"]);
+            var result = await host.RunAsync(["servers", "-l"], TestContext.Current.CancellationToken);
 
             // Then every server a run could use carries its screening latency, and the one that
             // could not be reached carries none.
@@ -147,7 +147,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", "-l"]);
+            var result = await host.RunAsync(["servers", "-l"], TestContext.Current.CancellationToken);
 
             // Then the user is told about the misconfiguration, on the error stream, instead of
             // reading a table that says no server could be reached.
@@ -186,7 +186,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", "-l"]);
+            var result = await host.RunAsync(["servers", "-l"], TestContext.Current.CancellationToken);
 
             // Then every server is listed with its latency. These are targeted assertions rather
             // than a snapshot because the rows fill in as the servers answer, and that order is

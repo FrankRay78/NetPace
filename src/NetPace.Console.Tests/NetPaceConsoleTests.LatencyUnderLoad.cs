@@ -52,8 +52,8 @@ public sealed partial class NetPaceConsoleTests
 
             // Given a run whose download and upload both report under-load figures, written once in
             // each machine-readable format.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then both carry all nine figures, under the same names and as the same numbers.
             Assert.Equal(0, csv.ExitCode);
@@ -67,8 +67,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: A direction not measured is left out
 
             // Given a run whose download reports under-load latency and whose upload reports none.
-            var csv = await GetCommandLineTestHost(PartlyLoadedServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(PartlyLoadedServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(PartlyLoadedServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(PartlyLoadedServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the upload's four are an empty cell and an absent field, and the download's four
             // are still reported.
@@ -84,8 +84,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: A skipped test leaves its fields out
 
             // Given a run with no download test.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-download"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--no-download"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-download"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--no-download"], TestContext.Current.CancellationToken);
 
             // Then the download's four are an empty cell and an absent field, and the upload's four
             // are still reported.
@@ -101,7 +101,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: The CSV header lists the new columns
 
             // Given a log of three runs in CSV.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--count", "3"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then the header names all nine columns, and every row lines up with it, so a reader
             // finds a cell for each of them in every row.
@@ -124,8 +124,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Idle jitter is left out when latency is not measured
 
             // Given a run with no latency measurement.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-latency"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--no-latency"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-latency"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--no-latency"], TestContext.Current.CancellationToken);
 
             // Then idle jitter is an empty cell and an absent field, exactly as the idle latency
             // beside it already is.

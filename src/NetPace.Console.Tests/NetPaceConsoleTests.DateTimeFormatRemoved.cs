@@ -21,7 +21,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When the retired option is passed, with a value that used to be accepted or not.
-            var result = await host.RunAsync(["--simple", "--datetimeformat", format]);
+            var result = await host.RunAsync(["--simple", "--datetimeformat", format], TestContext.Current.CancellationToken);
 
             // Then nothing was even discovered, the exit code reports the usage error, and the
             // message names the option so the user is not left with a bare failure.
@@ -37,7 +37,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When the option is passed bare, which a parse error must also catch.
-            var result = await host.RunAsync(["--simple", "--datetimeformat"]);
+            var result = await host.RunAsync(["--simple", "--datetimeformat"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Empty(serviceCalls);
@@ -52,7 +52,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, _) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);

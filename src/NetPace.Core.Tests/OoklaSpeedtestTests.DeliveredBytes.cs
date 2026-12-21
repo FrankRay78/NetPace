@@ -94,7 +94,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(DownloadOf([100]), mockHttp.ToHttpClient());
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer);
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, TestContext.Current.CancellationToken);
 
             // Then the bytes that arrived before the close are what the figure is built from, and
             // the request that delivered them still counts as failed.
@@ -119,7 +119,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            await speedtest.GetDownloadSpeedAsync(TestServer, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
+            await speedtest.GetDownloadSpeedAsync(TestServer, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
 
             // Then the request's own record says what it delivered, not nothing.
             var record = diagnostics.Single(d => d.Kind == RequestKind.Transfer);
@@ -153,7 +153,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, new HttpClient(handler, disposeHandler: false));
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(TestServer);
+            var result = await speedtest.GetUploadSpeedAsync(TestServer, TestContext.Current.CancellationToken);
 
             // Then what was sent before the close is what the figure is built from, and the request
             // that sent it still counts as failed.
@@ -186,7 +186,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, new HttpClient(handler, disposeHandler: false));
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(TestServer);
+            var result = await speedtest.GetUploadSpeedAsync(TestServer, TestContext.Current.CancellationToken);
 
             // Then the figure is built from what was sent, not from the length the upload asked
             // for: crediting the unsent rest would be the over-count the measurement exists to
@@ -207,7 +207,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = TwoDownloadsAgainstTheBudget(mockHttp);
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer);
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, TestContext.Current.CancellationToken);
 
             // Then the in-flight request's bytes are in the figure, while the counts are untouched:
             // the request that filled the budget succeeded, and the one dropped behind it is
@@ -227,7 +227,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            await speedtest.GetDownloadSpeedAsync(TestServer, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
+            await speedtest.GetDownloadSpeedAsync(TestServer, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
 
             // Then the dropped request's own record says what it delivered. This is what lets a
             // diagnostics log reconcile: the summary adds up every record's bytes whatever its
@@ -254,7 +254,7 @@ public sealed partial class OoklaSpeedtestTests
             var progressReports = new List<SpeedTestProgress>();
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(progressReports.Add));
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(progressReports.Add), TestContext.Current.CancellationToken);
 
             // Then the figure was reported while the one request was still arriving, rather than
             // standing still until it finished - which on a slow link is the whole transfer.
@@ -285,7 +285,7 @@ public sealed partial class OoklaSpeedtestTests
             var progressReports = new List<SpeedTestProgress>();
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(progressReports.Add));
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(progressReports.Add), TestContext.Current.CancellationToken);
 
             // Then the consumer was not reported to once per chunk.
             progressReports.Count.ShouldBeLessThan(chunks / 10);
@@ -332,7 +332,7 @@ public sealed partial class OoklaSpeedtestTests
             });
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer, progress);
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, progress, TestContext.Current.CancellationToken);
 
             // Then the last figure a consumer was shown counts the late bytes too, and is the one
             // the result reports: a figure that stopped short of them would be contradicted the
@@ -365,7 +365,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(TestServer, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
+            var result = await speedtest.GetUploadSpeedAsync(TestServer, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
 
             // Then what the in-flight upload had sent is in the figure and on its own record, and
             // nothing more: it stopped when the budget was reached rather than writing on. The

@@ -20,7 +20,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When the retired option is passed, with a value that used to be accepted.
-            var result = await host.RunAsync(["--csv", "--csv-delimiter", delimiter]);
+            var result = await host.RunAsync(["--csv", "--csv-delimiter", delimiter], TestContext.Current.CancellationToken);
 
             // Then nothing was even discovered, the exit code reports the usage error, and the
             // message names the option so the user is not left with a bare failure.
@@ -36,7 +36,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When the option is passed bare, which a parse error must also catch.
-            var result = await host.RunAsync(["--csv", "--csv-delimiter"]);
+            var result = await host.RunAsync(["--csv", "--csv-delimiter"], TestContext.Current.CancellationToken);
 
             // Then nothing was measured, and the snapshot carries what the user is told. This is the
             // suite's only snapshot of an unrecognised option, so it is what pins that rendering.
@@ -52,7 +52,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, _) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);

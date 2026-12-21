@@ -39,13 +39,13 @@ public sealed partial class NetPaceConsoleTests
             using var file = new TempDiagnosticsFile();
 
             // When both run.
-            var toStream = await HostWith().RunAsync(["--diagnostics"]);
-            var toFile = await HostWith().RunAsync(["--diagnostics-file", file.FilePath]);
+            var toStream = await HostWith().RunAsync(["--diagnostics"], TestContext.Current.CancellationToken);
+            var toFile = await HostWith().RunAsync(["--diagnostics-file", file.FilePath], TestContext.Current.CancellationToken);
 
             // Then the file holds the records the error stream would have carried, and the error
             // stream carried none of them. Asserted non-empty first, because two empty record sets
             // would compare equal and this is the only test that this file holds the records.
-            var records = WithoutInvocation(await System.IO.File.ReadAllTextAsync(file.FilePath));
+            var records = WithoutInvocation(await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken));
             Assert.NotEmpty(records);
             Assert.Equal(WithoutInvocation(toStream.DiagnosticOutput), records);
             Assert.Equal(string.Empty, toFile.DiagnosticOutput);
@@ -60,8 +60,8 @@ public sealed partial class NetPaceConsoleTests
             using var file = new TempDiagnosticsFile();
 
             // When both run.
-            var without = await HostWith().RunAsync(Invocation(outputFormat));
-            var withFile = await HostWith().RunAsync(Invocation(outputFormat, "--diagnostics-file", file.FilePath));
+            var without = await HostWith().RunAsync(Invocation(outputFormat), TestContext.Current.CancellationToken);
+            var withFile = await HostWith().RunAsync(Invocation(outputFormat, "--diagnostics-file", file.FilePath), TestContext.Current.CancellationToken);
 
             // Then the result is untouched in this format, and no record reached the error
             // stream - a script reading either stream cannot tell the difference.
@@ -69,7 +69,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal(without.ExitCode, withFile.ExitCode);
             Assert.Equal(string.Empty, withFile.DiagnosticOutput);
             Assert.DoesNotContain("event=", withFile.ErrorOutput, StringComparison.Ordinal);
-            Assert.Contains("event=run.start", await System.IO.File.ReadAllTextAsync(file.FilePath), StringComparison.Ordinal);
+            Assert.Contains("event=run.start", await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
         }
 
         [Fact]
@@ -80,15 +80,15 @@ public sealed partial class NetPaceConsoleTests
             using var withSwitch = new TempDiagnosticsFile();
 
             // When both run.
-            var fileOnly = await HostWith().RunAsync(["--diagnostics-file", alone.FilePath]);
-            var bothSwitches = await HostWith().RunAsync(["--diagnostics", "--diagnostics-file", withSwitch.FilePath]);
+            var fileOnly = await HostWith().RunAsync(["--diagnostics-file", alone.FilePath], TestContext.Current.CancellationToken);
+            var bothSwitches = await HostWith().RunAsync(["--diagnostics", "--diagnostics-file", withSwitch.FilePath], TestContext.Current.CancellationToken);
 
             // Then the file was written either way, and the extra switch added nothing to it
             // and sent nothing to the error stream. Asserted non-empty first, because two empty
             // record sets would compare equal and leave the switch's having done nothing unproven.
-            var records = WithoutInvocation(await System.IO.File.ReadAllTextAsync(alone.FilePath));
+            var records = WithoutInvocation(await System.IO.File.ReadAllTextAsync(alone.FilePath, TestContext.Current.CancellationToken));
             Assert.NotEmpty(records);
-            Assert.Equal(records, WithoutInvocation(await System.IO.File.ReadAllTextAsync(withSwitch.FilePath)));
+            Assert.Equal(records, WithoutInvocation(await System.IO.File.ReadAllTextAsync(withSwitch.FilePath, TestContext.Current.CancellationToken)));
             Assert.Equal(string.Empty, fileOnly.DiagnosticOutput);
             Assert.Equal(string.Empty, bothSwitches.DiagnosticOutput);
         }
@@ -107,13 +107,13 @@ public sealed partial class NetPaceConsoleTests
             // Its last line is unfinished, as a killed run leaves it, which is the one state append
             // mode answers with a leading line break: replacing the file must not borrow it.
             using var file = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun, TestContext.Current.CancellationToken);
 
             // When a run directs its diagnostics at it.
-            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, .. fileMode]);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, .. fileMode], TestContext.Current.CancellationToken);
 
             // Then only this run's records are in it, the first of them on the first line.
-            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.DoesNotContain("earlier run", written, StringComparison.Ordinal);
             Assert.StartsWith("ts=", written, StringComparison.Ordinal);
             Assert.Contains("event=run.start", written, StringComparison.Ordinal);
@@ -127,14 +127,14 @@ public sealed partial class NetPaceConsoleTests
             // Given a file that already holds an earlier run's records.
             using var file = new TempDiagnosticsFile();
             var earlier = EarlierRun + Environment.NewLine;
-            await System.IO.File.WriteAllTextAsync(file.FilePath, earlier);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, earlier, TestContext.Current.CancellationToken);
 
             // When a run directs its diagnostics at it in append mode.
-            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then the earlier records are there as they were, and this run's follow them - which
             // is what lets the two runs be told apart in one file.
-            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.StartsWith(earlier, written, StringComparison.Ordinal);
             // The first record follows immediately, with no blank line between the runs: a file
             // already ending on a line ending needs no separating one.
@@ -149,14 +149,14 @@ public sealed partial class NetPaceConsoleTests
             // Given a file whose last line was never finished, as a run killed part way through
             // leaves it.
             using var file = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun, TestContext.Current.CancellationToken);
 
             // When a run appends to it.
-            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then the unfinished line is still a line of its own, so no reader sees the first new
             // record joined onto the end of it.
-            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.Equal(EarlierRun, lines[0]);
             // Exactly one line break was added, so the records start on the very next line.
             Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
@@ -173,11 +173,11 @@ public sealed partial class NetPaceConsoleTests
             Assert.False(System.IO.File.Exists(file.FilePath));
 
             // When a run directs its diagnostics at it in this mode.
-            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode], TestContext.Current.CancellationToken);
 
             // Then the file is there holding this run's records.
             Assert.Equal(0, result.ExitCode);
-            Assert.Contains("event=run.start", await System.IO.File.ReadAllTextAsync(file.FilePath), StringComparison.Ordinal);
+            Assert.Contains("event=run.start", await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
         }
 
         [Theory]
@@ -188,15 +188,15 @@ public sealed partial class NetPaceConsoleTests
             // Given a file that is there and holds nothing, as an overwrite-mode run killed before
             // its first record reaches the disk leaves it.
             using var file = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(file.FilePath, string.Empty);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, string.Empty, TestContext.Current.CancellationToken);
 
             // When a run directs its diagnostics at it in this mode.
-            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", mode], TestContext.Current.CancellationToken);
 
             // Then the records are there, the first of them on the first line: an empty file has
             // nothing for them to be separated from.
             Assert.Equal(0, result.ExitCode);
-            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
             Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
         }
@@ -207,16 +207,16 @@ public sealed partial class NetPaceConsoleTests
             // Given a link to a file that is there and holds nothing.
             using var target = new TempDiagnosticsFile();
             using var link = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(target.FilePath, string.Empty);
+            await System.IO.File.WriteAllTextAsync(target.FilePath, string.Empty, TestContext.Current.CancellationToken);
             System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
 
             // When a run appends its diagnostics through the link.
-            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then the file the link names starts with the first record, as an empty file named
             // directly does: the link is not mistaken for content.
             Assert.Equal(0, result.ExitCode);
-            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath, TestContext.Current.CancellationToken);
             Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
             Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
         }
@@ -230,11 +230,11 @@ public sealed partial class NetPaceConsoleTests
             System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
 
             // When a run appends its diagnostics through the link.
-            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then a fresh file starts with the first record, with no blank line before it.
             Assert.Equal(0, result.ExitCode);
-            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath, TestContext.Current.CancellationToken);
             Assert.StartsWith("ts=", lines[0], StringComparison.Ordinal);
             Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
         }
@@ -245,16 +245,16 @@ public sealed partial class NetPaceConsoleTests
             // Given a link to a file whose last line was never finished.
             using var target = new TempDiagnosticsFile();
             using var link = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(target.FilePath, EarlierRun);
+            await System.IO.File.WriteAllTextAsync(target.FilePath, EarlierRun, TestContext.Current.CancellationToken);
             System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
 
             // When a run appends its diagnostics through the link.
-            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", link.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then the unfinished line keeps a line of its own, as it does when the file is named
             // directly.
             Assert.Equal(0, result.ExitCode);
-            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath);
+            var lines = await System.IO.File.ReadAllLinesAsync(target.FilePath, TestContext.Current.CancellationToken);
             Assert.Equal(EarlierRun, lines[0]);
             Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
         }
@@ -267,14 +267,14 @@ public sealed partial class NetPaceConsoleTests
 
             // When two separate runs both append their diagnostics to it, as a scheduled task
             // starting NetPace afresh each time does.
-            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
-            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
+            await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then the file holds both runs, each still opening with its own run.start record so
             // the two can be told apart, and no run left a blank line behind it.
-            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.Equal(2, Occurrences(written, "event=run.start"));
-            Assert.DoesNotContain(await System.IO.File.ReadAllLinesAsync(file.FilePath), string.IsNullOrEmpty);
+            Assert.DoesNotContain(await System.IO.File.ReadAllLinesAsync(file.FilePath, TestContext.Current.CancellationToken), string.IsNullOrEmpty);
         }
 
         [Fact]
@@ -287,11 +287,11 @@ public sealed partial class NetPaceConsoleTests
             // permission model, so this fails loudly rather than skipping on Windows
             // (CONVENTIONS.md, Testing: no skipped tests).
             using var file = new TempDiagnosticsFile();
-            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun);
+            await System.IO.File.WriteAllTextAsync(file.FilePath, EarlierRun, TestContext.Current.CancellationToken);
             System.IO.File.SetUnixFileMode(file.FilePath, UnixFileMode.UserWrite);
 
             // When a run appends to it.
-            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", file.FilePath, "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then the run goes ahead and the records are there, on their own line - append is no
             // stricter about permissions than the overwrite mode that would have destroyed the
@@ -299,7 +299,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal(0, result.ExitCode);
 
             System.IO.File.SetUnixFileMode(file.FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath);
+            var lines = await System.IO.File.ReadAllLinesAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.Equal(EarlierRun, lines[0]);
             Assert.StartsWith("ts=", lines[1], StringComparison.Ordinal);
             Assert.Contains(lines, line => line.Contains("event=run.start", StringComparison.Ordinal));
@@ -315,8 +315,8 @@ public sealed partial class NetPaceConsoleTests
             using var diagnostics = new TempDiagnosticsFile();
             using var results = new TempDiagnosticsFile();
             var earlier = EarlierRun + Environment.NewLine;
-            await System.IO.File.WriteAllTextAsync(diagnostics.FilePath, earlier);
-            await System.IO.File.WriteAllTextAsync(results.FilePath, earlier);
+            await System.IO.File.WriteAllTextAsync(diagnostics.FilePath, earlier, TestContext.Current.CancellationToken);
+            await System.IO.File.WriteAllTextAsync(results.FilePath, earlier, TestContext.Current.CancellationToken);
 
             // When the run writes to both.
             var result = await HostWith().RunAsync([
@@ -324,12 +324,12 @@ public sealed partial class NetPaceConsoleTests
                 "--file", results.FilePath,
                 "--file-mode", "overwrite",
                 "--diagnostics-file", diagnostics.FilePath,
-                "--diagnostics-file-mode", "append"]);
+                "--diagnostics-file-mode", "append"], TestContext.Current.CancellationToken);
 
             // Then each file did what its own mode asked for.
             Assert.Equal(0, result.ExitCode);
-            Assert.DoesNotContain("earlier run", await System.IO.File.ReadAllTextAsync(results.FilePath), StringComparison.Ordinal);
-            Assert.StartsWith(earlier, await System.IO.File.ReadAllTextAsync(diagnostics.FilePath), StringComparison.Ordinal);
+            Assert.DoesNotContain("earlier run", await System.IO.File.ReadAllTextAsync(results.FilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+            Assert.StartsWith(earlier, await System.IO.File.ReadAllTextAsync(diagnostics.FilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
         }
 
         [Theory]
@@ -339,8 +339,8 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given the mode named on its own, as --file-mode may be named without --file.
             // When that run and a run with no diagnostics options at all both go ahead.
-            var without = await HostWith().RunAsync(["--simple"]);
-            var withMode = await HostWith().RunAsync(["--simple", "--diagnostics-file-mode", mode]);
+            var without = await HostWith().RunAsync(["--simple"], TestContext.Current.CancellationToken);
+            var withMode = await HostWith().RunAsync(["--simple", "--diagnostics-file-mode", mode], TestContext.Current.CancellationToken);
 
             // Then it turned nothing on: the result and the exit code are unchanged, and no record
             // reached the error stream either.
@@ -361,7 +361,7 @@ public sealed partial class NetPaceConsoleTests
             using var file = new TempDiagnosticsFile();
 
             // When the run is asked for.
-            var result = await HostWith().RunAsync(["--simple", "--diagnostics-file", file.FilePath, "--diagnostics-file-mode", value]);
+            var result = await HostWith().RunAsync(["--simple", "--diagnostics-file", file.FilePath, "--diagnostics-file-mode", value], TestContext.Current.CancellationToken);
 
             // Then it is refused as a usage error before any test ran, naming the option and the
             // values it does take, and nothing was measured or written.
@@ -389,15 +389,14 @@ public sealed partial class NetPaceConsoleTests
             services.AddSingleton<IWaiter, NoDelayStub>();
 
             // When it runs with its diagnostics going to a file.
-            var result = await new CommandLineTestHost(services).RunAsync(
-                ["--server-url", "http://unreachable.example/upload.php", "--diagnostics-file", file.FilePath]);
+            var result = await new CommandLineTestHost(services).RunAsync(["--server-url", "http://unreachable.example/upload.php", "--diagnostics-file", file.FilePath], TestContext.Current.CancellationToken);
 
             // Then the error is still on the error stream, where the user sees it, and the records
             // are in the file - the tail as well as the head, so the records written after the
             // failed test, up to run.end, reached it too.
             Assert.Contains("No such host is known.", result.ErrorOutput, StringComparison.Ordinal);
 
-            var written = await System.IO.File.ReadAllTextAsync(file.FilePath);
+            var written = await System.IO.File.ReadAllTextAsync(file.FilePath, TestContext.Current.CancellationToken);
             Assert.Contains("event=run.start", written, StringComparison.Ordinal);
             Assert.Contains($"event=run.end exit={result.ExitCode}", written, StringComparison.Ordinal);
         }
@@ -413,7 +412,7 @@ public sealed partial class NetPaceConsoleTests
             var reason = Assert.ThrowsAny<IOException>(() => System.IO.File.Create(path)).Message;
 
             // When the run is asked for.
-            var result = await HostWith().RunAsync(["--diagnostics-file", path]);
+            var result = await HostWith().RunAsync(["--diagnostics-file", path], TestContext.Current.CancellationToken);
 
             // Then it fails before measuring anything, saying that the diagnostics file is what it
             // could not write, which path that was and why - a run may name two files, so the
@@ -432,7 +431,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given --diagnostics-file given a value that names no path.
             // When the run is asked for.
-            var result = await HostWith().RunAsync(["--simple", "--diagnostics-file", blank]);
+            var result = await HostWith().RunAsync(["--simple", "--diagnostics-file", blank], TestContext.Current.CancellationToken);
 
             // Then it is refused naming the option, rather than exiting zero having written no
             // records and said nothing - the user asked for a file and would find none.
@@ -453,13 +452,13 @@ public sealed partial class NetPaceConsoleTests
             services.AddSingleton<IDiagnosticFileOpener>(new UnwritableFileOpener());
 
             // When the run goes ahead.
-            var result = await HostWith(services).RunAsync(["--simple", "--count", "3", "--diagnostics-file", file.FilePath, .. extra]);
+            var result = await HostWith(services).RunAsync(["--simple", "--count", "3", "--diagnostics-file", file.FilePath, .. extra], TestContext.Current.CancellationToken);
 
             // Then the user is warned once which path failed, even under --quiet, which leaves
             // diagnostics alone; as a notice rather than an error, because the run succeeded and a
             // script scanning the error stream for errors must not read it as failed. The result
             // and the exit code are what a run with no diagnostics at all would have produced.
-            var without = await HostWith().RunAsync(["--simple", "--count", "3", .. extra]);
+            var without = await HostWith().RunAsync(["--simple", "--count", "3", .. extra], TestContext.Current.CancellationToken);
             Assert.Equal(1, Occurrences(result.NoticeOutput, file.FilePath));
             Assert.Equal(string.Empty, result.ErrorOutput);
             Assert.Equal(without.Output, result.Output);

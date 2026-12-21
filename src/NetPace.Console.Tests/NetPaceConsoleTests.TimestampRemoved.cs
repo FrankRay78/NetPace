@@ -20,7 +20,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When the removed switch is passed
-            var result = await host.RunAsync([option]);
+            var result = await host.RunAsync([option], TestContext.Current.CancellationToken);
 
             // Then nothing was measured, the exit code reports the usage error, and the message is
             // the parser's own unrecognised-option one: nothing names the switch as removed or says
@@ -38,7 +38,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, _) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -52,7 +52,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetInteractiveCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the stub clock's reading is nowhere in it.
             Assert.Equal(0, result.ExitCode);
@@ -67,7 +67,7 @@ public sealed partial class NetPaceConsoleTests
             // Given a run in a format a program reads
 
             // When
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync([formatSwitch]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync([formatSwitch], TestContext.Current.CancellationToken);
 
             // Then the instant is still there, offset and all: removing the switch took nothing
             // away from the formats that always carried the time.

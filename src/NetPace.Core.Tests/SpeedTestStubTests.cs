@@ -69,7 +69,7 @@ public sealed class SpeedTestStubTests
         var stub = new SpeedTestStub();
 
         // When
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(3, servers.Length);
@@ -85,8 +85,8 @@ public sealed class SpeedTestStubTests
         var stub = new SpeedTestStub();
 
         // When
-        var first = await stub.GetServersAsync();
-        var second = await stub.GetServersAsync();
+        var first = await stub.GetServersAsync(TestContext.Current.CancellationToken);
+        var second = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then a consumer can measure the same server twice and compare the two runs.
         Assert.Equal(first.Select(server => server.Url), second.Select(server => server.Url));
@@ -99,7 +99,7 @@ public sealed class SpeedTestStubTests
         // Given
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var results = new List<LatencyTestResult>();
@@ -122,7 +122,7 @@ public sealed class SpeedTestStubTests
         // Given
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var results = new List<LatencyTestResult>();
@@ -145,14 +145,14 @@ public sealed class SpeedTestStubTests
         // Given
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var result = await screen(stub, servers, new NullProgress<SpeedTestProgress>());
 
         // Then screening reports the same jitter the winner reports when measured, so a consumer is
         // not shown two different figures for one run.
-        var measured = await stub.GetServerLatencyAsync(result.Server);
+        var measured = await stub.GetServerLatencyAsync(result.Server, TestContext.Current.CancellationToken);
         Assert.Equal(measured.JitterMilliseconds, result.JitterMilliseconds);
         Assert.Equal(10, result.JitterMilliseconds);
     }
@@ -230,7 +230,7 @@ public sealed class SpeedTestStubTests
         // Given
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var result = await screen(stub, [servers[2], servers[1]], new NullProgress<SpeedTestProgress>());
@@ -248,7 +248,7 @@ public sealed class SpeedTestStubTests
         // Given a caller that screens one candidate, as a caller naming its own server does.
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var result = await screen(stub, [servers[2]], new NullProgress<SpeedTestProgress>());
@@ -265,7 +265,7 @@ public sealed class SpeedTestStubTests
         // Given
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var result = await measure(stub, servers[1], new NullProgress<SpeedTestProgress>());
@@ -284,7 +284,7 @@ public sealed class SpeedTestStubTests
         // Given
         Assert.NotNull(overload);
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var result = await measure(stub, servers[1], new NullProgress<SpeedTestProgress>());
@@ -335,11 +335,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reported = new List<int>();
 
         // When
-        await stub.GetServerLatencyAsync(servers[0], new SynchronousProgress<LatencyTestProgress>(progress => reported.Add(progress.PercentageComplete)));
+        await stub.GetServerLatencyAsync(servers[0], new SynchronousProgress<LatencyTestProgress>(progress => reported.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then a consumer watching the probe sees it finish.
         Assert.Equal([25, 50, 75, 100], reported);
@@ -350,11 +350,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reported = new List<int>();
 
         // When
-        await stub.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => reported.Add(progress.PercentageComplete)));
+        await stub.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => reported.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal([33, 66, 100], reported);
@@ -365,11 +365,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reported = new List<SpeedTestProgress>();
 
         // When
-        var result = await stub.GetDownloadSpeedAsync(servers[0], new SynchronousProgress<SpeedTestProgress>(reported.Add));
+        var result = await stub.GetDownloadSpeedAsync(servers[0], new SynchronousProgress<SpeedTestProgress>(reported.Add), TestContext.Current.CancellationToken);
 
         // Then the reports are the climb every stubbed measurement shares, towards this result.
         Assert.Equal(SpeedTestProgressClimb.Towards(result), reported);
@@ -380,11 +380,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reported = new List<SpeedTestProgress>();
 
         // When
-        var result = await stub.GetUploadSpeedAsync(servers[0], new SynchronousProgress<SpeedTestProgress>(reported.Add));
+        var result = await stub.GetUploadSpeedAsync(servers[0], new SynchronousProgress<SpeedTestProgress>(reported.Add), TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(SpeedTestProgressClimb.Towards(result), reported);
@@ -395,15 +395,15 @@ public sealed class SpeedTestStubTests
     {
         // Given the stub fabricates aggregate results rather than issuing requests.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var diagnostics = new List<RequestDiagnostic>();
 
         // When
-        await stub.GetServerLatencyAsync(servers[0], null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
-        await stub.GetServerLatencyAsync("http://test1.com", null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
-        await stub.GetFastestServerByLatencyAsync(servers, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
-        await stub.GetDownloadSpeedAsync(servers[0], null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
-        await stub.GetUploadSpeedAsync(servers[0], null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
+        await stub.GetServerLatencyAsync(servers[0], null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
+        await stub.GetServerLatencyAsync("http://test1.com", null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
+        await stub.GetFastestServerByLatencyAsync(servers, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
+        await stub.GetDownloadSpeedAsync(servers[0], null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
+        await stub.GetUploadSpeedAsync(servers[0], null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
 
         // Then
         Assert.Empty(diagnostics);
@@ -414,14 +414,14 @@ public sealed class SpeedTestStubTests
     {
         // Given a caller that wants the result and watches neither progress nor requests.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
-        var latency = await stub.GetServerLatencyAsync(servers[0], null, null);
-        var byUrl = await stub.GetServerLatencyAsync("http://test1.com", null, null);
-        var screened = await stub.GetFastestServerByLatencyAsync(servers, null, null);
-        var download = await stub.GetDownloadSpeedAsync(servers[0], null, null);
-        var upload = await stub.GetUploadSpeedAsync(servers[0], null, null);
+        var latency = await stub.GetServerLatencyAsync(servers[0], null, null, TestContext.Current.CancellationToken);
+        var byUrl = await stub.GetServerLatencyAsync("http://test1.com", null, null, TestContext.Current.CancellationToken);
+        var screened = await stub.GetFastestServerByLatencyAsync(servers, null, null, TestContext.Current.CancellationToken);
+        var download = await stub.GetDownloadSpeedAsync(servers[0], null, null, TestContext.Current.CancellationToken);
+        var upload = await stub.GetUploadSpeedAsync(servers[0], null, null, TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(100, latency.LatencyMilliseconds);
@@ -436,11 +436,11 @@ public sealed class SpeedTestStubTests
     {
         // Given a stub that pauses before each of its four latency reports.
         var stub = new SpeedTestStub(DelayMilliseconds);
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var stopwatch = Stopwatch.StartNew();
-        await stub.GetServerLatencyAsync(servers[0], new NullProgress<LatencyTestProgress>());
+        await stub.GetServerLatencyAsync(servers[0], new NullProgress<LatencyTestProgress>(), TestContext.Current.CancellationToken);
         stopwatch.Stop();
 
         // Then a consumer can watch a stubbed probe unfold rather than complete instantly.
@@ -453,11 +453,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub(DelayMilliseconds);
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var stopwatch = Stopwatch.StartNew();
-        await stub.GetDownloadSpeedAsync(servers[0], new NullProgress<SpeedTestProgress>());
+        await stub.GetDownloadSpeedAsync(servers[0], new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken);
         stopwatch.Stop();
 
         // Then
@@ -470,11 +470,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub(DelayMilliseconds);
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var stopwatch = Stopwatch.StartNew();
-        await stub.GetUploadSpeedAsync(servers[0], new NullProgress<SpeedTestProgress>());
+        await stub.GetUploadSpeedAsync(servers[0], new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken);
         stopwatch.Stop();
 
         // Then
@@ -487,11 +487,11 @@ public sealed class SpeedTestStubTests
     {
         // Given
         var stub = new SpeedTestStub(DelayMilliseconds);
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var stopwatch = Stopwatch.StartNew();
-        await stub.GetFastestServerByLatencyAsync(servers, new NullProgress<SpeedTestProgress>());
+        await stub.GetFastestServerByLatencyAsync(servers, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken);
         stopwatch.Stop();
 
         // Then
@@ -504,11 +504,11 @@ public sealed class SpeedTestStubTests
     {
         // Given the parameterless stub, which a consumer uses when it wants results at once.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var stopwatch = Stopwatch.StartNew();
-        await stub.GetServerLatencyAsync(servers[0]);
+        await stub.GetServerLatencyAsync(servers[0], TestContext.Current.CancellationToken);
         stopwatch.Stop();
 
         // Then the probe does not pause, so a consumer's suite is not slowed by a stub it asked
@@ -522,18 +522,18 @@ public sealed class SpeedTestStubTests
         // Given a stub reached through the three-argument overloads, which a consumer uses when it
         // wants diagnostics alongside progress.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var latencyReports = new List<int>();
         var speedReports = new List<int>();
         var latencyProgress = new SynchronousProgress<LatencyTestProgress>(progress => latencyReports.Add(progress.PercentageComplete));
         var speedProgress = new SynchronousProgress<SpeedTestProgress>(progress => speedReports.Add(progress.PercentageComplete));
 
         // When
-        await stub.GetServerLatencyAsync(servers[0], latencyProgress, null);
-        await stub.GetServerLatencyAsync(servers[0].Url, latencyProgress, null);
-        await stub.GetFastestServerByLatencyAsync(servers, speedProgress, null);
-        await stub.GetDownloadSpeedAsync(servers[0], speedProgress, null);
-        await stub.GetUploadSpeedAsync(servers[0], speedProgress, null);
+        await stub.GetServerLatencyAsync(servers[0], latencyProgress, null, TestContext.Current.CancellationToken);
+        await stub.GetServerLatencyAsync(servers[0].Url, latencyProgress, null, TestContext.Current.CancellationToken);
+        await stub.GetFastestServerByLatencyAsync(servers, speedProgress, null, TestContext.Current.CancellationToken);
+        await stub.GetDownloadSpeedAsync(servers[0], speedProgress, null, TestContext.Current.CancellationToken);
+        await stub.GetUploadSpeedAsync(servers[0], speedProgress, null, TestContext.Current.CancellationToken);
 
         // Then asking for diagnostics does not cost a consumer the progress it also asked for.
         Assert.Equal([25, 50, 75, 100, 25, 50, 75, 100], latencyReports);
@@ -546,14 +546,14 @@ public sealed class SpeedTestStubTests
         // Given a consumer that passes null where a progress receiver goes, which the real
         // provider treats as no receiver at all.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
-        var latency = await stub.GetServerLatencyAsync(servers[0], (IProgress<LatencyTestProgress>?)null);
-        var byUrl = await stub.GetServerLatencyAsync("http://test1.com", (IProgress<LatencyTestProgress>?)null);
-        var screened = await stub.GetFastestServerByLatencyAsync(servers, (IProgress<SpeedTestProgress>?)null);
-        var download = await stub.GetDownloadSpeedAsync(servers[0], (IProgress<SpeedTestProgress>?)null);
-        var upload = await stub.GetUploadSpeedAsync(servers[0], (IProgress<SpeedTestProgress>?)null);
+        var latency = await stub.GetServerLatencyAsync(servers[0], (IProgress<LatencyTestProgress>?)null, TestContext.Current.CancellationToken);
+        var byUrl = await stub.GetServerLatencyAsync("http://test1.com", (IProgress<LatencyTestProgress>?)null, TestContext.Current.CancellationToken);
+        var screened = await stub.GetFastestServerByLatencyAsync(servers, (IProgress<SpeedTestProgress>?)null, TestContext.Current.CancellationToken);
+        var download = await stub.GetDownloadSpeedAsync(servers[0], (IProgress<SpeedTestProgress>?)null, TestContext.Current.CancellationToken);
+        var upload = await stub.GetUploadSpeedAsync(servers[0], (IProgress<SpeedTestProgress>?)null, TestContext.Current.CancellationToken);
 
         // Then the stub stands in for the provider here too, rather than failing where it would not.
         Assert.Equal(100, latency.LatencyMilliseconds);
@@ -570,11 +570,11 @@ public sealed class SpeedTestStubTests
 
         // Given the stub's three servers, whose numbers scale every figure it reports.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When a download and an upload run against server 3.
-        var download = await stub.GetDownloadSpeedAsync(servers[2]);
-        var upload = await stub.GetUploadSpeedAsync(servers[2]);
+        var download = await stub.GetDownloadSpeedAsync(servers[2], TestContext.Current.CancellationToken);
+        var upload = await stub.GetUploadSpeedAsync(servers[2], TestContext.Current.CancellationToken);
 
         // Then each result carries the under-load figures the stub documents - 150, 120, 200 and
         // 20 ms, times the server number - against the server that was measured.
@@ -594,11 +594,11 @@ public sealed class SpeedTestStubTests
     {
         // Given the stub's first server, whose number is one.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When its latency is measured and the same server is screened.
-        var measured = await stub.GetServerLatencyAsync(servers[0]);
-        var screened = await stub.GetFastestServerByLatencyAsync(servers);
+        var measured = await stub.GetServerLatencyAsync(servers[0], TestContext.Current.CancellationToken);
+        var screened = await stub.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken);
 
         // Then the lowest and highest sit a jitter either side of the average the stub documents.
         Assert.Equal(90, measured.MinimumLatencyMilliseconds);
@@ -614,11 +614,11 @@ public sealed class SpeedTestStubTests
 
         // Given the stub's second server, whose latency is 200 ms and jitter 20 ms.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reports = new List<LatencyTestProgress>();
 
         // When its latency is measured, collecting every progress report.
-        await stub.GetServerLatencyAsync(servers[1], new SynchronousProgress<LatencyTestProgress>(reports.Add));
+        await stub.GetServerLatencyAsync(servers[1], new SynchronousProgress<LatencyTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
         // Then the first report carries the latency and no jitter, unevenness needing a second
         // probe to compare, and every later one carries both.
@@ -636,11 +636,11 @@ public sealed class SpeedTestStubTests
     {
         // Given the stub's three servers.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reports = new List<SpeedTestProgress>();
 
         // When they are screened.
-        await stub.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(reports.Add));
+        await stub.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
         // Then no report claims a figure: the two describe the one server under test, and
         // screening is measuring several.
@@ -657,11 +657,11 @@ public sealed class SpeedTestStubTests
     {
         // Given the stub's first server.
         var stub = new SpeedTestStub();
-        var servers = await stub.GetServersAsync();
+        var servers = await stub.GetServersAsync(TestContext.Current.CancellationToken);
         var reports = new List<SpeedTestProgress>();
 
         // When a download runs against it.
-        var result = await stub.GetDownloadSpeedAsync(servers[0], new SynchronousProgress<SpeedTestProgress>(reports.Add));
+        var result = await stub.GetDownloadSpeedAsync(servers[0], new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
         // Then the figures the consumer watched end on the figures the result reports.
         Assert.NotNull(result.Latency);
@@ -678,7 +678,7 @@ public sealed class SpeedTestStubTests
         // When disposed, twice over
         tester.Dispose();
         tester.Dispose();
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then it holds nothing to release, so it answers as before
         Assert.NotEmpty(servers);

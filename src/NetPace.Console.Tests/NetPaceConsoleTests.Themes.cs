@@ -76,7 +76,7 @@ public sealed partial class NetPaceConsoleTests
             var host = SpeedTestHost(SpeedTestServices(FromEnvironment()));
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -110,7 +110,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(ServerListServices(FromEnvironment()));
 
             // When
-            var result = await host.RunAsync(["servers", "--fastest"]);
+            var result = await host.RunAsync(["servers", "--fastest"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -126,7 +126,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(SpeedTestServices(FromEnvironment()));
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -163,7 +163,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostFor(screen, SpeedTestServices(FromEnvironment(("NETPACE_THEME", theme))));
 
             // When
-            var result = await host.RunAsync(ArgumentsFor(screen));
+            var result = await host.RunAsync(ArgumentsFor(screen), TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -224,7 +224,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostFor(screen, SpeedTestServices(FromEnvironment(("NETPACE_THEME", "plain"))));
 
             // When
-            var result = await host.RunAsync(args);
+            var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -278,8 +278,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Halloween theme is listed among the valid themes
 
             // Given, When the help screen is drawn, and a run names no theme NetPace carries
-            var help = await StaticScreenHost(SpeedTestServices(FromEnvironment())).RunAsync(["--help"]);
-            var typo = await StaticScreenHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene")))).RunAsync([]);
+            var help = await StaticScreenHost(SpeedTestServices(FromEnvironment())).RunAsync(["--help"], TestContext.Current.CancellationToken);
+            var typo = await StaticScreenHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene")))).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then both places a user reads the theme names from offer this one.
             Assert.Equal(0, help.ExitCode);
@@ -315,7 +315,7 @@ public sealed partial class NetPaceConsoleTests
             var host = SpeedTestHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene"))));
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the run completes,
             Assert.Equal(0, result.ExitCode);
@@ -337,7 +337,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene"))));
 
             // When
-            var result = await host.RunAsync([format]);
+            var result = await host.RunAsync([format], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -357,7 +357,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene"))));
 
             // When
-            var result = await host.RunAsync([screen]);
+            var result = await host.RunAsync([screen], TestContext.Current.CancellationToken);
 
             // Then the typo is still reported, so it is heard whichever command the user ran.
             Assert.Equal(0, result.ExitCode);
@@ -378,7 +378,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene"))));
 
             // When
-            var result = await host.RunAsync([quiet]);
+            var result = await host.RunAsync([quiet], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -397,7 +397,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene"))));
 
             // When
-            var result = await host.RunAsync(args);
+            var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -413,7 +413,7 @@ public sealed partial class NetPaceConsoleTests
             var host = SpeedTestHost(SpeedTestServices(FromEnvironment(("NETPACE_THEME", "grene"), ("NO_COLOR", "1"))));
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the notice names the theme the run settled on rather than assuming the default,
             // so it does not send the user looking for colour that was never going to appear.
@@ -432,7 +432,7 @@ public sealed partial class NetPaceConsoleTests
             var host = SpeedTestHost(SpeedTestServices(themeProvider));
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -454,7 +454,7 @@ public sealed partial class NetPaceConsoleTests
             foreach (var theme in Theme.All)
             {
                 var host = StaticScreenHost(SpeedTestServices(Chosen(theme)));
-                var result = await host.RunAsync([format]);
+                var result = await host.RunAsync([format], TestContext.Current.CancellationToken);
                 Assert.Equal(0, result.ExitCode);
                 outputs.Add(result.Output);
             }
@@ -501,7 +501,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StaticScreenHost(SpeedTestServices(Chosen(ThemeRows.Named(name))));
 
             // When
-            var result = await host.RunAsync(["--csv", "--json"]);
+            var result = await host.RunAsync(["--csv", "--json"], TestContext.Current.CancellationToken);
 
             // Then the failure is marked by a word, so it survives being read with the colours
             // stripped out — which is what a reader who cannot tell them apart is doing.

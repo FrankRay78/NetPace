@@ -142,11 +142,11 @@ public sealed class SpeedTestMockTests
         var mock = Recording(handed);
 
         // When
-        await mock.GetServerLatencyAsync(Anywhere, latencyProgress);
-        await mock.GetServerLatencyAsync(NamedUrl, latencyProgress);
-        await mock.GetFastestServerByLatencyAsync([Anywhere], speedProgress);
-        await mock.GetDownloadSpeedAsync(Anywhere, speedProgress);
-        await mock.GetUploadSpeedAsync(Anywhere, speedProgress);
+        await mock.GetServerLatencyAsync(Anywhere, latencyProgress, TestContext.Current.CancellationToken);
+        await mock.GetServerLatencyAsync(NamedUrl, latencyProgress, TestContext.Current.CancellationToken);
+        await mock.GetFastestServerByLatencyAsync([Anywhere], speedProgress, TestContext.Current.CancellationToken);
+        await mock.GetDownloadSpeedAsync(Anywhere, speedProgress, TestContext.Current.CancellationToken);
+        await mock.GetUploadSpeedAsync(Anywhere, speedProgress, TestContext.Current.CancellationToken);
 
         // Then a consumer watching progress through the mock sees whatever its function reports.
         Assert.Equal([latencyProgress, latencyProgress, speedProgress, speedProgress, speedProgress], handed);
@@ -160,11 +160,11 @@ public sealed class SpeedTestMockTests
         var mock = Recording(handed);
 
         // When
-        await mock.GetServerLatencyAsync(Anywhere);
-        await mock.GetServerLatencyAsync(NamedUrl);
-        await mock.GetFastestServerByLatencyAsync([Anywhere]);
-        await mock.GetDownloadSpeedAsync(Anywhere);
-        await mock.GetUploadSpeedAsync(Anywhere);
+        await mock.GetServerLatencyAsync(Anywhere, TestContext.Current.CancellationToken);
+        await mock.GetServerLatencyAsync(NamedUrl, TestContext.Current.CancellationToken);
+        await mock.GetFastestServerByLatencyAsync([Anywhere], TestContext.Current.CancellationToken);
+        await mock.GetDownloadSpeedAsync(Anywhere, TestContext.Current.CancellationToken);
+        await mock.GetUploadSpeedAsync(Anywhere, TestContext.Current.CancellationToken);
 
         // Then a function can tell a caller that asked for no progress from one that did.
         Assert.All(handed, Assert.Null);
@@ -190,11 +190,11 @@ public sealed class SpeedTestMockTests
         };
 
         // When
-        await mock.GetServerLatencyAsync(Anywhere);
-        await mock.GetServerLatencyAsync(NamedUrl);
-        await mock.GetFastestServerByLatencyAsync(candidates);
-        await mock.GetDownloadSpeedAsync(Anywhere);
-        await mock.GetUploadSpeedAsync(Anywhere);
+        await mock.GetServerLatencyAsync(Anywhere, TestContext.Current.CancellationToken);
+        await mock.GetServerLatencyAsync(NamedUrl, TestContext.Current.CancellationToken);
+        await mock.GetFastestServerByLatencyAsync(candidates, TestContext.Current.CancellationToken);
+        await mock.GetDownloadSpeedAsync(Anywhere, TestContext.Current.CancellationToken);
+        await mock.GetUploadSpeedAsync(Anywhere, TestContext.Current.CancellationToken);
 
         // Then a function can answer differently per server, which is what makes the mock
         // configurable rather than fixed.
@@ -243,11 +243,11 @@ public sealed class SpeedTestMockTests
         var mock = Recording([]);
 
         // When
-        await mock.GetServerLatencyAsync(Anywhere, null, receiver);
-        await mock.GetServerLatencyAsync(NamedUrl, null, receiver);
-        await mock.GetFastestServerByLatencyAsync([Anywhere], null, receiver);
-        await mock.GetDownloadSpeedAsync(Anywhere, null, receiver);
-        await mock.GetUploadSpeedAsync(Anywhere, null, receiver);
+        await mock.GetServerLatencyAsync(Anywhere, null, receiver, TestContext.Current.CancellationToken);
+        await mock.GetServerLatencyAsync(NamedUrl, null, receiver, TestContext.Current.CancellationToken);
+        await mock.GetFastestServerByLatencyAsync([Anywhere], null, receiver, TestContext.Current.CancellationToken);
+        await mock.GetDownloadSpeedAsync(Anywhere, null, receiver, TestContext.Current.CancellationToken);
+        await mock.GetUploadSpeedAsync(Anywhere, null, receiver, TestContext.Current.CancellationToken);
 
         // Then
         Assert.Empty(diagnostics);
@@ -345,7 +345,7 @@ public sealed class SpeedTestMockTests
         };
 
         // When the download runs.
-        var result = await mock.GetDownloadSpeedAsync(server);
+        var result = await mock.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then the configured figures come back untouched: the mock invents nothing of its own.
         Assert.Same(loaded, result.Latency);
@@ -363,7 +363,7 @@ public sealed class SpeedTestMockTests
         // When disposed, twice over
         tester.Dispose();
         tester.Dispose();
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then it holds nothing to release, so it answers as before
         Assert.NotEmpty(servers);

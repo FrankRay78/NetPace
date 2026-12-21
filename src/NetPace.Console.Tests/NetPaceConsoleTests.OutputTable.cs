@@ -66,7 +66,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()));
 
             // When
-            var result = await host.RunAsync(["--server-url", "http://test1.com"]);
+            var result = await host.RunAsync(["--server-url", "http://test1.com"], TestContext.Current.CancellationToken);
 
             // Then the header carries the placeholder sponsor in square brackets above the URL,
             // and no "Choosing server" spinner appears for a choice that was never made - both of
@@ -120,7 +120,7 @@ public sealed partial class NetPaceConsoleTests
             services.AddSingleton<ILiveDisplayRefresh, LiveDisplayRefresh>();
 
             // When
-            var result = await TerminalHost(services).RunAsync([]);
+            var result = await TerminalHost(services).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the sponsor, the URL and the running Pinging row were already on screen before
             // the first probe went out, so a slow line names the server it is testing and shows
@@ -140,7 +140,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()));
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then idle latency and jitter sit on the Pinging row, each transfer's speed, latency
             // and jitter on its own row, and no result line follows the table.
@@ -159,7 +159,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -179,7 +179,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -197,7 +197,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -216,7 +216,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the row carries the speed those requests delivered rather than a zero, with the
             // failure count beside it saying the test did not succeed. Compare
@@ -237,7 +237,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()), CommandLineTestHost.NarrowTerminalWidth);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then every column is still drawn: both latency figures are on screen, so the table
             // wrapped itself to fit rather than dropping a figure the user asked for. A dropped
@@ -255,7 +255,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()));
 
             // When
-            var result = await host.RunAsync(["--no-latency"]);
+            var result = await host.RunAsync(["--no-latency"], TestContext.Current.CancellationToken);
 
             // Then nothing in the table names latency at all.
             Assert.Equal(0, result.ExitCode);
@@ -269,7 +269,7 @@ public sealed partial class NetPaceConsoleTests
             var (services, accessor) = BuildServicesWithSettingsAccessor();
 
             // When
-            var result = await new CommandLineTestHost(services).RunAsync(["--no-latency"]);
+            var result = await new CommandLineTestHost(services).RunAsync(["--no-latency"], TestContext.Current.CancellationToken);
 
             // Then no probe goes out while a transfer runs either: asking for no latency asks for
             // none anywhere, in whichever format the run reports.
@@ -286,7 +286,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()));
 
             // When
-            var result = await host.RunAsync([switchedOff]);
+            var result = await host.RunAsync([switchedOff], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -300,7 +300,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()));
 
             // When
-            var result = await host.RunAsync(["--no-download", "--no-upload"]);
+            var result = await host.RunAsync(["--no-download", "--no-upload"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -314,7 +314,7 @@ public sealed partial class NetPaceConsoleTests
             var host = TerminalHost(Services(new SpeedTestStub()));
 
             // When
-            var result = await host.RunAsync(["--count", "2"]);
+            var result = await host.RunAsync(["--count", "2"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -327,10 +327,10 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Output that cannot animate falls back to simple
 
             // Given default output going to a pipe or a redirect.
-            var defaultRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync([]);
+            var defaultRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync([], TestContext.Current.CancellationToken);
 
             // When the same run is asked for --simple instead.
-            var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"]);
+            var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then the two are the same output, down to the line: a destination that cannot redraw
             // gets the stable format rather than a table drawn with no cursor to move.
@@ -365,7 +365,7 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // When
-                var result = await TerminalHost(Services(new SpeedTestStub())).RunAsync(["--file", path]);
+                var result = await TerminalHost(Services(new SpeedTestStub())).RunAsync(["--file", path], TestContext.Current.CancellationToken);
 
                 // Then the terminal shows the table.
                 Assert.Equal(0, result.ExitCode);
@@ -373,8 +373,8 @@ public sealed partial class NetPaceConsoleTests
                 Assert.Contains("Downloading", result.Output);
 
                 // And the file holds what --simple writes, with no control code in it.
-                var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"]);
-                var written = await System.IO.File.ReadAllTextAsync(path);
+                var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"], TestContext.Current.CancellationToken);
+                var written = await System.IO.File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
 
                 Assert.Equal(Normalise(simpleRun.Output), Normalise(written));
                 Assert.DoesNotContain('\u001b', written);
@@ -406,7 +406,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the server and URL are still on screen and the Pinging row shows the failure.
             // The error itself is on the error stream, so the table is the whole of what a person
@@ -436,7 +436,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then every row is marked as failed rather than left spinning, as for any other
             // failure: a timeout is the server not answering, not the user stopping the run.
@@ -454,7 +454,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await TerminalHost(Services(service)).RunAsync([]);
+            var result = await TerminalHost(Services(service)).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then no row is left carrying a spinner: the last frame on screen is drawn after the
             // run has ended, so a row still marked as measuring would say a measurement is in
@@ -541,7 +541,7 @@ public sealed partial class NetPaceConsoleTests
             var host = new CommandLineTestHost(services, CommandLineTestHost.InteractiveTerminalWidth, interactive: true, recordColour: true);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then nothing is styled, and the failure can still be read from the symbol and the
             // count rather than from a colour.

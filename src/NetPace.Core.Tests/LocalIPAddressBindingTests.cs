@@ -39,11 +39,11 @@ public sealed class LocalIPAddressBindingTests
         var speedtest = new OoklaSpeedtest(Ookla(localAddress) with { ServersUrl = server.ServersUrl });
 
         // When
-        var servers = await speedtest.GetServersAsync();
-        var fastest = await speedtest.GetFastestServerByLatencyAsync(servers);
-        await speedtest.GetServerLatencyAsync(fastest.Server);
-        var download = await speedtest.GetDownloadSpeedAsync(fastest.Server);
-        var upload = await speedtest.GetUploadSpeedAsync(fastest.Server);
+        var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
+        var fastest = await speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken);
+        await speedtest.GetServerLatencyAsync(fastest.Server, TestContext.Current.CancellationToken);
+        var download = await speedtest.GetDownloadSpeedAsync(fastest.Server, TestContext.Current.CancellationToken);
+        var upload = await speedtest.GetUploadSpeedAsync(fastest.Server, TestContext.Current.CancellationToken);
 
         // Then
         download.RequestsFailed.ShouldBe(0);
@@ -68,10 +68,10 @@ public sealed class LocalIPAddressBindingTests
         var target = new Server { Url = server.Url, Sponsor = Server.UnknownSponsor };
 
         // When
-        await speedtest.GetFastestServerByLatencyAsync([target]);
-        await speedtest.GetServerLatencyAsync(target);
-        var download = await speedtest.GetDownloadSpeedAsync(target);
-        var upload = await speedtest.GetUploadSpeedAsync(target);
+        await speedtest.GetFastestServerByLatencyAsync([target], TestContext.Current.CancellationToken);
+        await speedtest.GetServerLatencyAsync(target, TestContext.Current.CancellationToken);
+        var download = await speedtest.GetDownloadSpeedAsync(target, TestContext.Current.CancellationToken);
+        var upload = await speedtest.GetUploadSpeedAsync(target, TestContext.Current.CancellationToken);
 
         // Then
         download.RequestsFailed.ShouldBe(0);
@@ -103,7 +103,7 @@ public sealed class LocalIPAddressBindingTests
         var speedtest = new OoklaSpeedtest(Ookla(localAddress));
 
         // When
-        var failure = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server.OoklaUrl));
+        var failure = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server.OoklaUrl, TestContext.Current.CancellationToken));
 
         // Then nothing arrives from any other address. A host may also refuse to route this source
         // to a loopback server, as Windows is expected to; Linux does not.
@@ -130,11 +130,11 @@ public sealed class LocalIPAddressBindingTests
         var target = new Server { Url = server.OoklaUrl, Sponsor = Server.UnknownSponsor };
 
         // When
-        await Record.ExceptionAsync(() => speedtest.GetServersAsync());
-        await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([target]));
-        await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(target));
-        await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(target));
-        await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(target));
+        await Record.ExceptionAsync(() => speedtest.GetServersAsync(TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([target], TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(target, TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(target, TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(target, TestContext.Current.CancellationToken));
 
         // Then
         server.Requests.ShouldBeEmpty();
@@ -149,10 +149,10 @@ public sealed class LocalIPAddressBindingTests
         var target = new Server { Url = server.Url, Sponsor = Server.UnknownSponsor };
 
         // When
-        await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([target]));
-        await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(target));
-        await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(target));
-        await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(target));
+        await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([target], TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(target, TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(target, TestContext.Current.CancellationToken));
+        await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(target, TestContext.Current.CancellationToken));
 
         // Then
         server.Requests.ShouldBeEmpty();
@@ -196,7 +196,7 @@ public sealed class LocalIPAddressBindingTests
         var speedtest = new OoklaSpeedtest(Ookla(IPAddress.Loopback));
 
         // When
-        await speedtest.GetServerLatencyAsync($"http://localhost:{server.Port}/speedtest/upload.php");
+        await speedtest.GetServerLatencyAsync($"http://localhost:{server.Port}/speedtest/upload.php", TestContext.Current.CancellationToken);
 
         // Then
         server.Requests.ShouldNotBeEmpty();

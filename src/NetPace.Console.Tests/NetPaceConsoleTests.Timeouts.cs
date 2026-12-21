@@ -60,7 +60,7 @@ public sealed partial class NetPaceConsoleTests
             string[] args = formatFlag.Length == 0
                 ? ["--server-url", ServerUrl]
                 : ["--server-url", ServerUrl, formatFlag];
-            var result = await host.RunAsync(args);
+            var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
             // Then the whole of what each mode emits is the reviewed contract: a substring match
             // would pass wherever the line landed, and what this has to hold is that every mode
@@ -83,7 +83,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWhoseProbeTimesOut();
 
             // When
-            var result = await host.RunAsync(["--server-url", ServerUrl]);
+            var result = await host.RunAsync(["--server-url", ServerUrl], TestContext.Current.CancellationToken);
 
             // Then the composed line is what the user reads, with no cancellation wording beside it.
             Assert.Contains("did not respond in time", result.ErrorOutput);
@@ -102,7 +102,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWhoseProbeTimesOut();
 
             // When the test runs with --fail-on.
-            var result = await host.RunAsync(["--server-url", ServerUrl, "--fail-on", failOn]);
+            var result = await host.RunAsync(["--server-url", ServerUrl, "--fail-on", failOn], TestContext.Current.CancellationToken);
 
             // Then the failure is reported and the run exits 4.
             Assert.Contains("did not respond in time", result.ErrorOutput);
@@ -120,7 +120,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(new SpeedTestMock { GetServersAsyncFunc = _ => throw TimedOut() });
 
             // When run without --server, so discovery runs.
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Contains("did not respond in time", result.ErrorOutput);

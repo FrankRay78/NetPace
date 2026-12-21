@@ -17,7 +17,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--profile", "large", "--connections", "2"]);
+            var result = await host.RunAsync(["--profile", "large", "--connections", "2"], TestContext.Current.CancellationToken);
 
             // Then neither direction may run more than two transfers at once, while Large's
             // total-byte caps and per-request shape are untouched.
@@ -46,7 +46,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--connections", "1"]);
+            var result = await host.RunAsync(["--connections", "1"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -65,7 +65,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--connections", value]);
+            var result = await host.RunAsync(["--connections", value], TestContext.Current.CancellationToken);
 
             // Then both ends bind, so a range check written one off - rejecting its own boundary -
             // fails here rather than only when a user tries the end of the documented range.
@@ -83,7 +83,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--profile", "large", "--connections", "2", "--download-size", "200", "--upload-size", "60"]);
+            var result = await host.RunAsync(["--profile", "large", "--connections", "2", "--download-size", "200", "--upload-size", "60"], TestContext.Current.CancellationToken);
 
             // Then the connection count and the user's own caps all survive together, so an override
             // that rebuilt the test settings instead of amending them would be caught.
@@ -105,7 +105,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--profile", "small"]);
+            var result = await host.RunAsync(["--profile", "small"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -133,7 +133,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--connections", value]);
+            var result = await host.RunAsync(["--connections", value], TestContext.Current.CancellationToken);
 
             // Then the run is refused up front and nothing is measured — the assertion below holds
             // standard output empty, so a result line appearing would fail, and the snapshot is the
@@ -159,7 +159,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--connections", "3", formatSwitch]);
+            var result = await host.RunAsync(["--connections", "3", formatSwitch], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -176,7 +176,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--connections", "3", "--count", "3", "--simple"]);
+            var result = await host.RunAsync(["--connections", "3", "--count", "3", "--simple"], TestContext.Current.CancellationToken);
 
             // Then the two options parse together and the count binds. The accessor holds the settings
             // built once for the whole invocation, so this does not observe the individual runs.

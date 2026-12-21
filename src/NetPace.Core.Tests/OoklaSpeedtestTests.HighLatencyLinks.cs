@@ -114,7 +114,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://satellite.com/", Sponsor = "SatelliteSponsor", Location = "Orbit" };
 
             // When the latency is measured.
-            var result = await speedtest.GetServerLatencyAsync(server).WaitAsync(SlowLinkHangGuard);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken);
 
             // Then the run has a latency for that server rather than a probe abandoned in flight,
             // and the figure is the round trip the link really has.
@@ -151,7 +151,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When a server is chosen under the shipped ceiling.
             var stopwatch = Stopwatch.StartNew();
-            var result = await speedtest.GetFastestServerByLatencyAsync(servers).WaitAsync(SlowLinkHangGuard);
+            var result = await speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken);
             stopwatch.Stop();
 
             // Then one of the slow candidates is chosen and carries its screening figure, instead of
@@ -178,7 +178,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When the latency is measured.
             var stopwatch = Stopwatch.StartNew();
-            var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server).WaitAsync(SlowLinkHangGuard));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken));
             stopwatch.Stop();
 
             // Then the measurement ends in a failure within the bound rather than waiting on a
@@ -211,7 +211,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When a server is chosen.
             var stopwatch = Stopwatch.StartNew();
-            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers).WaitAsync(SlowLinkHangGuard));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken));
             stopwatch.Stop();
 
             // Then the pass gives up within the bound and says no server could be reached.
@@ -244,7 +244,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When a server is chosen.
             var stopwatch = Stopwatch.StartNew();
-            var result = await speedtest.GetFastestServerByLatencyAsync(servers).WaitAsync(SlowLinkHangGuard);
+            var result = await speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken);
             stopwatch.Stop();
 
             // Then the candidate that answered is chosen, and the silent one did not cost the run
@@ -280,7 +280,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When a server is chosen.
             var stopwatch = Stopwatch.StartNew();
-            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers).WaitAsync(SlowLinkHangGuard));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken));
             stopwatch.Stop();
 
             // Then the pass gave up only once the ceiling was spent, and did not spend it twice.
@@ -314,7 +314,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When a server is chosen, with the shipped ceiling in force.
             var stopwatch = Stopwatch.StartNew();
-            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers).WaitAsync(SlowLinkHangGuard));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken).WaitAsync(SlowLinkHangGuard, TestContext.Current.CancellationToken));
             stopwatch.Stop();
 
             // Then the pass says no server could be reached, without spending even the first stage.

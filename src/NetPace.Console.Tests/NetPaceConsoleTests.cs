@@ -250,7 +250,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync([]);
+        var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -265,7 +265,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--unit-scale", "Mega"]);
+        var result = await host.RunAsync(["--unit-scale", "Mega"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -305,7 +305,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--count", $"{count}", "--minimal"]);
+        var result = await host.RunAsync(["--count", $"{count}", "--minimal"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -326,7 +326,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--count", $"{count}", "--delay", $"{delay}", "--minimal"]);
+        var result = await host.RunAsync(["--count", $"{count}", "--delay", $"{delay}", "--minimal"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(count - 1, waiter.CallCount);
@@ -345,7 +345,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--count", "3", "--unit-scale", "Mega", "--simple"]);
+        var result = await host.RunAsync(["--count", "3", "--unit-scale", "Mega", "--simple"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -364,7 +364,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--server-url", url]);
+        var result = await host.RunAsync(["--server-url", url], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -381,7 +381,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--server-url", "http://test1.com", "--no-latency"]);
+        var result = await host.RunAsync(["--server-url", "http://test1.com", "--no-latency"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -402,7 +402,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--csv", "--count", "3", "--unit-scale", "Mega", "--server-url", url]);
+        var result = await host.RunAsync(["--csv", "--count", "3", "--unit-scale", "Mega", "--server-url", url], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -423,7 +423,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--unit", unit, "--unit-system", unitSystem.ToString()]);
+        var result = await host.RunAsync(["--unit", unit, "--unit-system", unitSystem.ToString()], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -440,7 +440,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(simple ? ["--no-download", "--simple"] : ["--no-download"]);
+        var result = await host.RunAsync(simple ? ["--no-download", "--simple"] : ["--no-download"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -457,7 +457,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(simple ? ["--no-upload", "--simple"] : ["--no-upload"]);
+        var result = await host.RunAsync(simple ? ["--no-upload", "--simple"] : ["--no-upload"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -474,7 +474,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(simple ? ["--no-download", "--no-upload", "--simple"] : ["--no-download", "--no-upload"]);
+        var result = await host.RunAsync(simple ? ["--no-download", "--no-upload", "--simple"] : ["--no-download", "--no-upload"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -491,7 +491,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(simple ? ["--no-latency", "--simple"] : ["--no-latency"]);
+        var result = await host.RunAsync(simple ? ["--no-latency", "--simple"] : ["--no-latency"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
@@ -506,7 +506,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--no-latency", "--no-download", "--no-upload"]);
+        var result = await host.RunAsync(["--no-latency", "--no-download", "--no-upload"], TestContext.Current.CancellationToken);
 
         // Then the validation error is reported on the error stream, and nothing is written to
         // standard output.
@@ -594,7 +594,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--count", "ABC"]);
+        var result = await host.RunAsync(["--count", "ABC"], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(2, result.ExitCode);
@@ -618,7 +618,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(Array.Empty<string>());
+        var result = await host.RunAsync(Array.Empty<string>(), TestContext.Current.CancellationToken);
 
         // Then an unreachable discovery endpoint is a reported data outcome (exit 0), surfaced on
         // the error stream.
@@ -710,7 +710,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(Array.Empty<string>());
+        var result = await host.RunAsync(Array.Empty<string>(), TestContext.Current.CancellationToken);
 
         // Then the no-servers condition is reported on the error stream and exits 0.
         Assert.Equal(0, result.ExitCode);
@@ -741,7 +741,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(outputMode.Length == 0 ? [] : [outputMode]);
+        var result = await host.RunAsync(outputMode.Length == 0 ? [] : [outputMode], TestContext.Current.CancellationToken);
 
         // Then the condition is reported whichever mode the user asked for, and the exit code
         // reports that NetPace itself worked. The servers command now follows the same rule, and
@@ -766,7 +766,7 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync(["--no-latency"]);
+        var result = await host.RunAsync(["--no-latency"], TestContext.Current.CancellationToken);
 
         // Then the no-servers condition is reported on the error stream and exits 0.
         Assert.Equal(0, result.ExitCode);
@@ -790,11 +790,11 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync([help]);
+        var result = await host.RunAsync([help], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
-        await Verify(result.Output).DisableRequireUniquePrefix();
+        await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters();
     }
 
     [InlineData("-v")]
@@ -809,11 +809,11 @@ public sealed partial class NetPaceConsoleTests
         var host = GetCommandLineTestHost(services);
 
         // When
-        var result = await host.RunAsync([version]);
+        var result = await host.RunAsync([version], TestContext.Current.CancellationToken);
 
         // Then
         Assert.Equal(0, result.ExitCode);
-        await Verify(result.Output).DisableRequireUniquePrefix();
+        await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters();
     }
 
 }

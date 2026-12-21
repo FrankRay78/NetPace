@@ -394,7 +394,7 @@ public sealed partial class NetPaceConsoleTests
                 // run wrote before the fault.
                 using var reopened = new FileStream(testFile, System.IO.FileMode.Open, FileAccess.Read, FileShare.None);
                 using var reader = new StreamReader(reopened);
-                Assert.Equal(1, Occurrences(await reader.ReadToEndAsync(), ResultLine));
+                Assert.Equal(1, Occurrences(await reader.ReadToEndAsync(TestContext.Current.CancellationToken), ResultLine));
             }
             finally
             {
@@ -442,7 +442,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["--count", count]);
+            var result = await host.RunAsync(["--count", count], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -482,8 +482,7 @@ public sealed partial class NetPaceConsoleTests
             services.AddSingleton<IWaiter>(new PauseObserver(() => atFirstPause ??= diagnostics.ToString()));
 
             // When it runs.
-            var result = await new CommandLineTestHost(services).RunAsync(
-                ["--server-url", ServerUrl, "--count", "2", "--simple", "--diagnostics"]);
+            var result = await new CommandLineTestHost(services).RunAsync(["--server-url", ServerUrl, "--count", "2", "--simple", "--diagnostics"], TestContext.Current.CancellationToken);
 
             // Then the first test's records had already been written when the pause began.
             Assert.Equal(0, result.ExitCode);

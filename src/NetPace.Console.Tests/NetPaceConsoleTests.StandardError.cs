@@ -51,7 +51,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost();
 
             // When
-            var result = await host.RunAsync([format, "--count", "2"]);
+            var result = await host.RunAsync([format, "--count", "2"], TestContext.Current.CancellationToken);
 
             // Then every error is on standard error, and standard output carries none of them.
             Assert.Equal(2, Occurrences(result.ErrorOutput, NetworkFailure));
@@ -68,7 +68,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost();
 
             // When
-            var result = await host.RunAsync(["--count", "2"]);
+            var result = await host.RunAsync(["--count", "2"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, Occurrences(result.ErrorOutput, NetworkFailure));
@@ -93,13 +93,13 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // When
-                var result = await host.RunAsync(args);
+                var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
                 // Then the log holds results only, and the error reached standard error.
                 Assert.Contains(NetworkFailure, result.ErrorOutput, StringComparison.Ordinal);
 
                 // The run measured nothing, so the log is not merely free of the error: it is empty.
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 Assert.Empty(fileContent);
             }
             finally
@@ -121,15 +121,15 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                var failed = await FailingHost().RunAsync(["--csv", "--file", testFile]);
+                var failed = await FailingHost().RunAsync(["--csv", "--file", testFile], TestContext.Current.CancellationToken);
                 Assert.Equal(0, failed.ExitCode);
 
                 // When a later CSV run into the same file succeeds.
-                var succeeded = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--file", testFile]);
+                var succeeded = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--file", testFile], TestContext.Current.CancellationToken);
                 Assert.Equal(0, succeeded.ExitCode);
 
                 // Then the file's first line is the header and its second is that run's data row.
-                var lines = await System.IO.File.ReadAllLinesAsync(testFile);
+                var lines = await System.IO.File.ReadAllLinesAsync(testFile, TestContext.Current.CancellationToken);
                 Assert.Equal(2, lines.Length);
                 Assert.StartsWith("Timestamp,LatencyMilliseconds,", lines[0], StringComparison.Ordinal);
                 Assert.DoesNotContain("Timestamp", lines[1], StringComparison.Ordinal);
@@ -158,7 +158,7 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // When
-                var result = await host.RunAsync(args);
+                var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
                 // Then the error is still reported, on standard error and nowhere else.
                 Assert.Contains(NetworkFailure, result.ErrorOutput, StringComparison.Ordinal);
@@ -166,7 +166,7 @@ public sealed partial class NetPaceConsoleTests
 
                 if (withFile)
                 {
-                    var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                    var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                     Assert.DoesNotContain(NetworkFailure, fileContent, StringComparison.Ordinal);
                 }
             }
@@ -188,7 +188,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost();
 
             // When
-            var result = await host.RunAsync(["--profile", "huge"]);
+            var result = await host.RunAsync(["--profile", "huge"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -204,7 +204,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--file", unwritable]);
+            var result = await host.RunAsync(["--file", unwritable], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(1, result.ExitCode);
@@ -224,7 +224,7 @@ public sealed partial class NetPaceConsoleTests
             var host = new CommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers"]);
+            var result = await host.RunAsync(["servers"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Contains(NetworkFailure, result.ErrorOutput, StringComparison.Ordinal);
@@ -257,7 +257,7 @@ public sealed partial class NetPaceConsoleTests
             services.AddSingleton<IWaiter, NoDelayStub>();
 
             // When
-            var result = await new CommandLineTestHost(services).RunAsync(["--simple", "--diagnostics"]);
+            var result = await new CommandLineTestHost(services).RunAsync(["--simple", "--diagnostics"], TestContext.Current.CancellationToken);
 
             // Then the records that explain the failure come first and the error last, so a reader
             // of the stream meets what was attempted before what went wrong.
@@ -278,7 +278,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost(CommandLineTestHost.NarrowTerminalWidth, message: sentence);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the whole message sits on one line of standard error.
             var lines = result.ErrorOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries);
@@ -293,7 +293,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost(CommandLineTestHost.RedirectedWidth, recordColour: true);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the error stream carries the colour a person would see, so the assertions below
             // about losing it are about the theme rather than about a colourless console.
@@ -308,7 +308,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost(CommandLineTestHost.RedirectedWidth, recordColour: true, services: services);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Contains(NetworkFailure, AnsiSnapshot.WithoutStyling(result.ErrorOutput), StringComparison.Ordinal);
@@ -325,7 +325,7 @@ public sealed partial class NetPaceConsoleTests
             var host = FailingHost(CommandLineTestHost.RedirectedWidth, recordColour: true, services: services);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Contains(NetworkFailure, AnsiSnapshot.WithoutStyling(result.ErrorOutput), StringComparison.Ordinal);

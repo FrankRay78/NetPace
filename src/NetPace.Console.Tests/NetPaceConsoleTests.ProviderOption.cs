@@ -23,7 +23,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl]);
+            var result = await host.RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl], TestContext.Current.CancellationToken);
 
             // Then the run is configured for a LibreSpeed server, so the measurement goes there.
             Assert.Equal(0, result.ExitCode);
@@ -40,7 +40,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--provider", "librespeed"]);
+            var result = await host.RunAsync(["--provider", "librespeed"], TestContext.Current.CancellationToken);
 
             // Then nothing is measured, the user is told a server URL is needed, and the exit code
             // is 2: a missing option is a usage error, not a network outcome.
@@ -62,7 +62,7 @@ public sealed partial class NetPaceConsoleTests
             string[] args = provider is null ? [] : ["--provider", provider];
 
             // When
-            var result = await host.RunAsync(args);
+            var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
             // Then the run is the Ookla run it always was.
             Assert.Equal(0, result.ExitCode);
@@ -85,7 +85,7 @@ public sealed partial class NetPaceConsoleTests
                 "--connections", "2",
                 "--download-size", "7",
                 "--upload-size", "3",
-            ]);
+            ], TestContext.Current.CancellationToken);
 
             // Then each one lands on the LibreSpeed settings exactly as it does on Ookla's.
             Assert.Equal(0, result.ExitCode);
@@ -112,7 +112,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, option]);
+            var result = await host.RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, option], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -126,8 +126,8 @@ public sealed partial class NetPaceConsoleTests
 
             // Given / When a LibreSpeed run and an Ookla run both report as CSV.
             var libreSpeed = await GetCommandLineTestHost(StubServices())
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--csv"]);
-            var ookla = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--csv"], TestContext.Current.CancellationToken);
+            var ookla = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the field set is the same, and the server fields show the URL tested.
             Assert.Equal(0, libreSpeed.ExitCode);
@@ -144,8 +144,8 @@ public sealed partial class NetPaceConsoleTests
 
             // Given / When a LibreSpeed run and an Ookla run both report as JSON.
             var libreSpeed = await GetCommandLineTestHost(StubServices())
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--json"]);
-            var ookla = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--json"], TestContext.Current.CancellationToken);
+            var ookla = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the field names are the same, and the server fields show the URL tested.
             Assert.Equal(0, libreSpeed.ExitCode);
@@ -163,9 +163,9 @@ public sealed partial class NetPaceConsoleTests
 
             // Given / When one LibreSpeed run reports as CSV and another as JSON.
             var csv = await GetCommandLineTestHost(StubServices())
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--csv"]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--csv"], TestContext.Current.CancellationToken);
             var json = await GetCommandLineTestHost(StubServices())
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--json"]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--json"], TestContext.Current.CancellationToken);
 
             // Then every figure one carries reads the same in the other. Both formats hold plain
             // numbers in fixed units, so they are compared value for value under their shared names.
@@ -198,7 +198,7 @@ public sealed partial class NetPaceConsoleTests
                 : ["--provider", "librespeed", "--server-url", LibreSpeedUrl, format];
 
             // When
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(args);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(args, TestContext.Current.CancellationToken);
 
             // Then the result is reported. Only CSV and JSON carry server fields, so only their
             // snapshots name the URL; --simple and --minimal report figures alone, as they do for an
@@ -214,7 +214,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given / When a LibreSpeed run with one transfer turned off.
             var result = await GetCommandLineTestHost(StubServices())
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, option, "--csv"]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, option, "--csv"], TestContext.Current.CancellationToken);
 
             // Then the run completes and the skipped test's cells are empty, as for an Ookla run.
             Assert.Equal(0, result.ExitCode);
@@ -238,7 +238,7 @@ public sealed partial class NetPaceConsoleTests
 
             // When
             var result = await new CommandLineTestHost(services)
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl], TestContext.Current.CancellationToken);
 
             // Then the failure is reported naming the URL, with no measurement, and the exit code
             // stays 0: a server that will not answer is a network outcome.
@@ -264,7 +264,7 @@ public sealed partial class NetPaceConsoleTests
 
             // When
             var result = await new CommandLineTestHost(services)
-                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--fail-on", failOn]);
+                .RunAsync(["--provider", "librespeed", "--server-url", LibreSpeedUrl, "--fail-on", failOn], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -292,7 +292,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--provider", provider, "--server-url", LibreSpeedUrl]);
+            var result = await host.RunAsync(["--provider", provider, "--server-url", LibreSpeedUrl], TestContext.Current.CancellationToken);
 
             // Then the settings the option built resolve to that provider, so the option reaches
             // the measurement rather than stopping at the settings record.

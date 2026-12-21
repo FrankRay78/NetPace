@@ -28,7 +28,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([option, value]);
+            var result = await host.RunAsync([option, value], TestContext.Current.CancellationToken);
 
             // Then the command line itself is what was refused, so the code is the usage error and
             // nothing was measured on the way to it.
@@ -48,7 +48,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([option, value, skipSwitch]);
+            var result = await host.RunAsync([option, value, skipSwitch], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -65,7 +65,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([option]);
+            var result = await host.RunAsync([option], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -92,7 +92,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(commandLine.Split(' '));
+            var result = await host.RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -114,7 +114,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([option, value, "--simple"]);
+            var result = await host.RunAsync([option, value, "--simple"], TestContext.Current.CancellationToken);
 
             // Then both ends bind, so a range check written one off - refusing its own boundary -
             // fails here rather than only when a user types the largest size.

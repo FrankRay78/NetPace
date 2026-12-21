@@ -4,8 +4,10 @@ using System.Net.Http.Headers;
 using NetPace.Core.Clients.Ookla;
 using RichardSzalay.MockHttp;
 using Shouldly;
+using Xunit.Sdk;
+using Xunit.v3;
 
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Parallelization(Mode = ParallelMode.None)]
 
 namespace NetPace.Core.Tests;
 

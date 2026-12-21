@@ -44,7 +44,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(args);
+            var result = await host.RunAsync(args, TestContext.Current.CancellationToken);
 
             // Then the refusal is a usage error, and it reaches the error stream.
             Assert.Equal(2, result.ExitCode);
@@ -58,7 +58,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["servers", "--not-an-option"]);
+            var result = await host.RunAsync(["servers", "--not-an-option"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -75,7 +75,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--fail-on", "total"]);
+            var result = await host.RunAsync(["--fail-on", "total"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -114,7 +114,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(mock);
 
             // When
-            var result = await host.RunAsync(["--fail-on", failOn]);
+            var result = await host.RunAsync(["--fail-on", failOn], TestContext.Current.CancellationToken);
 
             // Then a run that produced nothing trips either threshold.
             Assert.Equal(4, result.ExitCode);
@@ -131,7 +131,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple", "--fail-on", "total", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--fail-on", "total", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the trigger decides the code, not the missed target.
             Assert.Equal(4, result.ExitCode);
@@ -146,7 +146,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--file", UnusableFilePath()]);
+            var result = await host.RunAsync(["--file", UnusableFilePath()], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(1, result.ExitCode);
@@ -167,7 +167,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple", "--fail-on", "total", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--fail-on", "total", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the fault decides the code, and it is the fault that was reported.
             Assert.Equal(1, result.ExitCode);
@@ -182,7 +182,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--server-file", UnusableFilePath()]);
+            var result = await host.RunAsync(["--server-file", UnusableFilePath()], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(1, result.ExitCode);
@@ -197,7 +197,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--csv", "--json", "--server-file", UnusableFilePath()]);
+            var result = await host.RunAsync(["--csv", "--json", "--server-file", UnusableFilePath()], TestContext.Current.CancellationToken);
 
             // Then the command line is checked first, so the usage error is what the run reports.
             Assert.Equal(2, result.ExitCode);
@@ -210,7 +210,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(3, result.ExitCode);
@@ -223,7 +223,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);

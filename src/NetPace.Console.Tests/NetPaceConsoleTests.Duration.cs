@@ -28,7 +28,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([option, value, "--simple"]);
+            var result = await host.RunAsync([option, value, "--simple"], TestContext.Current.CancellationToken);
 
             // Then the value binds and the run goes ahead. Both options are asked for every form,
             // so one of them gaining or losing a form on its own fails here.
@@ -73,7 +73,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([option, value]);
+            var result = await host.RunAsync([option, value], TestContext.Current.CancellationToken);
 
             // Then the run is refused up front and nothing is measured. The same list is put to
             // both options, so a form one of them quietly accepts fails here.
@@ -96,7 +96,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["--delay", value]);
+            var result = await host.RunAsync(["--delay", value], TestContext.Current.CancellationToken);
 
             // Then the refusal is reported on the error stream, not the output stream.
             Assert.NotEqual(0, result.ExitCode);
@@ -113,7 +113,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--delay", "0s", "--simple"]);
+            var result = await host.RunAsync(["--delay", "0s", "--simple"], TestContext.Current.CancellationToken);
 
             // Then a delay of nothing is the option's own default, so it cannot be refused.
             Assert.Equal(0, result.ExitCode);
@@ -130,8 +130,8 @@ public sealed partial class NetPaceConsoleTests
             var (colons, colonLimit) = LimitRecordingHost();
 
             // When the same thirty seconds is written each way.
-            var suffixedResult = await suffixed.RunAsync(["--time-limit", "30s", "--simple"]);
-            var colonResult = await colons.RunAsync(["--time-limit", "00:00:30", "--simple"]);
+            var suffixedResult = await suffixed.RunAsync(["--time-limit", "30s", "--simple"], TestContext.Current.CancellationToken);
+            var colonResult = await colons.RunAsync(["--time-limit", "00:00:30", "--simple"], TestContext.Current.CancellationToken);
 
             // Then the run is bounded by the thirty seconds asked for, and the two spellings are
             // the same request: a run under either reports the same thing.
@@ -155,7 +155,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, limit) = LimitRecordingHost();
 
             // When
-            var result = await host.RunAsync(["--time-limit", value, "--simple"]);
+            var result = await host.RunAsync(["--time-limit", value, "--simple"], TestContext.Current.CancellationToken);
 
             // Then each unit means what it says, so a unit silently worth a different number of
             // seconds fails here rather than binding a duration nobody asked for.
@@ -191,7 +191,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--count", "2", "--delay", "1m", "--simple"]);
+            var result = await host.RunAsync(["--count", "2", "--delay", "1m", "--simple"], TestContext.Current.CancellationToken);
 
             // Then the run is held back by the one minute asked for, once.
             Assert.Equal(0, result.ExitCode);
@@ -206,7 +206,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then each option says on its own line which forms it takes, so nobody has to find
             // out by being refused one.
@@ -259,7 +259,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([.. repeat, "--delay", "31d"]);
+            var result = await host.RunAsync([.. repeat, "--delay", "31d"], TestContext.Current.CancellationToken);
 
             // Then the delay is refused up front, so a --loop run never starts rather than
             // throwing after its first test.
@@ -278,7 +278,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["--delay", value]);
+            var result = await host.RunAsync(["--delay", value], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);

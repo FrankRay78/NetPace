@@ -51,7 +51,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then the whole output is a Ping line, a Download line and an Upload line, in that
             // order, and nothing else, so no timestamp line - which the snapshot carries.
@@ -67,12 +67,12 @@ public sealed partial class NetPaceConsoleTests
             // Given a --simple result, and the download speed default output reports for the same
             // run. Default output is read at a terminal: anywhere else it writes these very lines,
             // so a non-interactive host would compare the simple writer with itself.
-            var byDefault = await GetInteractiveCommandLineTestHost(StubServices()).RunAsync([]);
+            var byDefault = await GetInteractiveCommandLineTestHost(StubServices()).RunAsync([], TestContext.Current.CancellationToken);
             var downloadNumber = Regex.Match(LineHolding(byDefault.Output, "Downloading"), @"(\S+) [A-Za-z]*bps").Groups[1].Value;
             var host = GetCommandLineTestHost(StubServices());
 
             // When a script takes the second word of the line holding Download
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
             var word = SecondWordOfLineHolding(result.Output, "Download");
 
             // Then it is the download speed's number, not some other figure's. Pinned to the number
@@ -95,8 +95,8 @@ public sealed partial class NetPaceConsoleTests
             // output is read at a terminal, which is the only place it draws a table of its own:
             // anywhere else it writes these very lines.
             string[] units = unitSwitches.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var simple = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple", .. units]);
-            var byDefault = await GetInteractiveCommandLineTestHost(StubServices()).RunAsync(units);
+            var simple = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple", .. units], TestContext.Current.CancellationToken);
+            var byDefault = await GetInteractiveCommandLineTestHost(StubServices()).RunAsync(units, TestContext.Current.CancellationToken);
 
             // Then each figure reads the same in both, so neither format is formatting it alone.
             // Each is checked non-empty first: Figure returns "" for a label it cannot find, so a
@@ -131,7 +131,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--simple", skipSwitch]);
+            var result = await host.RunAsync(["--simple", skipSwitch], TestContext.Current.CancellationToken);
 
             // Then that test contributes no line - never a zero that reads as a measurement - and
             // the other two are untouched, which the snapshot carries.
@@ -155,7 +155,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await HostWith(service).RunAsync(["--simple"]);
+            var result = await HostWith(service).RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then the Upload line carries the speed and how many requests failed, and no other
             // line does, which the snapshot carries.
@@ -171,9 +171,8 @@ public sealed partial class NetPaceConsoleTests
 
             // Given the same speed test run twice, once with the default units and once with every
             // unit switch set to something else.
-            var defaultUnits = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple"]);
-            var switchedUnits = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--simple", "--unit", "bytes", "--unit-scale", "Mega", "--unit-system", "IEC"]);
+            var defaultUnits = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple"], TestContext.Current.CancellationToken);
+            var switchedUnits = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple", "--unit", "bytes", "--unit-scale", "Mega", "--unit-system", "IEC"], TestContext.Current.CancellationToken);
 
             // Then neither run reports an error.
             Assert.Equal(0, defaultUnits.ExitCode);
@@ -194,7 +193,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -210,7 +209,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -227,7 +226,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When its transfers run
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then no under-load probe goes out: this format shows no under-load figure, so its
             // traffic is as it was before the probes existed.
@@ -243,7 +242,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the default output keeps its probes: only --simple and --minimal opt out.
             Assert.Equal(0, result.ExitCode);
@@ -261,7 +260,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--simple", otherFormat]);
+            var result = await host.RunAsync(["--simple", otherFormat], TestContext.Current.CancellationToken);
 
             // Then
             Assert.NotEqual(0, result.ExitCode);

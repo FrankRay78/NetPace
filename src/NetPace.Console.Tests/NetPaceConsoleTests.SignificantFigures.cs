@@ -52,9 +52,9 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Speeds are written to three significant figures
 
             // Given the same measured transfer written in each of the three formats a person reads.
-            var byDefault = await new CommandLineTestHost(Services(bytesProcessed, elapsedMilliseconds), CommandLineTestHost.InteractiveTerminalWidth, interactive: true).RunAsync([]);
-            var minimal = await GetCommandLineTestHost(Services(bytesProcessed, elapsedMilliseconds)).RunAsync(["--minimal"]);
-            var simple = await GetCommandLineTestHost(Services(bytesProcessed, elapsedMilliseconds)).RunAsync(["--simple"]);
+            var byDefault = await new CommandLineTestHost(Services(bytesProcessed, elapsedMilliseconds), CommandLineTestHost.InteractiveTerminalWidth, interactive: true).RunAsync([], TestContext.Current.CancellationToken);
+            var minimal = await GetCommandLineTestHost(Services(bytesProcessed, elapsedMilliseconds)).RunAsync(["--minimal"], TestContext.Current.CancellationToken);
+            var simple = await GetCommandLineTestHost(Services(bytesProcessed, elapsedMilliseconds)).RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then each one reports the figure to three significant figures, and all three report
             // the same text, so no format is rounding the speed on its own.

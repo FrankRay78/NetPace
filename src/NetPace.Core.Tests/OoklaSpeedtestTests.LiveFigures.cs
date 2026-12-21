@@ -98,7 +98,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = LatencyProbingSpeedtest(mockHttp, clock, iterations: 3);
 
             // When the measurement runs, collecting every progress report it raises.
-            await speedtest.GetServerLatencyAsync(TestServer, new SynchronousProgress<LatencyTestProgress>(reports.Add));
+            await speedtest.GetServerLatencyAsync(TestServer, new SynchronousProgress<LatencyTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             // Then the first report carries the one round trip and no jitter, because unevenness
             // needs two probes to compare.
@@ -127,7 +127,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = LatencyProbingSpeedtest(mockHttp, clock, iterations: 2);
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(TestServer, new SynchronousProgress<LatencyTestProgress>(reports.Add));
+            var result = await speedtest.GetServerLatencyAsync(TestServer, new SynchronousProgress<LatencyTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             // Then the figure the consumer last watched is the figure it is given.
             reports[^1].LatencyMilliseconds.ShouldBe(result.LatencyMilliseconds);
@@ -157,7 +157,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = SingleRequestDownloadSpeedtest(mockHttp, delays, clock);
 
             // When both probes have answered and the download then finishes.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add));
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
@@ -167,7 +167,7 @@ public sealed partial class OoklaSpeedtestTests
             await WaitForAsync(() => delays.RequestedIntervals.Count >= 3);
 
             release.SetResult();
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the transfer's own progress report carries the figures of the round trips taken
             // under it, beside the bytes and the elapsed time it already carried.
@@ -205,13 +205,13 @@ public sealed partial class OoklaSpeedtestTests
             // probe loop asking for its next delay, which it can only do once the sample it just
             // took has been published - incrementing a counter inside the response handler would
             // race that publish.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add));
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
             await WaitForAsync(() => delays.RequestedIntervals.Count >= 2);
 
             release.SetResult();
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the latency is reported, while the unevenness stays absent: one probe has no
             // consecutive pair to compare, and a zero there would read as perfectly even round
@@ -240,7 +240,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = SingleRequestDownloadSpeedtest(mockHttp, delays, clock);
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add)).WaitAsync(HangGuard);
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then its progress says nothing about latency rather than reporting a zero, which is
             // the same thing its result says.
@@ -269,7 +269,7 @@ public sealed partial class OoklaSpeedtestTests
             ];
 
             // When
-            await speedtest.GetFastestServerByLatencyAsync(candidates, new SynchronousProgress<SpeedTestProgress>(reports.Add));
+            await speedtest.GetFastestServerByLatencyAsync(candidates, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             // Then no report claims a latency or a jitter: the two figures describe the one server
             // under test, and screening is measuring several.

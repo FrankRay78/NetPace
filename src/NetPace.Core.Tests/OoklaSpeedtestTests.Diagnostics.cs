@@ -51,7 +51,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the download test runs with a diagnostic reporter.
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics));
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then every request is accounted for individually, and the records agree with the counts.
             diagnostics.Count.ShouldBe(4);
@@ -87,7 +87,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the download test runs.
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics));
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then each failed request names its own cause, down the whole exception chain.
             diagnostics.Count.ShouldBe(2);
@@ -123,7 +123,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the upload test runs.
-            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the request that resolved where uploads go is recorded alongside the uploads, and is
             // numbered first because it ran first.
@@ -160,7 +160,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When latency is measured.
-            await speedtest.GetServerLatencyAsync(server, null, Collect(diagnostics));
+            await speedtest.GetServerLatencyAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then each probe is recorded individually, against the latency endpoint.
             diagnostics.Count.ShouldBe(3);
@@ -221,7 +221,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the candidates are screened.
-            await speedtest.GetFastestServerByLatencyAsync(servers, null, Collect(diagnostics));
+            await speedtest.GetFastestServerByLatencyAsync(servers, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then every screening request is recorded, for every candidate - a failed selection would
             // otherwise carry no cause at all.
@@ -263,7 +263,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the download test runs.
-            await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the stamps come from the injected clock, not from the wall clock.
             diagnostics.Select(d => d.StartedAt).ShouldBe(
@@ -346,7 +346,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the download test runs under the budget.
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics)).WaitAsync(HangGuard);
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the records still agree with the counts the result reports, and a request excluded by
             // the budget is accounted for as cancelled rather than silently dropped or counted a failure.
@@ -385,7 +385,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = TestServerUrl, Sponsor = "Test", Location = "Test" };
 
             // When the download test runs with both reporters absent.
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, null);
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, null, TestContext.Current.CancellationToken);
 
             // Then the measurement is unaffected.
             result.RequestsSucceeded.ShouldBe(2);
@@ -466,7 +466,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // The pass does not wait for an abandoned candidate, so its record can arrive after the
             // call has thrown.
-            await recorded.Task.WaitAsync(HangGuard);
+            await recorded.Task.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the record blames the caller by name. Asserting only that it does NOT say "ceiling"
             // would pass on an empty list, and would still pass if the caller branch were reverted -
@@ -510,7 +510,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the upload test runs.
-            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the probe is not recorded as a success. PostAsync does not throw on a non-success
             // status, so without this the one request that can silently misdirect every upload after it
@@ -642,7 +642,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the candidates are screened.
-            await speedtest.GetFastestServerByLatencyAsync(servers, null, Collect(diagnostics));
+            await speedtest.GetFastestServerByLatencyAsync(servers, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then no two requests of the pass share a sequence number. Numbering each candidate from
             // one would give four records the sequences 1, 1, 2, 2, leaving the url the only thing
@@ -686,7 +686,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When the upload test runs.
-            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then every hop of the probe is recorded and the measured uploads are numbered after all
             // of them, so no two requests of the test share a sequence number. A hop count that did not

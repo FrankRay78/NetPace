@@ -80,7 +80,7 @@ public sealed partial class NetPaceConsoleTests
                 recordColour: true);
 
             // When
-            var result = await host.RunAsync(screen.Split(' '));
+            var result = await host.RunAsync(screen.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the lettering is drawn, Net in the theme's first colour and Pace in its second.
             Assert.Equal(0, result.ExitCode);
@@ -129,7 +129,7 @@ public sealed partial class NetPaceConsoleTests
                 recordColour: true);
 
             // When
-            var result = await host.RunAsync(screen.Split(' '));
+            var result = await host.RunAsync(screen.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the screen opens with the same lettering, and nothing anywhere on it is coloured.
             Assert.Equal(0, result.ExitCode);
@@ -150,7 +150,7 @@ public sealed partial class NetPaceConsoleTests
                 CommandLineTestHost.RedirectedWidth);
 
             // When
-            var result = await host.RunAsync(screen.Split(' '));
+            var result = await host.RunAsync(screen.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the screen opens with the lettering, and nothing in it is above the ASCII range,
             // so there is no character an output encoding can fail to carry. Asserted beside the
