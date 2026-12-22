@@ -92,7 +92,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When, bounded, so a stop that never reaches the request mid-body fails the test
             // rather than hanging it.
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, null, CancellationToken.None, stop.Token).WaitAsync(HangGuard);
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, null, CancellationToken.None, stop.Token).WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the bytes the unfinished request carried are in the figure, and the request
             // itself counts as neither a success nor a failure.

@@ -56,8 +56,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Request counts carry their new names
 
             // Given the same speed test reported in both machine-readable formats.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then both carry each count under its new name, and neither holds an old one.
             Assert.Equal(0, csv.ExitCode);
@@ -91,8 +91,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: CSV reports the server each result used
 
             // Given the same speed test reported in both machine-readable formats.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the CSV row names the server under the same column names JSON uses, carrying the
             // same values.
@@ -126,8 +126,8 @@ public sealed partial class NetPaceConsoleTests
             }
 
             // When
-            var csv = await GetCommandLineTestHost(Services()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(Services()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(Services()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(Services()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then both formats carry the address as LocalIPAddress, and neither has an IPAddress.
             Assert.Equal(0, csv.ExitCode);
@@ -144,7 +144,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Name_Every_Built_In_Csv_Column_In_The_Agreed_Order()
         {
             // Given a run in CSV.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the header names exactly the built-in columns, in the order each measurement's
             // figures sit beside it, with nothing else before the custom columns.
@@ -162,8 +162,8 @@ public sealed partial class NetPaceConsoleTests
             const string label = "kitchen-pi";
 
             // When one run writes CSV and another writes JSON.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", label]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--device-id", label]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", label], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--device-id", label], TestContext.Current.CancellationToken);
 
             // Then both carry the label as given.
             Assert.Equal(0, csv.ExitCode);
@@ -179,7 +179,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: CSV keeps the device column when no label is given
 
             // Given a CSV run with no device label.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the column is still there and its cell is empty, so a script reading by position
             // is not moved along by a label nobody gave.
@@ -193,7 +193,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Omit_The_Json_Device_Field_When_No_Label_Is_Given()
         {
             // Given a JSON run with no device label.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the field is absent rather than empty, the shape JSON uses for what does not
             // apply.
@@ -208,8 +208,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Custom fields are recorded in CSV in command-line order
 
             // Given two custom fields.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--csv", "--custom-field", "site=home", "--custom-field", "plan=500M"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--custom-field", "site=home", "--custom-field", "plan=500M"], TestContext.Current.CancellationToken);
 
             // Then the header ends with the built-in columns followed by the two keys in the order
             // they were given, and the row ends with their values.
@@ -219,7 +218,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal<string[]>(["home", "500M"], [.. records[1].TakeLast(2)]);
 
             // And the built-in columns before them are untouched.
-            var builtIn = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+            var builtIn = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
             string[][] builtInRecords = CsvOutput.Records(builtIn.Output);
             Assert.Equal(builtInRecords[0], records[0].Take(builtInRecords[0].Length));
             Assert.Equal(builtInRecords[1], records[1].Take(builtInRecords[1].Length));
@@ -231,8 +230,7 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Custom fields are grouped in JSON
 
             // Given two custom fields.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--json", "--custom-field", "site=home", "--custom-field", "plan=500M"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--custom-field", "site=home", "--custom-field", "plan=500M"], TestContext.Current.CancellationToken);
 
             // Then they are grouped in one object, holding both pairs as given.
             Assert.Equal(0, result.ExitCode);
@@ -242,7 +240,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal("500M", customFields.GetProperty("plan").GetString());
 
             // And every built-in field reads exactly as it does without them.
-            var builtIn = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var builtIn = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
             using var builtInDocument = JsonDocument.Parse(builtIn.Output);
             foreach (JsonProperty property in builtInDocument.RootElement.EnumerateObject())
             {
@@ -254,7 +252,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Omit_The_Json_Custom_Fields_Object_When_None_Are_Given()
         {
             // Given a JSON run with no custom fields.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the object is left out entirely rather than written empty.
             Assert.Equal(0, result.ExitCode);
@@ -270,8 +268,7 @@ public sealed partial class NetPaceConsoleTests
             // Given a custom key named after a built-in field.
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { Hostname = "test-host" });
-            var result = await GetCommandLineTestHost(services).RunAsync(
-                ["--json", "--custom-field", "Hostname=label"]);
+            var result = await GetCommandLineTestHost(services).RunAsync(["--json", "--custom-field", "Hostname=label"], TestContext.Current.CancellationToken);
 
             // Then the built-in field still holds the machine's hostname, and the custom pair sits
             // in its own object beside it.
@@ -288,8 +285,7 @@ public sealed partial class NetPaceConsoleTests
             // CSV writes it as given — a second column of that name.
             var services = StubServices();
             services.AddSingleton<IClientInfoProvider>(new ClientInfoProviderStub { Hostname = "test-host" });
-            var result = await GetCommandLineTestHost(services).RunAsync(
-                ["--csv", "--custom-field", "Hostname=label"]);
+            var result = await GetCommandLineTestHost(services).RunAsync(["--csv", "--custom-field", "Hostname=label"], TestContext.Current.CancellationToken);
 
             // Then the built-in column still holds the machine's hostname and the custom column
             // follows it.
@@ -313,7 +309,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When a custom field arrives with no key and value to read.
-            var result = await host.RunAsync(["--csv", "--custom-field", argument]);
+            var result = await host.RunAsync(["--csv", "--custom-field", argument], TestContext.Current.CancellationToken);
 
             // Then no test ran, the exit code reports the usage error, and the message names the
             // form expected so the user is not left with a bare failure.
@@ -336,7 +332,7 @@ public sealed partial class NetPaceConsoleTests
 
             // When a malformed custom field is passed.
             string[] mode = modeSwitch.Length == 0 ? [] : [modeSwitch];
-            var result = await host.RunAsync([.. mode, "--custom-field", "site"]);
+            var result = await host.RunAsync([.. mode, "--custom-field", "site"], TestContext.Current.CancellationToken);
 
             // Then it is refused before anything is measured, whichever format was asked for: a
             // mistyped field in a script fails loudly rather than being silently dropped.
@@ -353,8 +349,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a custom field whose value itself contains an equals sign, is empty, or carries a
             // comma.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--json", "--custom-field", argument]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--custom-field", argument], TestContext.Current.CancellationToken);
 
             // Then the key is what precedes the first equals and the value is everything after it.
             Assert.Equal(0, result.ExitCode);
@@ -367,8 +362,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given the same key given twice. A JSON object cannot hold it twice, so the last value
             // given wins.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--json", "--custom-field", "site=home", "--custom-field", "site=office"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--custom-field", "site=home", "--custom-field", "site=office"], TestContext.Current.CancellationToken);
 
             // Then one pair is written, carrying the last value.
             Assert.Equal(0, result.ExitCode);
@@ -383,8 +377,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given the same key given twice. A CSV header can hold it twice, so both columns are
             // written as given.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--csv", "--custom-field", "site=home", "--custom-field", "site=office"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--custom-field", "site=home", "--custom-field", "site=office"], TestContext.Current.CancellationToken);
 
             // Then both columns appear, each with the value given beside it.
             Assert.Equal(0, result.ExitCode);
@@ -408,9 +401,8 @@ public sealed partial class NetPaceConsoleTests
                 modeSwitch.Length == 0 ? GetInteractiveCommandLineTestHost : GetCommandLineTestHost;
 
             string[] mode = modeSwitch.Length == 0 ? [] : [modeSwitch];
-            var plain = await host(StubServices()).RunAsync(mode);
-            var labelled = await host(StubServices()).RunAsync(
-                [.. mode, "--device-id", "kitchen-pi", "--custom-field", "site=home"]);
+            var plain = await host(StubServices()).RunAsync(mode, TestContext.Current.CancellationToken);
+            var labelled = await host(StubServices()).RunAsync([.. mode, "--device-id", "kitchen-pi", "--custom-field", "site=home"], TestContext.Current.CancellationToken);
 
             // Then both runs are accepted and the two outputs are the same.
             Assert.Equal(0, plain.ExitCode);
@@ -424,14 +416,14 @@ public sealed partial class NetPaceConsoleTests
             // Given the same run reported in both machine-readable formats, with a device label and
             // a server that has an ID, so that neither format is leaving a built-in field out.
             var serverFile = Path.Combine(Path.GetTempPath(), $"netpace-servers-{Guid.NewGuid():N}.json");
-            await System.IO.File.WriteAllTextAsync(serverFile, """[{ "url": "http://test1.com", "id": 1234 }]""");
+            await System.IO.File.WriteAllTextAsync(serverFile, """[{ "url": "http://test1.com", "id": 1234 }]""", TestContext.Current.CancellationToken);
             string[] run = ["--device-id", "kitchen-pi", "--server-file", serverFile];
 
             TestResult csv, json;
             try
             {
-                csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. run]);
-                json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. run]);
+                csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. run], TestContext.Current.CancellationToken);
+                json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. run], TestContext.Current.CancellationToken);
             }
             finally
             {
@@ -455,7 +447,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a custom field whose key or value carries a comma or a double quote - the
             // characters that would otherwise break a row apart.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--custom-field", argument]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--custom-field", argument], TestContext.Current.CancellationToken);
 
             // Then a standard CSV reader recovers both whole, and the row still lines up with its
             // header.
@@ -473,7 +465,7 @@ public sealed partial class NetPaceConsoleTests
             const string label = "kitchen, \"the pi\"";
 
             // When a CSV run records it.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", label]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", label], TestContext.Current.CancellationToken);
 
             // Then it reads back whole and the row still lines up with its header.
             Assert.Equal(0, result.ExitCode);
@@ -487,8 +479,8 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given an empty device label, which is what --device-id "$DEVICE" sends when DEVICE is
             // unset. An empty label is not the same as giving no label at all.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", ""]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--device-id", ""]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--device-id", ""], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--device-id", ""], TestContext.Current.CancellationToken);
 
             // Then JSON carries the field, empty, rather than leaving it out as it does for no
             // label; CSV writes the same empty cell it writes for either.
@@ -504,8 +496,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Write_The_Custom_Columns_Once_For_A_Log_Of_Several_Runs()
         {
             // Given three runs collected into one CSV log, each carrying two custom fields.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--csv", "--count", "3", "--custom-field", "site=home", "--custom-field", "plan=500M"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--count", "3", "--custom-field", "site=home", "--custom-field", "plan=500M"], TestContext.Current.CancellationToken);
 
             // Then one header names the custom columns, and every row carries their values in the
             // same positions - the alignment a log collected over time depends on.
@@ -529,7 +520,7 @@ public sealed partial class NetPaceConsoleTests
             // When a custom field's key carries a line break. CSV writes a line break as a space to
             // keep one record per line, so such a key would name one column in CSV and a different
             // JSON property for the same pair.
-            var result = await host.RunAsync(["--csv", "--custom-field", "si\nte=home"]);
+            var result = await host.RunAsync(["--csv", "--custom-field", "si\nte=home"], TestContext.Current.CancellationToken);
 
             // Then the run stopped before it looked for a server, rather than recording one pair
             // under two names.

@@ -55,7 +55,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = uploadUrl, Sponsor = "Test", Location = "Test" };
 
             // When the upload test runs against the redirecting server.
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then the redirect is honoured and real throughput is reported - not 0 bps.
             result.ShouldNotBeNull();
@@ -98,7 +98,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = uploadUrl, Sponsor = "Test", Location = "Test" };
 
             // When the upload test runs.
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then the failure to resolve does not fail the run: uploads proceed against the
             // configured URL and report throughput. Only that URL is mocked, so had resolution

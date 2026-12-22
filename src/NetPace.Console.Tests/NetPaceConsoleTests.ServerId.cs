@@ -95,7 +95,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync([format, "--server-id", "1234"]);
+            var result = await HostOf(mock).RunAsync([format, "--server-id", "1234"], TestContext.Current.CancellationToken);
 
             // Then the named server is what every measurement ran against, nothing was screened,
             // and the output names its sponsor and location.
@@ -114,7 +114,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _) = Tester();
 
             // When
-            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-id", "1234"]);
+            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-id", "1234"], TestContext.Current.CancellationToken);
 
             // Then default output names it as it does a server chosen from the list.
             Assert.Equal(0, result.ExitCode);
@@ -136,7 +136,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync([option, "--server-id", "9999"]);
+            var result = await HostOf(mock).RunAsync([option, "--server-id", "9999"], TestContext.Current.CancellationToken);
 
             // Then only the list was asked for, no result was written, and the user is told which
             // ID was missing and how to see the ones they can name.
@@ -154,7 +154,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-id", "9999"]);
+            var result = await GetInteractiveCommandLineTestHost(ServicesFor(mock)).RunAsync(["--server-id", "9999"], TestContext.Current.CancellationToken);
 
             // Then the server is looked for behind the spinner and the run still ends as the
             // operational fault it is.
@@ -172,7 +172,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--server-id", "9999", .. options]);
+            var result = await HostOf(mock).RunAsync(["--server-id", "9999", .. options], TestContext.Current.CancellationToken);
 
             // Then the list is looked in once and the run ends there, as the operational fault it
             // is rather than as a failed measurement.
@@ -188,7 +188,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234", "--count", "3"]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234", "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -203,7 +203,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester(attempt => attempt == 1 ? throw new HttpRequestException("Network is down") : nearby);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234", "--count", "2"]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234", "--count", "2"], TestContext.Current.CancellationToken);
 
             // Then the failure is today's network outcome, not a missing ID: it is reported, the
             // exit code is untouched, and the next test looks again and measures.
@@ -220,7 +220,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, _) = Tester(_ => []);
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234"]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234"], TestContext.Current.CancellationToken);
 
             // Then an empty list says nothing about the ID, so the run reads as any other run with
             // no server available does.
@@ -235,7 +235,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-id", "1234"]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--no-latency", "--server-id", "1234"], TestContext.Current.CancellationToken);
 
             // Then the named server is tested rather than the first listed.
             Assert.Equal(0, result.ExitCode);
@@ -255,7 +255,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", $"--server-id={value}"]);
+            var result = await HostOf(mock).RunAsync(["--csv", $"--server-id={value}"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -273,7 +273,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-id="]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id="], TestContext.Current.CancellationToken);
 
             // Then the argument parser refuses it before NetPace's own check, so no hint is given.
             Assert.Equal(2, result.ExitCode);
@@ -292,7 +292,7 @@ public sealed partial class NetPaceConsoleTests
             var (mock, calls) = Tester();
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234", option, value]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--server-id", "1234", option, value], TestContext.Current.CancellationToken);
 
             // Then the refusal is a usage error naming both sides of the conflict.
             Assert.Equal(2, result.ExitCode);
@@ -313,8 +313,8 @@ public sealed partial class NetPaceConsoleTests
             string[] route = option is null ? [] : [option, value!];
 
             // When
-            var csv = await HostOf(Tester().mock).RunAsync(["--csv", .. route]);
-            var json = await HostOf(Tester().mock).RunAsync(["--json", .. route]);
+            var csv = await HostOf(Tester().mock).RunAsync(["--csv", .. route], TestContext.Current.CancellationToken);
+            var json = await HostOf(Tester().mock).RunAsync(["--json", .. route], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(expected, CsvOutput.Field(CsvOutput.Records(csv.Output), "ServerId"));
@@ -329,8 +329,8 @@ public sealed partial class NetPaceConsoleTests
             string[] route = ["--server-url", NamedUrl];
 
             // When
-            var csv = await HostOf(Tester().mock).RunAsync(["--csv", .. route]);
-            var json = await HostOf(Tester().mock).RunAsync(["--json", .. route]);
+            var csv = await HostOf(Tester().mock).RunAsync(["--csv", .. route], TestContext.Current.CancellationToken);
+            var json = await HostOf(Tester().mock).RunAsync(["--json", .. route], TestContext.Current.CancellationToken);
 
             // Then the CSV cell is empty and the JSON field is left out.
             Assert.Equal(string.Empty, CsvOutput.Field(CsvOutput.Records(csv.Output), "ServerId"));
@@ -352,7 +352,7 @@ public sealed partial class NetPaceConsoleTests
             ]);
 
             // When
-            var result = await HostOf(mock).RunAsync(commandLine.Split(' '));
+            var result = await HostOf(mock).RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -370,7 +370,7 @@ public sealed partial class NetPaceConsoleTests
             string[] route = option is null ? [] : [option, value!];
 
             // When
-            var result = await HostOf(mock).RunAsync(["--csv", "--diagnostics", .. route]);
+            var result = await HostOf(mock).RunAsync(["--csv", "--diagnostics", .. route], TestContext.Current.CancellationToken);
 
             // Then
             var record = Assert.Single(result.DiagnosticOutput.Split('\n'), line => line.Contains("event=server.selected", StringComparison.Ordinal));

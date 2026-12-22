@@ -80,7 +80,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then the result carries both figures: the average round trip, and how uneven the round
             // trips were.
@@ -110,7 +110,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then a perfectly steady line reports no unevenness at all.
             result.LatencyMilliseconds.ShouldBe(probeMilliseconds);
@@ -132,7 +132,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then the jitter is the mean of the changes from one probe to the next — 10, 10 and 10 —
             // rather than the spread of the probes around their average.
@@ -155,7 +155,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then the latency is still reported, and the unevenness is reported as none.
             result.LatencyMilliseconds.ShouldBe(70);
@@ -178,7 +178,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then the figure rounds up to the nearest whole millisecond rather than down to zero.
             result.JitterMilliseconds.ShouldBe(1);
@@ -199,7 +199,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetFastestServerByLatencyAsync([server]);
+            var result = await speedtest.GetFastestServerByLatencyAsync([server], TestContext.Current.CancellationToken);
 
             // Then the winner is reported at the fastest figure screening saw, and reports no jitter
             // even though it did make consecutive round trips.
@@ -223,7 +223,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then the one change between them is the whole of the jitter, rather than the pair being
             // treated as too few to compare.
@@ -247,7 +247,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = JitterTestServer();
 
             // When
-            var result = await speedtest.GetServerLatencyAsync(server);
+            var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
             // Then the figure rounds down to none.
             result.JitterMilliseconds.ShouldBe(0);

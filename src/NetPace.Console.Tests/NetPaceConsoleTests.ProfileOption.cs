@@ -18,7 +18,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", value });
+            var result = await host.RunAsync(new[] { "--profile", value }, TestContext.Current.CancellationToken);
 
             // Then — assert field-for-field (int[] DownloadSizes uses reference equality).
             Assert.Equal(0, result.ExitCode);
@@ -43,7 +43,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "huge" });
+            var result = await host.RunAsync(new[] { "--profile", "huge" }, TestContext.Current.CancellationToken);
 
             // Then — non-zero exit and the offending token surfaces in error output.
             Assert.NotEqual(0, result.ExitCode);
@@ -58,7 +58,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "tiny" });
+            var result = await host.RunAsync(new[] { "--profile", "tiny" }, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -77,7 +77,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(Array.Empty<string>());
+            var result = await host.RunAsync(Array.Empty<string>(), TestContext.Current.CancellationToken);
 
             // Then — assert field-for-field (int[] DownloadSizes uses reference equality).
             Assert.Equal(0, result.ExitCode);
@@ -106,7 +106,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "tiny", "--download-size", "5" });
+            var result = await host.RunAsync(new[] { "--profile", "tiny", "--download-size", "5" }, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -125,7 +125,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "small", "--upload-size", "1" });
+            var result = await host.RunAsync(new[] { "--profile", "small", "--upload-size", "1" }, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -149,7 +149,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--profile", "tiny", "--download-size", "5000" });
+            var result = await host.RunAsync(new[] { "--profile", "tiny", "--download-size", "5000" }, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -164,7 +164,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(new[] { "--no-download", "--profile", "large" });
+            var result = await host.RunAsync(new[] { "--no-download", "--profile", "large" }, TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);

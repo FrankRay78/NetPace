@@ -178,8 +178,8 @@ public sealed class ThemeTests
         // and the colours this theme is let off the white-background half of the test, read from
         // the slots they are named against so a slot moved to another colour carries its exemption
         var exempt = LightBackgroundExemptions()
-            .Where(row => (string)row[0] == name)
-            .Select(row => ColourOf(theme, (string)row[1]))
+            .Where(row => row.Data.Item1 == name)
+            .Select(row => ColourOf(theme, row.Data.Item2))
             .ToArray();
 
         // Then each clears the contrast floor against pure black, and each but the exempted ones

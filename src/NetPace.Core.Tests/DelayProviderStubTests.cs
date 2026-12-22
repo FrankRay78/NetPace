@@ -12,9 +12,9 @@ public sealed class DelayProviderStubTests
         var stub = new DelayProviderStub();
 
         // When
-        await stub.DelayAsync(500);
-        await stub.DelayAsync(100);
-        await stub.DelayAsync(500);
+        await stub.DelayAsync(500, TestContext.Current.CancellationToken);
+        await stub.DelayAsync(100, TestContext.Current.CancellationToken);
+        await stub.DelayAsync(500, TestContext.Current.CancellationToken);
 
         // Then a consumer can assert which pauses its own code asked for.
         Assert.Equal([500, 100, 500], stub.RequestedDelays);
@@ -40,7 +40,7 @@ public sealed class DelayProviderStubTests
 
         // When
         var stopwatch = Stopwatch.StartNew();
-        await stub.DelayAsync(60_000);
+        await stub.DelayAsync(60_000, TestContext.Current.CancellationToken);
         stopwatch.Stop();
 
         // Then a consumer's test of delayed code runs at once rather than in real time.

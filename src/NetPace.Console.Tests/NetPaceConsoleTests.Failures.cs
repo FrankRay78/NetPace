@@ -30,7 +30,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When (default settings)
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the process succeeds and the failure is visible as a count annotation on the
             // upload token.
@@ -48,7 +48,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When (default settings)
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then a real speed is shown beside the failure count rather than a zero: the counts
             // are what say the test failed, not the figure.
@@ -68,7 +68,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync([format]);
+            var result = await host.RunAsync([format], TestContext.Current.CancellationToken);
 
             // Then every format carries the delivered figure beside the counts that say the test
             // failed, so the formats do not disagree about what the link did.
@@ -85,7 +85,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--fail-on", "Total"]);
+            var result = await host.RunAsync(["--fail-on", "Total"], TestContext.Current.CancellationToken);
 
             // Then --fail-on still fails the run: it reads the request counts, not the figure, so a
             // speed beside zero successes does not mask a total failure.
@@ -108,7 +108,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(mock);
 
             // When
-            var result = await host.RunAsync(["--fail-on", failOn]);
+            var result = await host.RunAsync(["--fail-on", failOn], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -128,7 +128,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(mock);
 
             // When
-            var result = await host.RunAsync(["--server-url", "http://unreachable.example/upload.php"]);
+            var result = await host.RunAsync(["--server-url", "http://unreachable.example/upload.php"], TestContext.Current.CancellationToken);
 
             // Then the network condition is reported as data, not as a NetPace fault.
             Assert.Equal(0, result.ExitCode);
@@ -147,7 +147,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(new ScriptedSpeedTester());
 
             // When
-            var result = await host.RunAsync(["--file", unwritable]);
+            var result = await host.RunAsync(["--file", unwritable], TestContext.Current.CancellationToken);
 
             // Then the path renders literally and the process reports the fault.
             Assert.Equal(1, result.ExitCode);
@@ -162,7 +162,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then the token names how many of the requests failed.
             Assert.Equal(0, result.ExitCode);
@@ -177,7 +177,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the JSON carries the counts alongside a zero speed - the schema stays the same
             // shape whether or not the test succeeded, matching normal and CSV output.
@@ -193,7 +193,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--json", "--no-upload"]);
+            var result = await host.RunAsync(["--json", "--no-upload"], TestContext.Current.CancellationToken);
 
             // Then the skipped upload contributes no fields at all, while the all-failed download
             // reports a zero speed and its counts - the two outcomes stay distinguishable.
@@ -209,7 +209,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the data row carries UploadSuccessCount=0 and UploadFailureCount=32 beside the zero
             // speed.
@@ -224,7 +224,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then the Upload line carries the failure.
             Assert.Equal(0, result.ExitCode);
@@ -238,7 +238,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--fail-on", "Total"]);
+            var result = await host.RunAsync(["--fail-on", "Total"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -263,7 +263,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync([format, "--fail-on", "Total"]);
+            var result = await host.RunAsync([format, "--fail-on", "Total"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -276,7 +276,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When (explicit default)
-            var result = await host.RunAsync(["--fail-on", "None"]);
+            var result = await host.RunAsync(["--fail-on", "None"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -289,7 +289,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--fail-on", "Partial"]);
+            var result = await host.RunAsync(["--fail-on", "Partial"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -302,7 +302,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--fail-on", "Total"]);
+            var result = await host.RunAsync(["--fail-on", "Total"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -318,7 +318,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--quiet", "--fail-on", "Total"]);
+            var result = await host.RunAsync(["--quiet", "--fail-on", "Total"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(4, result.ExitCode);
@@ -338,7 +338,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(mock);
 
             // When run with the default latency probe enabled.
-            var result = await host.RunAsync(["--server-url", "http://unreachable.example/upload.php"]);
+            var result = await host.RunAsync(["--server-url", "http://unreachable.example/upload.php"], TestContext.Current.CancellationToken);
 
             // Then the reason reaches the error stream and the process exits 0 (not 1).
             Assert.Equal(0, result.ExitCode);
@@ -358,7 +358,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(mock);
 
             // When
-            var result = await host.RunAsync([]);
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(1, result.ExitCode);
@@ -372,7 +372,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When run with --count under --fail-on total.
-            var result = await host.RunAsync(["--count", "5", "--fail-on", "Total", "--simple"]);
+            var result = await host.RunAsync(["--count", "5", "--fail-on", "Total", "--simple"], TestContext.Current.CancellationToken);
 
             // Then it exits 4 at the first triggering measurement - the snapshot carries one
             // run's lines, not five runs'.
@@ -391,7 +391,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(mock);
 
             // When run with --count under --fail-on total.
-            var result = await host.RunAsync(["--count", "5", "--fail-on", "Total", "--simple"]);
+            var result = await host.RunAsync(["--count", "5", "--fail-on", "Total", "--simple"], TestContext.Current.CancellationToken);
 
             // Then the process stops at the first iteration rather than reporting all five.
             Assert.Equal(4, result.ExitCode);

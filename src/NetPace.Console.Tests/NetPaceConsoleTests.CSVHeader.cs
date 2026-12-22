@@ -55,12 +55,12 @@ public sealed partial class NetPaceConsoleTests
 
             for (var run = 0; run < 3; run++)
             {
-                var result = await NewHost(clock).RunAsync(["--csv", "--file", log.FilePath]);
+                var result = await NewHost(clock).RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
                 Assert.Equal(0, result.ExitCode);
             }
 
             // Then the file holds one header line followed by three data rows
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -70,15 +70,15 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given an empty log file exists
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, string.Empty);
+            await System.IO.File.WriteAllTextAsync(log.FilePath, string.Empty, TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the file holds the header line followed by one data row
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -89,15 +89,15 @@ public sealed partial class NetPaceConsoleTests
             // Given a log file already holding content. Nothing reads what that content is, only
             // whether there is any, so it does not need to be a well-formed log.
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, "rows from an earlier run\n");
+            await System.IO.File.WriteAllTextAsync(log.FilePath, "rows from an earlier run\n", TestContext.Current.CancellationToken);
 
             // When a CSV result overwrites it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath, "--file-mode", "Overwrite"]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath, "--file-mode", "Overwrite"], TestContext.Current.CancellationToken);
 
             // Then the file holds only the header line and the new data row
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -107,17 +107,17 @@ public sealed partial class NetPaceConsoleTests
             // Given a log file that already holds a header and a row from an earlier run
             using var log = new TempLogFile();
 
-            var first = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var first = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
             Assert.Equal(0, first.ExitCode);
 
             // When a second run appends to it
-            var second = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var second = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the terminal still labels its columns, while the file gains a data row only
             Assert.Equal(0, second.ExitCode);
             await Verify(second.Output).UseTextForParameters("stdout");
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent).UseTextForParameters("file");
         }
 
@@ -129,7 +129,7 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost();
 
             // When NetPace runs
-            var result = await host.RunAsync(["--csv", "--no-csv-header"]);
+            var result = await host.RunAsync(["--csv", "--no-csv-header"], TestContext.Current.CancellationToken);
 
             // Then standard output holds the data row and no header line
             Assert.Equal(0, result.ExitCode);
@@ -144,7 +144,7 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost(incrementingClock: true);
 
             // When NetPace runs
-            var result = await host.RunAsync(["--csv", "--no-csv-header", "--count", "3"]);
+            var result = await host.RunAsync(["--csv", "--no-csv-header", "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then the output holds three data rows and no header line
             Assert.Equal(0, result.ExitCode);
@@ -180,12 +180,12 @@ public sealed partial class NetPaceConsoleTests
             using var log = new TempLogFile();
 
             // When NetPace runs with --csv --no-csv-header --file
-            var result = await NewHost().RunAsync(["--csv", "--no-csv-header", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--no-csv-header", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the file holds the data row and no header line
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -197,7 +197,7 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost(incrementingClock: true);
 
             // When NetPace runs
-            var result = await host.RunAsync(["--csv", "--count", "2"]);
+            var result = await host.RunAsync(["--csv", "--count", "2"], TestContext.Current.CancellationToken);
 
             // Then standard output holds one header line followed by two data rows
             Assert.Equal(0, result.ExitCode);
@@ -211,7 +211,7 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost();
 
             // When NetPace runs
-            var result = await host.RunAsync(["--simple", "--no-csv-header"]);
+            var result = await host.RunAsync(["--simple", "--no-csv-header"], TestContext.Current.CancellationToken);
 
             // Then the run is accepted and the output is unchanged
             Assert.Equal(0, result.ExitCode);
@@ -225,12 +225,12 @@ public sealed partial class NetPaceConsoleTests
             using var log = new TempLogFile();
 
             // When a CSV result is written to the file
-            var result = await NewHost().RunAsync(["--quiet", "--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--quiet", "--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the file holds the header line followed by one data row
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -240,16 +240,16 @@ public sealed partial class NetPaceConsoleTests
             // Given a log file that already holds a header and a row from an earlier quiet run
             using var log = new TempLogFile();
 
-            var first = await NewHost().RunAsync(["--quiet", "--csv", "--file", log.FilePath]);
+            var first = await NewHost().RunAsync(["--quiet", "--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
             Assert.Equal(0, first.ExitCode);
 
             // When a second quiet run appends to it
-            var second = await NewHost().RunAsync(["--quiet", "--csv", "--file", log.FilePath]);
+            var second = await NewHost().RunAsync(["--quiet", "--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the file gains a data row only
             Assert.Equal(0, second.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -261,12 +261,12 @@ public sealed partial class NetPaceConsoleTests
 
             // When one run appends three results to it
             var result = await NewHost(incrementingClock: true)
-                .RunAsync(["--csv", "--file", log.FilePath, "--count", "3"]);
+                .RunAsync(["--csv", "--file", log.FilePath, "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then the file holds one header line followed by three data rows
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -276,15 +276,15 @@ public sealed partial class NetPaceConsoleTests
             // Given a log file that every reader shows as empty, which is what an older NetPace
             // left when a run ended before writing a row
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllBytesAsync(log.FilePath, Encoding.UTF8.GetPreamble());
+            await System.IO.File.WriteAllBytesAsync(log.FilePath, Encoding.UTF8.GetPreamble(), TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the log gains the header, rather than collecting rows under none for good
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -293,15 +293,15 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a log file holding nothing but the line ending `echo > log.csv` leaves behind
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, "\n");
+            await System.IO.File.WriteAllTextAsync(log.FilePath, "\n", TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the header is the log's first line, not one below a blank line
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -311,15 +311,15 @@ public sealed partial class NetPaceConsoleTests
             // Given a log file holding a byte-order mark and a Windows line ending, the longest file
             // that still holds no row
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllBytesAsync(log.FilePath, [.. Encoding.UTF8.GetPreamble(), (byte)'\r', (byte)'\n']);
+            await System.IO.File.WriteAllBytesAsync(log.FilePath, [.. Encoding.UTF8.GetPreamble(), (byte)'\r', (byte)'\n'], TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the header is the log's first line
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -328,15 +328,15 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a log file holding nothing but the line ending `echo.>log.csv` leaves behind
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, "\r\n");
+            await System.IO.File.WriteAllTextAsync(log.FilePath, "\r\n", TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the header is the log's first line
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -345,15 +345,15 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a log file of blank lines, one byte longer than the longest file that holds no row
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, "\r\n\r\n\r\n");
+            await System.IO.File.WriteAllTextAsync(log.FilePath, "\r\n\r\n\r\n", TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then those lines are kept and the row is added beneath them, with no header
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -366,17 +366,17 @@ public sealed partial class NetPaceConsoleTests
             // service account can be. File modes are a Unix permission model, so this fails loudly
             // rather than skipping on Windows (CONVENTIONS.md, Testing: no skipped tests).
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, string.Empty);
+            await System.IO.File.WriteAllTextAsync(log.FilePath, string.Empty, TestContext.Current.CancellationToken);
             System.IO.File.SetUnixFileMode(log.FilePath, UnixFileMode.UserWrite);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then the run succeeds and the log holds the header line followed by one data row
             Assert.Equal(0, result.ExitCode);
 
             System.IO.File.SetUnixFileMode(log.FilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -385,15 +385,15 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a log file whose content is shorter than a byte-order mark and a line ending
             using var log = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(log.FilePath, "x\n");
+            await System.IO.File.WriteAllTextAsync(log.FilePath, "x\n", TestContext.Current.CancellationToken);
 
             // When a CSV result is appended to it
-            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", log.FilePath], TestContext.Current.CancellationToken);
 
             // Then that content is kept and the row is added beneath it, with no header
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -404,17 +404,17 @@ public sealed partial class NetPaceConsoleTests
             using var target = new TempLogFile();
             using var link = new TempLogFile();
 
-            var first = await NewHost().RunAsync(["--csv", "--file", target.FilePath]);
+            var first = await NewHost().RunAsync(["--csv", "--file", target.FilePath], TestContext.Current.CancellationToken);
             Assert.Equal(0, first.ExitCode);
             System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
 
             // When a CSV result is appended through the link
-            var second = await NewHost().RunAsync(["--csv", "--file", link.FilePath]);
+            var second = await NewHost().RunAsync(["--csv", "--file", link.FilePath], TestContext.Current.CancellationToken);
 
             // Then the log gains a data row only
             Assert.Equal(0, second.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(target.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(target.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -424,16 +424,16 @@ public sealed partial class NetPaceConsoleTests
             // Given a link to an empty log
             using var target = new TempLogFile();
             using var link = new TempLogFile();
-            await System.IO.File.WriteAllTextAsync(target.FilePath, string.Empty);
+            await System.IO.File.WriteAllTextAsync(target.FilePath, string.Empty, TestContext.Current.CancellationToken);
             System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
 
             // When a CSV result is appended through the link
-            var result = await NewHost().RunAsync(["--csv", "--file", link.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", link.FilePath], TestContext.Current.CancellationToken);
 
             // Then the log holds the header line followed by one data row
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(target.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(target.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -446,12 +446,12 @@ public sealed partial class NetPaceConsoleTests
             System.IO.File.CreateSymbolicLink(link.FilePath, target.FilePath);
 
             // When a CSV result is appended through the link
-            var result = await NewHost().RunAsync(["--csv", "--file", link.FilePath]);
+            var result = await NewHost().RunAsync(["--csv", "--file", link.FilePath], TestContext.Current.CancellationToken);
 
             // Then a fresh log starts with the header line followed by one data row
             Assert.Equal(0, result.ExitCode);
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(target.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(target.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -485,7 +485,7 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost(ServiceWhoseProbeThrows(probe => probe == 1), new NoDelayStub());
 
             // When NetPace runs with --csv --count 3
-            var result = await host.RunAsync(["--server-url", ProbedServerUrl, "--csv", "--count", "3"]);
+            var result = await host.RunAsync(["--server-url", ProbedServerUrl, "--csv", "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then standard output holds one header line, directly above the first of the two rows,
             // and the test that failed was reported on standard error
@@ -502,15 +502,14 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost(ServiceWhoseProbeThrows(probe => probe == 1), new NoDelayStub());
 
             // When NetPace appends that run's results to it
-            var result = await host.RunAsync(
-                ["--server-url", ProbedServerUrl, "--csv", "--file", log.FilePath, "--count", "3"]);
+            var result = await host.RunAsync(["--server-url", ProbedServerUrl, "--csv", "--file", log.FilePath, "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then the log holds one header line followed by the two rows, rather than collecting
             // rows under no column names, and the test that failed was reported on standard error
             Assert.Equal(0, result.ExitCode);
             Assert.Equal(1, Occurrences(result.ErrorOutput, "Could not open socket"));
 
-            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath);
+            var fileContent = await System.IO.File.ReadAllTextAsync(log.FilePath, TestContext.Current.CancellationToken);
             await Verify(fileContent);
         }
 
@@ -521,7 +520,7 @@ public sealed partial class NetPaceConsoleTests
             var host = NewHost(ServiceWhoseProbeThrows(_ => true), new NoDelayStub());
 
             // When NetPace runs with --csv --count 3
-            var result = await host.RunAsync(["--server-url", ProbedServerUrl, "--csv", "--count", "3"]);
+            var result = await host.RunAsync(["--server-url", ProbedServerUrl, "--csv", "--count", "3"], TestContext.Current.CancellationToken);
 
             // Then it wrote no row, so it wrote no header either, and all three failures were
             // reported on standard error rather than passing in silence

@@ -20,14 +20,14 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync([file, testFile]);
+                var result = await host.RunAsync([file, testFile], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
-                await Verify(result.Output).DisableRequireUniquePrefix();
+                await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters();
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
-                await Verify(fileContent).DisableRequireUniquePrefix();
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
+                await Verify(fileContent).DisableRequireUniquePrefix().IgnoreParameters();
             }
             finally
             {
@@ -52,14 +52,14 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--csv", file, testFile]);
+                var result = await host.RunAsync(["--csv", file, testFile], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
-                await Verify(result.Output).DisableRequireUniquePrefix(); ;
+                await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters(); ;
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
-                await Verify(fileContent).DisableRequireUniquePrefix(); ;
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
+                await Verify(fileContent).DisableRequireUniquePrefix().IgnoreParameters(); ;
             }
             finally
             {
@@ -84,14 +84,14 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--json", file, testFile]);
+                var result = await host.RunAsync(["--json", file, testFile], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
-                await Verify(result.Output).DisableRequireUniquePrefix(); ;
+                await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters(); ;
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
-                await Verify(fileContent).DisableRequireUniquePrefix(); ;
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
+                await Verify(fileContent).DisableRequireUniquePrefix().IgnoreParameters(); ;
             }
             finally
             {
@@ -114,13 +114,13 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Append"]);
+                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Append"], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
                 Assert.True(System.IO.File.Exists(testFile));
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 await Verify(fileContent);
             }
             finally
@@ -144,13 +144,13 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Overwrite"]);
+                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Overwrite"], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
                 Assert.True(System.IO.File.Exists(testFile));
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 await Verify(fileContent);
             }
             finally
@@ -171,18 +171,18 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // Create a file with existing content
-                await System.IO.File.WriteAllTextAsync(testFile, "OLD CONTENT THAT SHOULD BE REPLACED");
+                await System.IO.File.WriteAllTextAsync(testFile, "OLD CONTENT THAT SHOULD BE REPLACED", TestContext.Current.CancellationToken);
 
                 var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Overwrite"]);
+                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Overwrite"], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 await Verify(fileContent);
             }
             finally
@@ -203,18 +203,18 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // Create a file with existing content
-                await System.IO.File.WriteAllTextAsync(testFile, "FIRST RUN\n");
+                await System.IO.File.WriteAllTextAsync(testFile, "FIRST RUN\n", TestContext.Current.CancellationToken);
 
                 var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--file", testFile]);
+                var result = await host.RunAsync(["--file", testFile], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 await Verify(fileContent);
             }
             finally
@@ -235,18 +235,18 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // Create a file with existing content
-                await System.IO.File.WriteAllTextAsync(testFile, "EXISTING CONTENT\n");
+                await System.IO.File.WriteAllTextAsync(testFile, "EXISTING CONTENT\n", TestContext.Current.CancellationToken);
 
                 var services = StubServices();
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Append"]);
+                var result = await host.RunAsync(["--file", testFile, "--file-mode", "Append"], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 await Verify(fileContent);
             }
             finally
@@ -268,7 +268,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--file", invalidPath]);
+            var result = await host.RunAsync(["--file", invalidPath], TestContext.Current.CancellationToken);
 
             // Then the fault is on the error stream, with nothing on standard output.
             Assert.Equal(1, result.ExitCode);
@@ -294,12 +294,12 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync([quiet, "--count", "ABC", "--file", testFile]);
+                var result = await host.RunAsync([quiet, "--count", "ABC", "--file", testFile], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(2, result.ExitCode);
                 Assert.Empty(result.Output);
-                await Verify(result.ErrorOutput).DisableRequireUniquePrefix();
+                await Verify(result.ErrorOutput).DisableRequireUniquePrefix().IgnoreParameters();
 
                 // NetPace terminates when trying to parse the commandline arguments,
                 // hence it never gets far enough to initialise the FileConsole.
@@ -337,16 +337,16 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync([quiet, "--file", testFile]);
+                var result = await host.RunAsync([quiet, "--file", testFile], TestContext.Current.CancellationToken);
 
                 // Then the error is on the error stream alone: neither standard output, which
                 // --quiet silenced, nor the log, which holds results only.
                 Assert.Equal(0, result.ExitCode);
                 Assert.Empty(result.Output);
 
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 Assert.Empty(fileContent);
-                await Verify(result.ErrorOutput).DisableRequireUniquePrefix();
+                await Verify(result.ErrorOutput).DisableRequireUniquePrefix().IgnoreParameters();
             }
             finally
             {

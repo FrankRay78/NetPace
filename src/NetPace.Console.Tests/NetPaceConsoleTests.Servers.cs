@@ -64,7 +64,7 @@ public sealed partial class NetPaceConsoleTests
             var host = UnrulyServerHost();
 
             // When
-            var result = await host.RunAsync(["servers"]);
+            var result = await host.RunAsync(["servers"], TestContext.Current.CancellationToken);
 
             // Then every server is listed, with each detail as the server published it.
             Assert.Equal(0, result.ExitCode);
@@ -80,7 +80,7 @@ public sealed partial class NetPaceConsoleTests
             var host = UnrulyServerHost();
 
             // When
-            var result = await host.RunAsync(["servers", "--latency"]);
+            var result = await host.RunAsync(["servers", "--latency"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -96,7 +96,7 @@ public sealed partial class NetPaceConsoleTests
             var host = UnrulyServerHost();
 
             // When
-            var result = await host.RunAsync(["servers", "--fastest"]);
+            var result = await host.RunAsync(["servers", "--fastest"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -113,7 +113,7 @@ public sealed partial class NetPaceConsoleTests
             var host = UnrulyServerHost(recordColour: true);
 
             // When
-            var result = await host.RunAsync(["servers"]);
+            var result = await host.RunAsync(["servers"], TestContext.Current.CancellationToken);
 
             // Then the sponsor reading "[bold]" appears as that literal text, drawn in no colour or
             // emphasis of its own - the same as the sponsors beside it.
@@ -130,7 +130,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", "--fastest"]);
+            var result = await host.RunAsync(["servers", "--fastest"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -144,7 +144,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(["servers", "-f"]);
+            var result = await host.RunAsync(["servers", "-f"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -161,7 +161,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers"]);
+            var result = await host.RunAsync(["servers"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -179,7 +179,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", "-l"]);
+            var result = await host.RunAsync(["servers", "-l"], TestContext.Current.CancellationToken);
 
             // Then each latency has a space between the number and ms, as simple output writes it
             Assert.Equal(0, result.ExitCode);
@@ -195,7 +195,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", "-l"]);
+            var result = await host.RunAsync(["servers", "-l"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -215,13 +215,13 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(commandLine.Split(' '));
+            var result = await host.RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the user is told no servers were available, on the error stream, and the exit
             // code reports that NetPace itself worked - the same as a speed test that finds none.
             Assert.Equal(0, result.ExitCode);
             Assert.Empty(result.Output);
-            await Verify(result.ErrorOutput).DisableRequireUniquePrefix();
+            await Verify(result.ErrorOutput).DisableRequireUniquePrefix().IgnoreParameters();
         }
 
         [Fact]
@@ -237,7 +237,7 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(["servers", "--fastest"]);
+            var result = await host.RunAsync(["servers", "--fastest"], TestContext.Current.CancellationToken);
 
             // Then the failure is on the error stream, and standard output carries only the hint
             // the listing had already written.
@@ -257,7 +257,7 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(["servers", "--latency"]);
+            var result = await host.RunAsync(["servers", "--latency"], TestContext.Current.CancellationToken);
 
             // Then every row carries "-", as the user guide documents, and the exit code reports
             // that NetPace itself worked.
@@ -278,13 +278,13 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(commandLine.Split(' '));
+            var result = await host.RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the failure is reported on the error stream, and the exit code reports that
             // NetPace itself worked.
             Assert.Equal(0, result.ExitCode);
             Assert.Empty(result.Output);
-            await Verify(result.ErrorOutput).DisableRequireUniquePrefix();
+            await Verify(result.ErrorOutput).DisableRequireUniquePrefix().IgnoreParameters();
         }
 
         [Theory]
@@ -303,13 +303,13 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(commandLine.Split(' '));
+            var result = await host.RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the user is told what went wrong on the error stream, rather than the command
             // stopping silently as though they had pressed Ctrl+C.
             Assert.Equal(0, result.ExitCode);
             Assert.Empty(result.Output);
-            await Verify(result.ErrorOutput).DisableRequireUniquePrefix();
+            await Verify(result.ErrorOutput).DisableRequireUniquePrefix().IgnoreParameters();
         }
 
         [Theory]
@@ -323,7 +323,7 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(commandLine.Split(' '));
+            var result = await host.RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then the exit code reports that NetPace failed, not the network - the other half of
             // the split the speed test already follows, which no network outcome above reaches.
@@ -352,7 +352,7 @@ public sealed partial class NetPaceConsoleTests
 
             // Then the command stops, nothing is reported, and the exit code is 0.
             Assert.Equal(0, result.ExitCode);
-            await Verify(result.Output).DisableRequireUniquePrefix();
+            await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters();
         }
 
         [Fact]
@@ -426,11 +426,11 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["servers", help]);
+            var result = await host.RunAsync(["servers", help], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
-            await Verify(result.Output).DisableRequireUniquePrefix();
+            await Verify(result.Output).DisableRequireUniquePrefix().IgnoreParameters();
         }
     }
 }

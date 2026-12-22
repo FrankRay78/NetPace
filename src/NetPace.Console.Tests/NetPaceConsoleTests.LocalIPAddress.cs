@@ -51,8 +51,7 @@ public sealed partial class NetPaceConsoleTests
                 var url = provider == "ookla" ? server.OoklaUrl : server.Url;
 
                 // When
-                var result = await RealProviderHost().RunAsync(
-                    ["--provider", provider, "--server-url", url, "--profile", "tiny", "--json", "--local-ipaddress", address.ToString()]);
+                var result = await RealProviderHost().RunAsync(["--provider", provider, "--server-url", url, "--profile", "tiny", "--json", "--local-ipaddress", address.ToString()], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
@@ -78,7 +77,7 @@ public sealed partial class NetPaceConsoleTests
             using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
 
             // When
-            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", value]);
+            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", value], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(1, result.ExitCode);
@@ -99,7 +98,7 @@ public sealed partial class NetPaceConsoleTests
             using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
 
             // When
-            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", value]);
+            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", value], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -115,7 +114,7 @@ public sealed partial class NetPaceConsoleTests
             using var server = new LoopbackSpeedTestServer(IPAddress.Loopback);
 
             // When
-            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", "::1"]);
+            var result = await RealProviderHost().RunAsync(["--server-url", server.OoklaUrl, "--local-ipaddress", "::1"], TestContext.Current.CancellationToken);
 
             // Then the run fails as any unreachable server does: reported, and exit 0.
             Assert.Equal(0, result.ExitCode);
@@ -133,7 +132,7 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(["--server-url", "http://speedtest.example/", "--local-ipaddress", "10.9.8.7"]);
+            var result = await host.RunAsync(["--server-url", "http://speedtest.example/", "--local-ipaddress", "10.9.8.7"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Contains("10.9.8.7", result.ErrorOutput);
@@ -148,7 +147,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync([format, "--local-ipaddress", "10.9.8.7"]);
+            var result = await host.RunAsync([format, "--local-ipaddress", "10.9.8.7"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -163,7 +162,7 @@ public sealed partial class NetPaceConsoleTests
             var (services, accessor) = BuildServicesWithSettingsAccessor();
 
             // When
-            var result = await GetCommandLineTestHost(services).RunAsync([]);
+            var result = await GetCommandLineTestHost(services).RunAsync([], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -179,7 +178,7 @@ public sealed partial class NetPaceConsoleTests
             var (services, accessor) = BuildServicesWithSettingsAccessor();
 
             // When
-            var result = await GetCommandLineTestHost(services).RunAsync([first, second, third]);
+            var result = await GetCommandLineTestHost(services).RunAsync([first, second, third], TestContext.Current.CancellationToken);
 
             // Then the provider's settings carry the address.
             Assert.Equal(0, result.ExitCode);
@@ -193,7 +192,7 @@ public sealed partial class NetPaceConsoleTests
         public async Task Servers_RefusesAnUnusableAddressAsASpeedTestDoes(string value, int exitCode)
         {
             // When
-            var result = await RealProviderHost().RunAsync(["servers", "--local-ipaddress", value]);
+            var result = await RealProviderHost().RunAsync(["servers", "--local-ipaddress", value], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(exitCode, result.ExitCode);
@@ -211,7 +210,7 @@ public sealed partial class NetPaceConsoleTests
             });
 
             // When
-            var result = await host.RunAsync(["servers", "--local-ipaddress", "10.9.8.7"]);
+            var result = await host.RunAsync(["servers", "--local-ipaddress", "10.9.8.7"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Contains("Network is unreachable", result.ErrorOutput);

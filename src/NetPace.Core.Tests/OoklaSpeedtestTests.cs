@@ -165,7 +165,7 @@ public sealed partial class OoklaSpeedtestTests
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
 
         // When
-        var servers = await speedtest.GetServersAsync();
+        var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then
         servers.ShouldNotBeNull();
@@ -196,7 +196,7 @@ public sealed partial class OoklaSpeedtestTests
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
 
         // When
-        var servers = await speedtest.GetServersAsync();
+        var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then
         servers.ShouldNotBeNull();
@@ -228,7 +228,7 @@ public sealed partial class OoklaSpeedtestTests
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
 
         // When
-        var servers = await speedtest.GetServersAsync();
+        var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then
         servers.ShouldNotBeNull();
@@ -249,7 +249,7 @@ public sealed partial class OoklaSpeedtestTests
         var speedtest = new OoklaSpeedtest(httpClientOverride: httpClient);
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetServersAsync());
+        var exception = await Record.ExceptionAsync(() => speedtest.GetServersAsync(TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldNotBeNull();
@@ -303,7 +303,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
         // When
-        var result = await speedtest.GetServerLatencyAsync(server);
+        var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -334,7 +334,7 @@ public sealed partial class OoklaSpeedtestTests
         var speedtest = new OoklaSpeedtest(settings, httpClient);
 
         // When
-        var result = await speedtest.GetServerLatencyAsync("http://testserver.com/");
+        var result = await speedtest.GetServerLatencyAsync("http://testserver.com/", TestContext.Current.CancellationToken);
 
         // Then the sponsor reads as a placeholder rather than an aside, and nothing stands in for
         // a location the caller never supplied.
@@ -370,7 +370,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
         // When
-        var result = await speedtest.GetServerLatencyAsync(server);
+        var result = await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -391,7 +391,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://failserver.com/", Sponsor = "FailSponsor", Location = "FailLocation" };
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server));
+        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldNotBeNull();
@@ -412,7 +412,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://badserver.com/", Sponsor = "BadSponsor", Location = "BadLocation" };
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server));
+        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldNotBeNull();
@@ -473,7 +473,7 @@ public sealed partial class OoklaSpeedtestTests
         var percentageComplete = new List<int>();
 
         // When
-        var result = await speedtest.GetServerLatencyAsync(server, new SynchronousProgress<LatencyTestProgress>(progress => percentageComplete.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetServerLatencyAsync(server, new SynchronousProgress<LatencyTestProgress>(progress => percentageComplete.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -523,7 +523,7 @@ public sealed partial class OoklaSpeedtestTests
             // so the measurement still completes. SynchronousProgress runs the throw inline, so
             // this exercises production isolation (not System.Progress<T>'s async swallowing).
             throw new InvalidOperationException();
-        })));
+        }), TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldBeNull();
@@ -552,7 +552,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
         // When
-        await speedtest.GetServerLatencyAsync(server);
+        await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         // With 3 iterations, we expect 2 delays (between iterations, not before first)
@@ -583,7 +583,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
         // When
-        await speedtest.GetServerLatencyAsync(server);
+        await speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         // With 0ms interval, no delays should be requested
@@ -623,10 +623,7 @@ public sealed partial class OoklaSpeedtestTests
         var diagnostics = new List<RequestDiagnostic>();
 
         // When
-        var result = await speedtest.GetFastestServerByLatencyAsync(
-            servers,
-            new SynchronousProgress<SpeedTestProgress>(_ => quickerScreened.TrySetResult()),
-            Collect(diagnostics));
+        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(_ => quickerScreened.TrySetResult()), Collect(diagnostics), TestContext.Current.CancellationToken);
 
         // Then both candidates were actually screened - asserted, because a gate that never opened
         // would leave the slower one abandoned at the ceiling and the comparison below unmade.
@@ -669,7 +666,7 @@ public sealed partial class OoklaSpeedtestTests
         };
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers));
+        var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldNotBeNull();
@@ -732,7 +729,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -764,7 +761,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -804,7 +801,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetFastestServerByLatencyAsync(servers, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -841,7 +838,7 @@ public sealed partial class OoklaSpeedtestTests
             // so the measurement still completes. SynchronousProgress runs the throw inline, so
             // this exercises production isolation (not System.Progress<T>'s async swallowing).
             throw new InvalidOperationException();
-        })));
+        }), TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldBeNull();
@@ -914,7 +911,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server);
+        var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -973,7 +970,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server);
+        var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1018,7 +1015,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1076,7 +1073,7 @@ public sealed partial class OoklaSpeedtestTests
         await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress =>
         {
             progressReports.Add(progress.PercentageComplete);
-        }));
+        }), TestContext.Current.CancellationToken);
 
         // Then
         progressReports.ShouldNotBeNull();
@@ -1109,7 +1106,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1141,7 +1138,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server);
+        var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1175,7 +1172,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server);
+        var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1212,7 +1209,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(server);
+        var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1249,7 +1246,7 @@ public sealed partial class OoklaSpeedtestTests
             // so the measurement still completes. SynchronousProgress runs the throw inline, so
             // this exercises production isolation (not System.Progress<T>'s async swallowing).
             throw new InvalidOperationException();
-        })));
+        }), TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldBeNull();
@@ -1284,7 +1281,7 @@ public sealed partial class OoklaSpeedtestTests
         await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress =>
         {
             progressReports.Add(progress);
-        }));
+        }), TestContext.Current.CancellationToken);
 
         // Then
         progressReports.ShouldNotBeEmpty();
@@ -1338,7 +1335,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(server);
+        var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1383,7 +1380,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(server);
+        var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1421,7 +1418,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetUploadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1479,7 +1476,7 @@ public sealed partial class OoklaSpeedtestTests
         await speedtest.GetUploadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress =>
         {
             progressReports.Add(progress.PercentageComplete);
-        }));
+        }), TestContext.Current.CancellationToken);
 
         // Then
         progressReports.ShouldNotBeNull();
@@ -1521,7 +1518,7 @@ public sealed partial class OoklaSpeedtestTests
         var progressReports = new List<int>();
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)));
+        var result = await speedtest.GetUploadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress => progressReports.Add(progress.PercentageComplete)), TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1553,7 +1550,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(server);
+        var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1587,7 +1584,7 @@ public sealed partial class OoklaSpeedtestTests
         var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(server);
+        var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then
         result.ShouldNotBeNull();
@@ -1628,7 +1625,7 @@ public sealed partial class OoklaSpeedtestTests
             // so the measurement still completes. SynchronousProgress runs the throw inline, so
             // this exercises production isolation (not System.Progress<T>'s async swallowing).
             throw new InvalidOperationException();
-        })));
+        }), TestContext.Current.CancellationToken));
 
         // Then
         exception.ShouldBeNull();
@@ -1663,7 +1660,7 @@ public sealed partial class OoklaSpeedtestTests
         await speedtest.GetUploadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(progress =>
         {
             progressReports.Add(progress);
-        }));
+        }), TestContext.Current.CancellationToken);
 
         // Then
         progressReports.ShouldNotBeEmpty();

@@ -30,7 +30,7 @@ public sealed partial class NetPaceConsoleTests
             // Given stdout is redirected to another program
 
             // When
-            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--json"]);
+            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--json"], cancellationToken: TestContext.Current.CancellationToken);
 
             // Then the result is a single line a standard JSON parser accepts, carrying the values
             // NetPace composed rather than values a line break landed inside.
@@ -38,7 +38,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Single(lines);
             AssertParsesAsJson(lines[0]);
 
-            Assert.Equal(await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, ["--json"]), output);
+            Assert.Equal(await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, ["--json"], cancellationToken: TestContext.Current.CancellationToken), output);
             await Verify(output);
         }
 
@@ -48,7 +48,7 @@ public sealed partial class NetPaceConsoleTests
             // Given stdout is redirected, and a server whose name and URL each pass 80 columns
 
             // When
-            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--json-pretty"], LongNamedServerTester());
+            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--json-pretty"], LongNamedServerTester(), cancellationToken: TestContext.Current.CancellationToken);
 
             // Then the indentation --json-pretty asks for is the only thing breaking lines, and every
             // value survives whole - the snapshot shows each long value unbroken.
@@ -64,7 +64,7 @@ public sealed partial class NetPaceConsoleTests
             // Given stdout is redirected to another program
 
             // When
-            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--csv"]);
+            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--csv"], cancellationToken: TestContext.Current.CancellationToken);
 
             // Then a CSV reader sees a one-line header and one line per result, every line carrying
             // the same number of fields.
@@ -72,7 +72,7 @@ public sealed partial class NetPaceConsoleTests
             Assert.Equal(2, lines.Length);
             AssertEveryLineMatchesTheHeaderFieldCount(lines);
 
-            Assert.Equal(await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, ["--csv"]), output);
+            Assert.Equal(await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, ["--csv"], cancellationToken: TestContext.Current.CancellationToken), output);
             await Verify(output);
         }
 
@@ -82,7 +82,7 @@ public sealed partial class NetPaceConsoleTests
             // Given stdout is redirected, and a run asked for three results
 
             // When
-            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--csv", "--count", "3"]);
+            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--csv", "--count", "3"], cancellationToken: TestContext.Current.CancellationToken);
 
             // Then the header still stands alone, and each of the three results is its own line
             var lines = Lines(output);
@@ -117,7 +117,7 @@ public sealed partial class NetPaceConsoleTests
             var service = new ScriptedSpeedTester { DownloadFactory = _ => ScriptedSpeedTester.Partial(150, 5) };
 
             // When
-            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--simple"], service);
+            var output = await RunAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--simple"], service, cancellationToken: TestContext.Current.CancellationToken);
 
             // Then the only line breaks are the ones the format defines - one per figure - so the
             // annotated figure arrives whole on its own line, which the snapshot carries. A line
@@ -136,7 +136,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await RunResultAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--csv"], service);
+            var result = await RunResultAtWidthAsync(CommandLineTestHost.RedirectedWidth, ["--csv"], service, cancellationToken: TestContext.Current.CancellationToken);
 
             // Then the error is unbroken on the error stream, so a reader taking it a line at a
             // time still sees the whole message, and standard output never carries it.
@@ -165,11 +165,11 @@ public sealed partial class NetPaceConsoleTests
             }
 
             // When
-            var narrow = await RunAtWidthAsync(CommandLineTestHost.NarrowTerminalWidth, [formatSwitch], Tester());
+            var narrow = await RunAtWidthAsync(CommandLineTestHost.NarrowTerminalWidth, [formatSwitch], Tester(), cancellationToken: TestContext.Current.CancellationToken);
 
             // Then nothing the window's width did shows in the output: it is what the same run writes
             // with no width limit at all, break for break.
-            var unlimited = await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, [formatSwitch], Tester());
+            var unlimited = await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, [formatSwitch], Tester(), cancellationToken: TestContext.Current.CancellationToken);
             Assert.Equal(unlimited, narrow);
 
             await Verify(narrow).UseParameters(formatSwitch);
@@ -183,10 +183,10 @@ public sealed partial class NetPaceConsoleTests
             // a narrow window whole, just as the machine-readable formats above do.
 
             // When
-            var narrow = await RunAtWidthAsync(CommandLineTestHost.NarrowTerminalWidth, []);
+            var narrow = await RunAtWidthAsync(CommandLineTestHost.NarrowTerminalWidth, [], cancellationToken: TestContext.Current.CancellationToken);
 
             // Then nothing the window's width did shows in the output.
-            var unlimited = await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, []);
+            var unlimited = await RunAtWidthAsync(CommandLineTestHost.UnlimitedWidth, [], cancellationToken: TestContext.Current.CancellationToken);
             Assert.Equal(unlimited, narrow);
 
             await Verify(narrow);
@@ -205,16 +205,16 @@ public sealed partial class NetPaceConsoleTests
             try
             {
                 // When the same run is made at a narrow terminal and at a wide one
-                var narrowOutput = await RunAtWidthAsync(CommandLineTestHost.NarrowTerminalWidth, ["--file", narrowFile], interactive: true);
-                var wideOutput = await RunAtWidthAsync(CommandLineTestHost.InteractiveTerminalWidth, ["--file", unlimitedFile], interactive: true);
+                var narrowOutput = await RunAtWidthAsync(CommandLineTestHost.NarrowTerminalWidth, ["--file", narrowFile], interactive: true, cancellationToken: TestContext.Current.CancellationToken);
+                var wideOutput = await RunAtWidthAsync(CommandLineTestHost.InteractiveTerminalWidth, ["--file", unlimitedFile], interactive: true, cancellationToken: TestContext.Current.CancellationToken);
 
                 // Then the table on screen wrapped, which is what leaves the file leg with something
                 // to prove, and the file came out byte-identical either way: it never went through
                 // the console the terminal's width applies to.
                 Assert.NotEqual(wideOutput, narrowOutput);
 
-                var narrowContent = await System.IO.File.ReadAllTextAsync(narrowFile);
-                Assert.Equal(await System.IO.File.ReadAllTextAsync(unlimitedFile), narrowContent);
+                var narrowContent = await System.IO.File.ReadAllTextAsync(narrowFile, TestContext.Current.CancellationToken);
+                Assert.Equal(await System.IO.File.ReadAllTextAsync(unlimitedFile, TestContext.Current.CancellationToken), narrowContent);
 
                 await Verify(narrowContent);
             }

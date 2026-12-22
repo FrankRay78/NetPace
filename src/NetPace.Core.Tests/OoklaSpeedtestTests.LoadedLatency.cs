@@ -169,7 +169,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When the three probes have each gone out and answered, and the download then finishes.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             for (var probe = 0; probe < 3; probe++)
             {
@@ -178,7 +178,7 @@ public sealed partial class OoklaSpeedtestTests
             }
 
             release.SetResult();
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the result carries the figures of those three round trips.
             result.Latency.ShouldNotBeNull();
@@ -229,7 +229,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleUploadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When both probes have answered and the upload then finishes.
-            var upload = speedtest.GetUploadSpeedAsync(TestServer, null, watcher.Reporter);
+            var upload = speedtest.GetUploadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             for (var probe = 0; probe < 2; probe++)
             {
@@ -238,7 +238,7 @@ public sealed partial class OoklaSpeedtestTests
             }
 
             release.SetResult();
-            var result = await upload.WaitAsync(HangGuard);
+            var result = await upload.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the upload's result carries the figures of those two round trips.
             result.Latency.ShouldNotBeNull();
@@ -273,12 +273,12 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When the download starts and the first wait is asked for.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
             (await watcher.NextProbeReportedAsync()).ShouldBeTrue();
 
             release.SetResult();
-            await download.WaitAsync(HangGuard);
+            await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the wait before that probe was the configured 250 ms, and nothing was probed
             // before it - a probe at the transfer's start would see a line with no queue on it yet.
@@ -323,7 +323,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When all five have been and gone, and the download then finishes.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             for (var probe = 0; probe < 5; probe++)
             {
@@ -332,7 +332,7 @@ public sealed partial class OoklaSpeedtestTests
             }
 
             release.SetResult();
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the figures come from the four that answered - 10, 20, 30 and 40 ms.
             result.Latency.ShouldNotBeNull();
@@ -370,7 +370,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When all three have failed and the download then finishes.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             for (var probe = 0; probe < 3; probe++)
             {
@@ -379,7 +379,7 @@ public sealed partial class OoklaSpeedtestTests
             }
 
             release.SetResult();
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the download succeeded with its speed, and says under-load latency was not measured.
             result.BytesProcessed.ShouldBe(DownloadResponseBytes);
@@ -417,9 +417,9 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When the probe is outstanding and the download finishes under it.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
-            (await probeIssued.WaitAsync(HangGuard)).ShouldBeTrue();
+            (await probeIssued.WaitAsync(HangGuard, TestContext.Current.CancellationToken)).ShouldBeTrue();
 
             // And no wait for a second probe is asked for while the first is outstanding - a loop
             // that sent probes without awaiting them would ask for one straight away.
@@ -428,7 +428,7 @@ public sealed partial class OoklaSpeedtestTests
             release.SetResult();
 
             // Then the result is produced without waiting on the probe, and says not measured.
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
             result.Latency.ShouldBeNull();
 
             // And that one probe was recorded as abandoned rather than left unaccounted for,
@@ -456,7 +456,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When the download runs to completion.
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter).WaitAsync(HangGuard);
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then no probe was sent, and the result says under-load latency was not measured.
             watcher.Probes.ShouldBeEmpty();
@@ -497,12 +497,12 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient(), delays, clock);
 
             // When the probe has answered and the download's requests then all fail.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
             (await watcher.NextProbeReportedAsync()).ShouldBeTrue();
 
             release.SetResult();
-            var result = await download.WaitAsync(HangGuard);
+            var result = await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then nothing moved, so the probes did not see a loaded line and nothing is reported
             // for them - even though one of them answered.
@@ -531,7 +531,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient(), delays, clock);
 
             // When a download runs.
-            var result = await speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter).WaitAsync(HangGuard);
+            var result = await speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then nothing waited for a probe interval, no probe was sent, and the result says
             // under-load latency was not measured.
@@ -580,7 +580,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleDownloadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When all three have gone out and the download then finishes under the third.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             for (var probe = 0; probe < 2; probe++)
             {
@@ -589,10 +589,10 @@ public sealed partial class OoklaSpeedtestTests
             }
 
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
-            (await thirdProbeIssued.WaitAsync(HangGuard)).ShouldBeTrue();
+            (await thirdProbeIssued.WaitAsync(HangGuard, TestContext.Current.CancellationToken)).ShouldBeTrue();
 
             release.SetResult();
-            await download.WaitAsync(HangGuard);
+            await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the reporter received all three, each identifiable as a probe rather than as one
             // of the transfer's own requests, as succeeded, failed and cancelled.
@@ -623,7 +623,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient());
 
             // When the download starts.
-            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(TestServer));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(TestServer, TestContext.Current.CancellationToken));
 
             // Then it is rejected rather than run.
             exception.ShouldBeOfType<ArgumentOutOfRangeException>();
@@ -646,7 +646,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient());
 
             // When the upload starts.
-            var exception = await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(TestServer));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetUploadSpeedAsync(TestServer, TestContext.Current.CancellationToken));
 
             // Then it is rejected rather than run.
             exception.ShouldBeOfType<ArgumentOutOfRangeException>();
@@ -703,13 +703,13 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(SingleUploadSettings(), mockHttp.ToHttpClient(), delays, clock);
 
             // When one probe goes out while the upload to the resolved endpoint is held open.
-            var upload = speedtest.GetUploadSpeedAsync(TestServer, null, watcher.Reporter);
+            var upload = speedtest.GetUploadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
             (await watcher.NextProbeReportedAsync()).ShouldBeTrue();
 
             release.SetResult();
-            var result = await upload.WaitAsync(HangGuard);
+            var result = await upload.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then the probe was sent to the host actually carrying the upload, and answered.
             watcher.Probes.Count.ShouldBe(1);
@@ -751,7 +751,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient(), delays, clock);
 
             // When three probes have each gone out.
-            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter);
+            var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, TestContext.Current.CancellationToken);
 
             for (var probe = 0; probe < 3; probe++)
             {
@@ -760,7 +760,7 @@ public sealed partial class OoklaSpeedtestTests
             }
 
             release.SetResult();
-            await download.WaitAsync(HangGuard);
+            await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // Then every wait before a probe was that interval - not just the first, and not the
             // idle measurement's.
@@ -784,7 +784,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(settings, mockHttp.ToHttpClient());
 
             // When the download starts.
-            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(TestServer));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(TestServer, TestContext.Current.CancellationToken));
 
             // Then it is still rejected, and the guard names the interval rather than another setting.
             exception.ShouldBeOfType<ArgumentOutOfRangeException>()
@@ -829,12 +829,12 @@ public sealed partial class OoklaSpeedtestTests
             var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, CancellationToken.None, stop.Token);
 
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
-            await probeSent.Task.WaitAsync(HangGuard);
+            await probeSent.Task.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             await stop.CancelAsync();
 
             // Then the transfer reports rather than throwing.
-            await download.WaitAsync(HangGuard);
+            await download.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             // And the outstanding probe reads as stopped by the caller rather than as one the
             // transfer simply outlived.
@@ -890,7 +890,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // Then the caller's cancellation is what propagates: a Ctrl-C arriving during a stop
             // is still a Ctrl-C, so no figure is handed back.
-            var thrown = await Record.ExceptionAsync(() => download).WaitAsync(HangGuard);
+            var thrown = await Record.ExceptionAsync(() => download).AsTask().WaitAsync(HangGuard, TestContext.Current.CancellationToken);
             thrown.ShouldBeAssignableTo<OperationCanceledException>();
 
             // And the probe names the caller rather than the stop that arrived with it, so the
@@ -936,12 +936,12 @@ public sealed partial class OoklaSpeedtestTests
             var download = speedtest.GetDownloadSpeedAsync(TestServer, null, watcher.Reporter, caller.Token);
 
             (await delays.ReleaseNextAsync(HangGuard)).ShouldBeTrue();
-            await probeSent.Task.WaitAsync(HangGuard);
+            await probeSent.Task.WaitAsync(HangGuard, TestContext.Current.CancellationToken);
 
             await caller.CancelAsync();
 
             // Then the download propagates the cancellation rather than returning a result.
-            var thrown = await Record.ExceptionAsync(() => download).WaitAsync(HangGuard);
+            var thrown = await Record.ExceptionAsync(() => download).AsTask().WaitAsync(HangGuard, TestContext.Current.CancellationToken);
             thrown.ShouldBeAssignableTo<OperationCanceledException>();
 
             // And the outstanding probe was still accounted for, exactly once, as abandoned.

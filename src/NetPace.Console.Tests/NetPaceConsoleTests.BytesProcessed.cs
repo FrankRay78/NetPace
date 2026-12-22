@@ -26,7 +26,7 @@ public sealed partial class NetPaceConsoleTests
 
             // Given a run whose download received a known number of bytes and whose upload sent a
             // known number.
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the result carries both numbers exactly.
             Assert.Equal(0, result.ExitCode);
@@ -41,8 +41,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: A completed run reports the bytes it moved in CSV
 
             // Given the same stubbed run written in both machine-readable formats.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then the header names a column for each figure, the row carries the known numbers,
             // and they are the numbers JSON reports for the same stubbed run.
@@ -60,8 +60,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: A skipped direction has no byte figure
 
             // Given a run with no upload test.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-upload"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--no-upload"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-upload"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", "--no-upload"], TestContext.Current.CancellationToken);
 
             // Then the upload figure is an empty cell and an absent field, while the download
             // figure is still reported.
@@ -78,10 +78,10 @@ public sealed partial class NetPaceConsoleTests
 
             // Given the same stubbed run with and without every unit option set.
             string[] unitOptions = ["--unit", "bytes", "--unit-system", "IEC", "--unit-scale", "Kilo"];
-            var plainCsv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var unitCsv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. unitOptions]);
-            var plainJson = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
-            var unitJson = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. unitOptions]);
+            var plainCsv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var unitCsv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", .. unitOptions], TestContext.Current.CancellationToken);
+            var plainJson = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
+            var unitJson = await GetCommandLineTestHost(StubServices()).RunAsync(["--json", .. unitOptions], TestContext.Current.CancellationToken);
 
             // Then the figures are the same whole numbers in both formats, untouched by the options
             // that shape output written for a person.
@@ -106,8 +106,8 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a run whose every upload request failed after moving something, and whose every
             // download request failed having moved nothing.
-            var csv = await GetCommandLineTestHost(AllFailedServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(AllFailedServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(AllFailedServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(AllFailedServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then each direction still reports what it moved, which is 0 only where nothing
             // arrived — not an absent figure, which would say the test did not run.
@@ -126,8 +126,8 @@ public sealed partial class NetPaceConsoleTests
         {
             // Given a run whose diagnostic records account for every request it made, reported in
             // both machine-readable formats.
-            var csv = await DiagnosticHost(failEveryUpload).RunAsync(["--csv", "--diagnostics"]);
-            var json = await DiagnosticHost(failEveryUpload).RunAsync(["--json", "--diagnostics"]);
+            var csv = await DiagnosticHost(failEveryUpload).RunAsync(["--csv", "--diagnostics"], TestContext.Current.CancellationToken);
+            var json = await DiagnosticHost(failEveryUpload).RunAsync(["--json", "--diagnostics"], TestContext.Current.CancellationToken);
 
             // Then each direction's figure is the bytes total that direction's test.end record
             // carries, so the figure a log reads is the one the reported speed was built from.

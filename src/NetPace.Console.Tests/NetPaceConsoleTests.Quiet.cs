@@ -16,7 +16,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([quiet]);
+            var result = await host.RunAsync([quiet], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -37,7 +37,7 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(services);
 
                 // When
-                var result = await host.RunAsync([quiet, "--file", testFile]);
+                var result = await host.RunAsync([quiet, "--file", testFile], TestContext.Current.CancellationToken);
 
                 // Then
                 Assert.Equal(0, result.ExitCode);
@@ -47,8 +47,8 @@ public sealed partial class NetPaceConsoleTests
 
                 // File should contain output
                 Assert.True(System.IO.File.Exists(testFile));
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
-                await Verify(fileContent).DisableRequireUniquePrefix();
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
+                await Verify(fileContent).DisableRequireUniquePrefix().IgnoreParameters();
             }
             finally
             {
@@ -69,7 +69,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([quiet, "--csv"]);
+            var result = await host.RunAsync([quiet, "--csv"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -86,7 +86,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([quiet, "--json"]);
+            var result = await host.RunAsync([quiet, "--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -103,7 +103,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([quiet, "--simple"]);
+            var result = await host.RunAsync([quiet, "--simple"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -120,12 +120,12 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([quiet, "--count", "ABC"]);
+            var result = await host.RunAsync([quiet, "--count", "ABC"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
             Assert.Empty(result.Output);
-            await Verify(result.ErrorOutput).DisableRequireUniquePrefix();
+            await Verify(result.ErrorOutput).DisableRequireUniquePrefix().IgnoreParameters();
 
             // Configuration errors that prevent the programme from commencing
             // are shown on the error stream, despite the `-q|--quiet` switch.
@@ -155,7 +155,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([quiet]);
+            var result = await host.RunAsync([quiet], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);

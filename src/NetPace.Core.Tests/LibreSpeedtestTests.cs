@@ -68,7 +68,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick(), mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When its latency is measured.
-        var result = await speedtest.GetServerLatencyAsync(ServerAt(InstallUrl));
+        var result = await speedtest.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken);
 
         // Then a figure and its unevenness are reported for that server.
         result.Server.Url.ShouldBe(InstallUrl);
@@ -87,7 +87,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick() with { LatencyTest = new() { LatencyTestIterations = 1, LatencyTestIntervalMilliseconds = 0, LoadedLatencyEnabled = false } }, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        await speedtest.GetServerLatencyAsync(ServerAt(InstallUrl));
+        await speedtest.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken);
 
         // Then that is the endpoint that was asked.
         mockHttp.GetMatchCount(probe).ShouldBe(1);
@@ -115,7 +115,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick(), mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetServerLatencyAsync(ServerAt(given));
+        var result = await speedtest.GetServerLatencyAsync(ServerAt(given), TestContext.Current.CancellationToken);
 
         // Then every form tests the same server: the probe lands inside the install path, so the
         // measurement completes rather than failing against the web root.
@@ -137,7 +137,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick(), mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(ServerAt(InstallUrl)));
+        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken));
 
         // Then the run fails, naming the server that answered wrongly, and reports no measurement.
         exception.ShouldBeOfType<InvalidOperationException>();
@@ -154,7 +154,7 @@ public sealed class LibreSpeedtestTests
         using var wrongAddress = new MockHttpMessageHandler();
         wrongAddress.When("*").Respond(HttpStatusCode.NotFound);
         var wrongServer = await Record.ExceptionAsync(() =>
-            new LibreSpeedtest(Quick(), wrongAddress.ToHttpClient(), new DelayProviderStub()).GetServerLatencyAsync(ServerAt(InstallUrl)));
+            new LibreSpeedtest(Quick(), wrongAddress.ToHttpClient(), new DelayProviderStub()).GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken));
 
         // And a server at the right address that fails.
         using var mockHttp = new MockHttpMessageHandler();
@@ -162,7 +162,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick(), mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(ServerAt(InstallUrl)));
+        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken));
 
         // Then the run fails naming the URL and the status the server gave, and does not tell the
         // user their address is wrong.
@@ -187,8 +187,8 @@ public sealed class LibreSpeedtestTests
         var ookla = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient(), delayProviderOverride: new DelayProviderStub());
 
         // When each probes it.
-        var libreSpeedFailure = await Record.ExceptionAsync(() => libreSpeed.GetServerLatencyAsync(ServerAt(InstallUrl)));
-        var ooklaFailure = await Record.ExceptionAsync(() => ookla.GetServerLatencyAsync(ServerAt(InstallUrl)));
+        var libreSpeedFailure = await Record.ExceptionAsync(() => libreSpeed.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken));
+        var ooklaFailure = await Record.ExceptionAsync(() => ookla.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken));
 
         // Then the LibreSpeed run fails the way the Ookla run does.
         libreSpeedFailure.ShouldNotBeNull();
@@ -212,7 +212,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick(), mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(ServerAt(InstallUrl)));
+        var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken));
 
         // Then the run fails, naming the URL that answered wrongly, and reports no measurement.
         exception.ShouldBeOfType<InvalidOperationException>();
@@ -244,7 +244,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(InstallUrl), null, probing.Reporter);
+        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(InstallUrl), null, probing.Reporter, TestContext.Current.CancellationToken);
 
         // Then bytes and a duration are reported, with the latency measured while they moved, from
         // probes sent to the install's own ping endpoint.
@@ -277,7 +277,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(PathInstallUrl));
+        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(PathInstallUrl), TestContext.Current.CancellationToken);
 
         // Then every request asked garbage.php inside the install for that many MiB.
         mockHttp.GetMatchCount(garbage).ShouldBe(2);
@@ -308,7 +308,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(InstallUrl));
+        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken);
 
         // Then a LibreSpeed run reports what arrived, as an Ookla run does.
         result.BytesProcessed.ShouldBe(bytesBeforeCutOff);
@@ -346,7 +346,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(ServerAt(InstallUrl), null, probing.Reporter);
+        var result = await speedtest.GetUploadSpeedAsync(ServerAt(InstallUrl), null, probing.Reporter, TestContext.Current.CancellationToken);
 
         // Then the bytes went to the install's upload endpoint, the only address that accepts them,
         // with the under-load figure beside them.
@@ -392,7 +392,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When the upload test runs against the address the user named.
-        var result = await speedtest.GetUploadSpeedAsync(ServerAt(InstallUrl), null, probing.Reporter);
+        var result = await speedtest.GetUploadSpeedAsync(ServerAt(InstallUrl), null, probing.Reporter, TestContext.Current.CancellationToken);
 
         // Then the upload is measured, and every under-load probe went to where it landed.
         result.RequestsSucceeded.ShouldBe(1);
@@ -427,7 +427,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When the upload test runs against the address the user named.
-        var result = await speedtest.GetUploadSpeedAsync(ServerAt(InstallUrl));
+        var result = await speedtest.GetUploadSpeedAsync(ServerAt(InstallUrl), TestContext.Current.CancellationToken);
 
         // Then the uploads are measured rather than failed.
         result.RequestsFailed.ShouldBe(0);
@@ -459,7 +459,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(given), null, probing.Reporter);
+        var result = await speedtest.GetDownloadSpeedAsync(ServerAt(given), null, probing.Reporter, TestContext.Current.CancellationToken);
 
         // Then the download and its under-load probes all land inside the install.
         result.RequestsSucceeded.ShouldBe(1);
@@ -494,7 +494,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(settings, mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var result = await speedtest.GetUploadSpeedAsync(ServerAt(given), null, probing.Reporter);
+        var result = await speedtest.GetUploadSpeedAsync(ServerAt(given), null, probing.Reporter, TestContext.Current.CancellationToken);
 
         // Then the upload and its under-load probes all land inside the install.
         result.RequestsFailed.ShouldBe(0);
@@ -546,8 +546,7 @@ public sealed class LibreSpeedtestTests
         var speedtest = new LibreSpeedtest(Quick(), mockHttp.ToHttpClient(), new DelayProviderStub());
 
         // When
-        var fastest = await speedtest.GetFastestServerByLatencyAsync(
-            [ServerAt("http://elsewhere.local/"), ServerAt(InstallUrl)]);
+        var fastest = await speedtest.GetFastestServerByLatencyAsync([ServerAt("http://elsewhere.local/"), ServerAt(InstallUrl)], TestContext.Current.CancellationToken);
 
         // Then the one that answered as LibreSpeed is chosen, as screening a list does for Ookla.
         fastest.Server.Url.ShouldBe(InstallUrl);
@@ -572,7 +571,7 @@ public sealed class LibreSpeedtestTests
 
         // When the test is run, then it fails at once rather than hanging
         var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-            () => (download ? speedtest.GetDownloadSpeedAsync(server) : speedtest.GetUploadSpeedAsync(server)).WaitAsync(TimeSpan.FromSeconds(30)));
+            () => (download ? speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken) : speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken)).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
 
         // Then it is rejected by name
         Assert.Equal(download ? nameof(DownloadTestSettings.DownloadParallelTasks) : nameof(UploadTestSettings.UploadParallelTasks), exception.ParamName);

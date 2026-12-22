@@ -94,8 +94,8 @@ run_hook "$(sandbox 'class T { [Fact(Skip = "not ready")] void M(){} }')";    ok
 run_hook "$(sandbox 'class T { [Theory(Skip="s")] void M(){} }')";            ok "[Theory(Skip=\"s\")] no-space" 'blocked_detect'
 run_hook "$(sandbox 'class T { [Fact(Skip = GateReason)] void M(){} }')";     ok "[Fact(Skip=identifier)]" 'blocked_detect'
 run_hook "$(sandbox 'class T { void M(){ throw new SkipException("x"); } }')"; ok "SkipException"    'blocked_detect'
-# xUnit v3's conditional-skip properties. The repo is on xunit 2.x, so these are latent — pinned
-# now so a v3 migration cannot silently un-arm the gate against v3's most ergonomic skip.
+# xUnit v3's conditional-skip properties, which the repo's xunit v3 test projects accept: pinned so
+# the gate cannot be silently un-armed against v3's most ergonomic skip.
 run_hook "$(sandbox 'class T { [Fact(SkipUnless = nameof(StackIsUp))] void M(){} }')"; ok "[Fact(SkipUnless=…)] (xUnit v3)" 'blocked_detect'
 run_hook "$(sandbox 'class T { [Fact(SkipWhen = nameof(IsCi))] void M(){} }')";       ok "[Fact(SkipWhen=…)] (xUnit v3)"   'blocked_detect'
 

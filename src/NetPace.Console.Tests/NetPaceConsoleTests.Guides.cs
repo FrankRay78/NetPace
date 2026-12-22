@@ -52,7 +52,7 @@ public sealed partial class NetPaceConsoleTests
             int[] columns = CutFields().Match(guide).Groups[1].Value.Split(',').Select(int.Parse).ToArray();
 
             // When
-            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
+            var result = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then
             string[] header = result.Output.ReplaceLineEndings("\n").Split('\n')[0].Split(',');

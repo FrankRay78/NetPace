@@ -26,7 +26,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync(["--simple"]);
+            var result = await host.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then the whole output is a named line per figure.
             Assert.Equal(0, result.ExitCode);
@@ -40,7 +40,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When the line-per-figure format is combined with unit and scale selection.
-            var result = await host.RunAsync(["--simple", "--unit", "bytes", "--unit-scale", "Kilo", "--unit-system", "IEC"]);
+            var result = await host.RunAsync(["--simple", "--unit", "bytes", "--unit-scale", "Kilo", "--unit-system", "IEC"], TestContext.Current.CancellationToken);
 
             // Then each figure carries the chosen units.
             Assert.Equal(0, result.ExitCode);
@@ -67,7 +67,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync(ArgsFrom(commandLine));
+            var result = await host.RunAsync(ArgsFrom(commandLine), TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -87,7 +87,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync(ArgsFrom(commandLine));
+            var result = await host.RunAsync(ArgsFrom(commandLine), TestContext.Current.CancellationToken);
 
             // Then the error says the switch is gone and points at --help, and names no
             // replacement - --simple replaces only one of the three former values.
@@ -112,7 +112,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync(ArgsFrom(commandLine));
+            var result = await host.RunAsync(ArgsFrom(commandLine), TestContext.Current.CancellationToken);
 
             // Then the error identifies which switches conflicted rather than silently picking one.
             Assert.Equal(2, result.ExitCode);
@@ -131,7 +131,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync([quiet, "--csv", "--simple"]);
+            var result = await host.RunAsync([quiet, "--csv", "--simple"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -150,7 +150,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When both a format conflict and an unparseable option value are present.
-            var result = await host.RunAsync(["--csv", "--json", "--unit", "NotAUnit"]);
+            var result = await host.RunAsync(["--csv", "--json", "--unit", "NotAUnit"], TestContext.Current.CancellationToken);
 
             // Then the option error is reported rather than masked by the conflict.
             Assert.Equal(2, result.ExitCode);
@@ -167,7 +167,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync(["--verbosity", "Minimal", "--csv", "--json"]);
+            var result = await host.RunAsync(["--verbosity", "Minimal", "--csv", "--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(2, result.ExitCode);
@@ -183,7 +183,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith();
 
             // When
-            var result = await host.RunAsync(["--json", "--json-pretty"]);
+            var result = await host.RunAsync(["--json", "--json-pretty"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);

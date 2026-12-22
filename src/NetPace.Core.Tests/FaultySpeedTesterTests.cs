@@ -64,7 +64,7 @@ public sealed class FaultySpeedTesterTests
         var tester = new FaultySpeedTester();
 
         // When
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then listing servers never fails, so a consumer discovers the unreachable one and only
         // finds out it is unreachable when it tries to measure it.
@@ -79,7 +79,7 @@ public sealed class FaultySpeedTesterTests
         // Given the default behaviour, which fails a latency probe to one of the three servers.
         Assert.NotNull(overload);
         var tester = new FaultySpeedTester();
-        var unreachable = (await tester.GetServersAsync()).Single(server => server.Sponsor == FaultySponsor);
+        var unreachable = (await tester.GetServersAsync(TestContext.Current.CancellationToken)).Single(server => server.Sponsor == FaultySponsor);
 
         // When, Then a consumer testing its own error handling sees the probe fail.
         await Assert.ThrowsAsync<Exception>(() => measure(tester, unreachable));
@@ -92,7 +92,7 @@ public sealed class FaultySpeedTesterTests
         // Given
         Assert.NotNull(overload);
         var tester = new FaultySpeedTester();
-        var reachable = (await tester.GetServersAsync()).First();
+        var reachable = (await tester.GetServersAsync(TestContext.Current.CancellationToken)).First();
 
         // When
         var result = await measure(tester, reachable);
@@ -109,7 +109,7 @@ public sealed class FaultySpeedTesterTests
         // Given the default behaviour, which fails only the latency probe.
         Assert.NotNull(overload);
         var tester = new FaultySpeedTester();
-        var unreachable = (await tester.GetServersAsync()).Single(server => server.Sponsor == FaultySponsor);
+        var unreachable = (await tester.GetServersAsync(TestContext.Current.CancellationToken)).Single(server => server.Sponsor == FaultySponsor);
 
         // When
         var result = await measure(tester, unreachable);
@@ -127,7 +127,7 @@ public sealed class FaultySpeedTesterTests
         // Given
         Assert.NotNull(overload);
         var tester = new FaultySpeedTester();
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
         var result = await screen(tester, servers);
@@ -144,7 +144,7 @@ public sealed class FaultySpeedTesterTests
         // Given a selection offered only the server the tester cannot probe.
         Assert.NotNull(overload);
         var tester = new FaultySpeedTester();
-        var unreachable = (await tester.GetServersAsync()).Single(server => server.Sponsor == FaultySponsor);
+        var unreachable = (await tester.GetServersAsync(TestContext.Current.CancellationToken)).Single(server => server.Sponsor == FaultySponsor);
 
         // When, Then a selection left with nothing reports that no servers are available rather
         // than returning the candidate it could not measure.
@@ -158,12 +158,12 @@ public sealed class FaultySpeedTesterTests
 
         // Given a provider that can reach no server.
         var tester = new FaultySpeedTester();
-        var unreachable = (await tester.GetServersAsync()).Single(server => server.Sponsor == FaultySponsor);
+        var unreachable = (await tester.GetServersAsync(TestContext.Current.CancellationToken)).Single(server => server.Sponsor == FaultySponsor);
 
         // When a library caller asks it for the fastest server, catching the no-servers condition
         // and nothing else - ThrowsAsync matches that type exactly, so a broader exception, or one
         // derived from it, fails the test rather than satisfying it.
-        var handled = await Assert.ThrowsAsync<NoServersAvailableException>(() => tester.GetFastestServerByLatencyAsync([unreachable]));
+        var handled = await Assert.ThrowsAsync<NoServersAvailableException>(() => tester.GetFastestServerByLatencyAsync([unreachable], TestContext.Current.CancellationToken));
 
         // Then the message is the one the console prints.
         Assert.Equal("No servers available", handled.Message);
@@ -176,7 +176,7 @@ public sealed class FaultySpeedTesterTests
         // Given
         Assert.NotNull(overload);
         var tester = new FaultySpeedTester();
-        var reachable = (await tester.GetServersAsync()).Where(server => server.Sponsor != FaultySponsor).ToArray();
+        var reachable = (await tester.GetServersAsync(TestContext.Current.CancellationToken)).Where(server => server.Sponsor != FaultySponsor).ToArray();
 
         // When
         var result = await screen(tester, reachable);
@@ -240,11 +240,11 @@ public sealed class FaultySpeedTesterTests
         });
 
         // When
-        var servers = await tester.GetServersAsync();
-        var screened = await tester.GetFastestServerByLatencyAsync(servers);
-        var latency = await tester.GetServerLatencyAsync(server);
-        var download = await tester.GetDownloadSpeedAsync(server);
-        var upload = await tester.GetUploadSpeedAsync(server);
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
+        var screened = await tester.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken);
+        var latency = await tester.GetServerLatencyAsync(server, TestContext.Current.CancellationToken);
+        var download = await tester.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
+        var upload = await tester.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
         // Then every figure is the wrapped service's own, so the tester adds failures without
         // changing what succeeds.
@@ -261,13 +261,13 @@ public sealed class FaultySpeedTesterTests
         // Given a consumer that chooses which server and which operation fail.
         var tester = new FaultySpeedTester(isFaulted: (sponsor, operation) =>
             sponsor == "Test Sponsor 1" && operation == nameof(ISpeedTestService.GetDownloadSpeedAsync));
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
         var chosen = servers.Single(server => server.Sponsor == "Test Sponsor 1");
 
         // When, Then the rule replaces the default entirely: the download it names fails, and the
         // latency probe the default would have failed now succeeds.
-        await Assert.ThrowsAsync<Exception>(() => tester.GetDownloadSpeedAsync(chosen));
-        var defaultFault = await tester.GetServerLatencyAsync(servers.Single(server => server.Sponsor == FaultySponsor));
+        await Assert.ThrowsAsync<Exception>(() => tester.GetDownloadSpeedAsync(chosen, TestContext.Current.CancellationToken));
+        var defaultFault = await tester.GetServerLatencyAsync(servers.Single(server => server.Sponsor == FaultySponsor), TestContext.Current.CancellationToken);
         Assert.Equal(200, defaultFault.LatencyMilliseconds);
     }
 
@@ -277,10 +277,10 @@ public sealed class FaultySpeedTesterTests
         // Given a consumer that makes a different server unreachable.
         var tester = new FaultySpeedTester(isFaulted: (sponsor, operation) =>
             sponsor == "Test Sponsor 1" && operation == nameof(ISpeedTestService.GetServerLatencyAsync));
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
 
         // When
-        var result = await tester.GetFastestServerByLatencyAsync(servers);
+        var result = await tester.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken);
 
         // Then screening is itself a latency probe, so the rule governs selection as well as
         // measurement, and the next-lowest-numbered server wins.
@@ -292,12 +292,12 @@ public sealed class FaultySpeedTesterTests
     {
         // Given the faulty tester over the stub, measuring a server the default fault leaves alone.
         var tester = new FaultySpeedTester();
-        var servers = await tester.GetServersAsync();
-        var expected = await new SpeedTestStub().GetDownloadSpeedAsync(servers[0]);
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
+        var expected = await new SpeedTestStub().GetDownloadSpeedAsync(servers[0], TestContext.Current.CancellationToken);
 
         // When a download and an upload run against it.
-        var download = await tester.GetDownloadSpeedAsync(servers[0]);
-        var upload = await tester.GetUploadSpeedAsync(servers[0]);
+        var download = await tester.GetDownloadSpeedAsync(servers[0], TestContext.Current.CancellationToken);
+        var upload = await tester.GetUploadSpeedAsync(servers[0], TestContext.Current.CancellationToken);
 
         // Then the under-load figures are the wrapped service's own, unchanged.
         Assert.Equal(expected.Latency, download.Latency);
@@ -313,7 +313,7 @@ public sealed class FaultySpeedTesterTests
         // When disposed, twice over
         tester.Dispose();
         tester.Dispose();
-        var servers = await tester.GetServersAsync();
+        var servers = await tester.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then it holds nothing to release, so it answers as before
         Assert.NotEmpty(servers);
@@ -330,7 +330,7 @@ public sealed class FaultySpeedTesterTests
 
         // When
         tester.Dispose();
-        await inner.GetServersAsync();
+        await inner.GetServersAsync(TestContext.Current.CancellationToken);
 
         // Then the service answered, so it is still its owner's to dispose
         Assert.Equal(1, handler.RequestCount);

@@ -71,7 +71,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add));
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, new SynchronousProgress<RequestDiagnostic>(diagnostics.Add), TestContext.Current.CancellationToken);
 
             // Then the budget ended the phase short of its full request list, and the bytes it
             // spent on the requests it counted stayed inside the cap and its one-batch allowance.
@@ -114,7 +114,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then
             result.ShouldNotBeNull();

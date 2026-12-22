@@ -31,7 +31,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
             // When
-            var servers = await speedtest.GetServersAsync();
+            var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
             // Then
             servers.Length.ShouldBe(5);
@@ -62,7 +62,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
             // When
-            IServer[] servers = await speedtest.GetServersAsync();
+            IServer[] servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
             // Then
             servers.Select(server => server.Id).ShouldBe([1234, 5678]);
@@ -86,7 +86,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
             // When
-            var servers = await speedtest.GetServersAsync();
+            var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
             // Then
             var server = servers.ShouldHaveSingleItem().ShouldBeOfType<OoklaServer>();
@@ -112,7 +112,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
             // When
-            var servers = await speedtest.GetServersAsync();
+            var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
             // Then
             var server = servers.ShouldHaveSingleItem().ShouldBeOfType<OoklaServer>();
@@ -140,7 +140,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
             // When
-            var servers = await speedtest.GetServersAsync();
+            var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
             // Then the list is not lost over the missing data
             servers.Select(s => s.Location).ShouldBe(["London", "Tokyo", "Sydney"]);
@@ -162,7 +162,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(httpClientOverride: mockHttp.ToHttpClient());
 
             // When
-            var servers = await speedtest.GetServersAsync();
+            var servers = await speedtest.GetServersAsync(TestContext.Current.CancellationToken);
 
             // Then
             servers.ShouldBeEmpty();

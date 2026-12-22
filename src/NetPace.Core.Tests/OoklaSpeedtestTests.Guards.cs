@@ -19,7 +19,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetServerLatencyAsync(server!));
+                () => speedtest.GetServerLatencyAsync(server!, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server", exception.ParamName);
@@ -34,7 +34,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetServerLatencyAsync(server));
+                () => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server.Url", exception.ParamName);
@@ -52,7 +52,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetServerLatencyAsync(server));
+                () => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Contains("server.Url", exception.Message);
@@ -67,7 +67,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetServerLatencyAsync(serverUrl!));
+                () => speedtest.GetServerLatencyAsync(serverUrl!, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("serverUrl", exception.ParamName);
@@ -84,7 +84,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetServerLatencyAsync(serverUrl));
+                () => speedtest.GetServerLatencyAsync(serverUrl, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("serverUrl", exception.ParamName);
@@ -99,7 +99,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetServerLatencyAsync(server!, new NullProgress<LatencyTestProgress>()));
+                () => speedtest.GetServerLatencyAsync(server!, new NullProgress<LatencyTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server", exception.ParamName);
@@ -114,7 +114,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetServerLatencyAsync(server, new NullProgress<LatencyTestProgress>()));
+                () => speedtest.GetServerLatencyAsync(server, new NullProgress<LatencyTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server.Url", exception.ParamName);
@@ -132,7 +132,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetServerLatencyAsync(server, new NullProgress<LatencyTestProgress>()));
+                () => speedtest.GetServerLatencyAsync(server, new NullProgress<LatencyTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Contains("server.Url", exception.Message);
@@ -147,7 +147,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetServerLatencyAsync(serverUrl!, new NullProgress<LatencyTestProgress>()));
+                () => speedtest.GetServerLatencyAsync(serverUrl!, new NullProgress<LatencyTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("serverUrl", exception.ParamName);
@@ -164,7 +164,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetServerLatencyAsync(serverUrl, new NullProgress<LatencyTestProgress>()));
+                () => speedtest.GetServerLatencyAsync(serverUrl, new NullProgress<LatencyTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("serverUrl", exception.ParamName);
@@ -179,7 +179,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetFastestServerByLatencyAsync(servers!));
+                () => speedtest.GetFastestServerByLatencyAsync(servers!, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("servers", exception.ParamName);
@@ -194,7 +194,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetFastestServerByLatencyAsync(servers));
+                () => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("servers", exception.ParamName);
@@ -217,7 +217,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetFastestServerByLatencyAsync(servers));
+                () => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal(nameof(ServerScreeningSettings.ScreeningRequestCount), exception.ParamName);
@@ -242,7 +242,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetFastestServerByLatencyAsync(servers));
+                () => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal(nameof(ServerScreeningSettings.ServerTimeoutMilliseconds), exception.ParamName);
@@ -268,7 +268,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetFastestServerByLatencyAsync(servers));
+                () => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal(nameof(ServerScreeningSettings.FirstScreeningStageMilliseconds), exception.ParamName);
@@ -295,7 +295,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetServerLatencyAsync(server));
+                () => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
             // Then it is rejected by name, and no request is sent.
             Assert.Equal(nameof(LatencyTestSettings.HttpTimeoutMilliseconds), exception.ParamName);
@@ -322,7 +322,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetServerLatencyAsync(server));
+                () => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
             // Then it is rejected by name, and no request is sent.
             Assert.Equal(nameof(LatencyTestSettings.LatencyTestIterations), exception.ParamName);
@@ -345,7 +345,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetDownloadSpeedAsync(server));
+                () => speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken));
 
             // Then it is rejected by name, and no request is sent.
             Assert.Equal(nameof(OoklaSpeedtestSettings.DownloadSizeIterations), exception.ParamName);
@@ -364,7 +364,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetDownloadSpeedAsync(server));
+                () => speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal(nameof(OoklaSpeedtestSettings.DownloadSizes), exception.ParamName);
@@ -383,7 +383,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAnyAsync<ArgumentException>(
-                () => speedtest.GetDownloadSpeedAsync(server));
+                () => speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal(nameof(OoklaSpeedtestSettings.DownloadSizes), exception.ParamName);
@@ -399,7 +399,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetDownloadSpeedAsync(server!));
+                () => speedtest.GetDownloadSpeedAsync(server!, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server", exception.ParamName);
@@ -414,7 +414,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetDownloadSpeedAsync(server!, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetDownloadSpeedAsync(server!, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server", exception.ParamName);
@@ -429,7 +429,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server.Url", exception.ParamName);
@@ -447,7 +447,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Contains("server.Url", exception.Message);
@@ -462,7 +462,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetUploadSpeedAsync(server!));
+                () => speedtest.GetUploadSpeedAsync(server!, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server", exception.ParamName);
@@ -477,7 +477,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetUploadSpeedAsync(server!, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetUploadSpeedAsync(server!, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server", exception.ParamName);
@@ -492,7 +492,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
-                () => speedtest.GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("server.Url", exception.ParamName);
@@ -510,7 +510,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentException>(
-                () => speedtest.GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Contains("server.Url", exception.Message);
@@ -529,7 +529,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetDownloadSpeedAsync(server));
+                () => speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("DownloadSizeMb", exception.ParamName);
@@ -548,7 +548,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetDownloadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("DownloadSizeMb", exception.ParamName);
@@ -567,7 +567,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetUploadSpeedAsync(server));
+                () => speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("UploadSizeMb", exception.ParamName);
@@ -586,7 +586,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>()));
+                () => speedtest.GetUploadSpeedAsync(server, new NullProgress<SpeedTestProgress>(), TestContext.Current.CancellationToken));
 
             // Then
             Assert.Equal("UploadSizeMb", exception.ParamName);
@@ -608,7 +608,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When a download is run, then it fails at once rather than hanging
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetDownloadSpeedAsync(server).WaitAsync(TimeSpan.FromSeconds(30)));
+                () => speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
 
             // Then it is rejected by name, and no request is sent.
             Assert.Equal(nameof(DownloadTestSettings.DownloadParallelTasks), exception.ParamName);
@@ -631,7 +631,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When an upload is run, then it fails at once rather than hanging
             var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-                () => speedtest.GetUploadSpeedAsync(server).WaitAsync(TimeSpan.FromSeconds(30)));
+                () => speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
 
             // Then it is rejected by name, and no request is sent.
             Assert.Equal(nameof(UploadTestSettings.UploadParallelTasks), exception.ParamName);
@@ -654,7 +654,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
             // When a download is run
-            var result = await speedtest.GetDownloadSpeedAsync(server).WaitAsync(TimeSpan.FromSeconds(30));
+            var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
             // Then it is not refused
             Assert.NotNull(result);

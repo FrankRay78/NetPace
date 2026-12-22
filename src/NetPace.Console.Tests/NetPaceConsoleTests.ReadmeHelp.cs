@@ -17,7 +17,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--help"]);
+            var result = await host.RunAsync(["--help"], TestContext.Current.CancellationToken);
 
             // Then the README holds the whole help output as one fenced block. Both sides are
             // compared with LF endings and trailing whitespace trimmed: the help grid pads its last

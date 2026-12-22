@@ -63,7 +63,7 @@ public sealed class SpeedTestProviderBaseTests
         // Given a provider constructed without an HTTP client, that has run a test
         var handler = HandlerFor(provider);
         ISpeedTestService speedTester = Create(provider, ownedHandler: handler);
-        await speedTester.GetServerLatencyAsync(TestServer);
+        await speedTester.GetServerLatencyAsync(TestServer, TestContext.Current.CancellationToken);
 
         // When
         speedTester.Dispose();
@@ -85,7 +85,7 @@ public sealed class SpeedTestProviderBaseTests
         speedTester.Dispose();
 
         // Then the client refuses the request before anything is sent
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => client.GetAsync(ServerUrl));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => client.GetAsync(ServerUrl, TestContext.Current.CancellationToken));
     }
 
     // SCENARIO: Disposing a provider leaves a supplied client usable
@@ -97,12 +97,12 @@ public sealed class SpeedTestProviderBaseTests
         var handler = HandlerFor(provider);
         using var client = new HttpClient(handler);
         ISpeedTestService speedTester = Create(provider, suppliedClient: client);
-        await speedTester.GetServerLatencyAsync(TestServer);
+        await speedTester.GetServerLatencyAsync(TestServer, TestContext.Current.CancellationToken);
         var requestsBeforeDisposal = handler.RequestCount;
 
         // When
         speedTester.Dispose();
-        using var response = await client.GetAsync(ServerUrl);
+        using var response = await client.GetAsync(ServerUrl, TestContext.Current.CancellationToken);
 
         // Then
         Assert.False(handler.IsDisposed);

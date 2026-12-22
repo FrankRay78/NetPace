@@ -38,7 +38,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then the call returns (does not throw), zero succeeded, all attempts failed, zero bytes.
             result.ShouldNotBeNull();
@@ -68,7 +68,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(server);
+            var result = await speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then
             result.ShouldNotBeNull();
@@ -104,7 +104,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then every request contributes what it delivered, and the failure is counted. The
             // two accepted uploads each sent a whole 200 KiB body; the rejected one sent nothing,
@@ -167,7 +167,7 @@ public sealed partial class OoklaSpeedtestTests
             // completes its task as cancelled, and Should.ThrowAsync replaces such a task's
             // exception with a bare one of its own, hiding the very thing this test reads. The
             // 20 ms probe timeout is the guard against a hang.
-            var failure = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server));
+            var failure = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, TestContext.Current.CancellationToken));
 
             // Then the timeout is recognisable, and is not reported as the caller's cancellation.
             failure.ShouldBeAssignableTo<OperationCanceledException>();
@@ -241,7 +241,7 @@ public sealed partial class OoklaSpeedtestTests
             var speedtest = new OoklaSpeedtest(new OoklaSpeedtestSettings(), httpClient);
 
             // When (recorded rather than caught, for the reason the first timeout test gives).
-            var failure = await Record.ExceptionAsync(() => speedtest.GetServersAsync());
+            var failure = await Record.ExceptionAsync(() => speedtest.GetServersAsync(TestContext.Current.CancellationToken));
 
             // Then the fetch reports its timeout in the same shape the probe does.
             failure.ShouldBeAssignableTo<OperationCanceledException>();
@@ -272,7 +272,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://example.com/", Sponsor = "Test", Location = "Test" };
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then the requests the cap cut short are excluded from both counts rather than being
             // reported as failures.

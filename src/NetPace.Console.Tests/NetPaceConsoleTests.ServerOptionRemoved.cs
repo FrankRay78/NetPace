@@ -17,7 +17,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync(commandLine.Split(' '));
+            var result = await host.RunAsync(commandLine.Split(' '), TestContext.Current.CancellationToken);
 
             // Then it fails as any other unrecognised option does, rather than being read as one
             // of the options that replaced it.

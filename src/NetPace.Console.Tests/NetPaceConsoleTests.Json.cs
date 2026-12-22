@@ -14,7 +14,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch]);
+            var result = await host.RunAsync([jsonSwitch], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -33,7 +33,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--server-url", "http://test1.com"]);
+            var result = await host.RunAsync([jsonSwitch, "--server-url", "http://test1.com"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -76,7 +76,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--count", $"{count}"]);
+            var result = await host.RunAsync([jsonSwitch, "--count", $"{count}"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -98,7 +98,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--count", $"{count}", "--delay", $"{delay}"]);
+            var result = await host.RunAsync([jsonSwitch, "--count", $"{count}", "--delay", $"{delay}"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(count - 1, waiter.CallCount);
@@ -124,7 +124,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--count", "3", "--unit-scale", $"{scale}"]);
+            var result = await host.RunAsync([jsonSwitch, "--count", "3", "--unit-scale", $"{scale}"], TestContext.Current.CancellationToken);
 
             // Then the run is accepted and every result carries bare numbers in the same fixed units.
             Assert.Equal(0, result.ExitCode);
@@ -141,7 +141,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--no-download"]);
+            var result = await host.RunAsync([jsonSwitch, "--no-download"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -158,7 +158,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--no-upload"]);
+            var result = await host.RunAsync([jsonSwitch, "--no-upload"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -175,7 +175,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync([jsonSwitch, "--no-latency"]);
+            var result = await host.RunAsync([jsonSwitch, "--no-latency"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -194,7 +194,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -213,7 +213,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -232,7 +232,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -251,7 +251,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -270,7 +270,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -289,7 +289,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--json"]);
+            var result = await host.RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -309,7 +309,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync([jsonSwitch]);
+            var result = await host.RunAsync([jsonSwitch], TestContext.Current.CancellationToken);
 
             // Then the run succeeds.
             Assert.Equal(0, result.ExitCode);
@@ -327,9 +327,8 @@ public sealed partial class NetPaceConsoleTests
 
             // Given the same speed test run twice, once with the default units and once with every
             // unit switch set to something else.
-            var defaultUnits = await GetCommandLineTestHost(StubServices()).RunAsync([jsonSwitch]);
-            var switchedUnits = await GetCommandLineTestHost(StubServices()).RunAsync(
-                [jsonSwitch, "--unit", "bytes", "--unit-scale", "Mega", "--unit-system", "IEC"]);
+            var defaultUnits = await GetCommandLineTestHost(StubServices()).RunAsync([jsonSwitch], TestContext.Current.CancellationToken);
+            var switchedUnits = await GetCommandLineTestHost(StubServices()).RunAsync([jsonSwitch, "--unit", "bytes", "--unit-scale", "Mega", "--unit-system", "IEC"], TestContext.Current.CancellationToken);
 
             // Then neither run reports an error, and the two outputs are the same.
             Assert.Equal(0, defaultUnits.ExitCode);

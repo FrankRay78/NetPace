@@ -47,7 +47,7 @@ public sealed partial class OoklaSpeedtestTests
             var slowServer = new Server { Url = "http://slow.com/", Sponsor = "SlowSponsor", Location = "SlowLocation" };
 
             // When
-            var result = await speedtest.GetFastestServerByLatencyAsync([slowServer]);
+            var result = await speedtest.GetFastestServerByLatencyAsync([slowServer], TestContext.Current.CancellationToken);
 
             // Then
             result.Server.ShouldBe(slowServer);
@@ -93,10 +93,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            var result = await speedtest.GetFastestServerByLatencyAsync(
-                [flakyServer, steadyServer],
-                new SynchronousProgress<SpeedTestProgress>(_ => flakyScreened.TrySetResult()),
-                Collect(diagnostics));
+            var result = await speedtest.GetFastestServerByLatencyAsync([flakyServer, steadyServer], new SynchronousProgress<SpeedTestProgress>(_ => flakyScreened.TrySetResult()), Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the steady candidate was actually screened - asserted, because a gate that never
             // opened would leave it abandoned at the ceiling and the ranking below unmade.
@@ -131,7 +128,7 @@ public sealed partial class OoklaSpeedtestTests
             var goodServer = new Server { Url = "http://good.com/", Sponsor = "GoodSponsor", Location = "GoodLocation" };
 
             // When
-            var result = await speedtest.GetFastestServerByLatencyAsync([malformedServer, goodServer]);
+            var result = await speedtest.GetFastestServerByLatencyAsync([malformedServer, goodServer], TestContext.Current.CancellationToken);
 
             // Then one bad entry does not cost the run its server.
             result.Server.ShouldBe(goodServer);
@@ -153,7 +150,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = serverUrl, Sponsor = "WebSponsor", Location = "WebLocation" };
 
             // When
-            var result = await speedtest.GetFastestServerByLatencyAsync([server]);
+            var result = await speedtest.GetFastestServerByLatencyAsync([server], TestContext.Current.CancellationToken);
 
             // Then ranking out what is not a web address has not cost a server that is one.
             result.Server.ShouldBe(server);
@@ -172,7 +169,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://anywhere.com/", Sponsor = "AnySponsor", Location = "AnyLocation" };
 
             // When
-            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([server]));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync([server], TestContext.Current.CancellationToken));
 
             // Then the caller is told what actually went wrong, instead of being told the server list
             // was unreachable.
@@ -217,7 +214,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var stopwatch = Stopwatch.StartNew();
-            var result = await speedtest.GetFastestServerByLatencyAsync(candidates.ToArray()).WaitAsync(HangGuard);
+            var result = await speedtest.GetFastestServerByLatencyAsync(candidates.ToArray(), TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken);
             stopwatch.Stop();
 
             // Then the responsive server is chosen, and the choice did not cost one timeout per
@@ -251,7 +248,7 @@ public sealed partial class OoklaSpeedtestTests
             ];
 
             // When
-            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers).WaitAsync(HangGuard));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetFastestServerByLatencyAsync(servers, TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken));
 
             // Then the condition is raised as its own type, and the message the console surfaces as
             // "Error: No servers available" is unchanged.

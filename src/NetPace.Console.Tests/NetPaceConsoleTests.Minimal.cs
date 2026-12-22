@@ -42,7 +42,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--minimal"]);
+            var result = await host.RunAsync(["--minimal"], TestContext.Current.CancellationToken);
 
             // Then the whole output is one line, it opens with the local timestamp, and the latency,
             // download and upload figures follow it, which the snapshot carries.
@@ -59,7 +59,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServicesOnAMovingClock());
 
             // When both runs complete
-            var result = await host.RunAsync(["--minimal", "--count", "2"]);
+            var result = await host.RunAsync(["--minimal", "--count", "2"], TestContext.Current.CancellationToken);
 
             // Then the output is two lines, each opening with its own timestamp, which the snapshot
             // carries.
@@ -78,11 +78,11 @@ public sealed partial class NetPaceConsoleTests
                 var host = GetCommandLineTestHost(StubServicesOnAMovingClock());
 
                 // When
-                var result = await host.RunAsync(["--minimal", "--count", "2", "--file", testFile]);
+                var result = await host.RunAsync(["--minimal", "--count", "2", "--file", testFile], TestContext.Current.CancellationToken);
 
                 // Then the file holds one line per run, which the snapshot carries.
                 Assert.Equal(0, result.ExitCode);
-                var fileContent = await System.IO.File.ReadAllTextAsync(testFile);
+                var fileContent = await System.IO.File.ReadAllTextAsync(testFile, TestContext.Current.CancellationToken);
                 await Verify(fileContent);
             }
             finally
@@ -106,7 +106,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--minimal", skipSwitch]);
+            var result = await host.RunAsync(["--minimal", skipSwitch], TestContext.Current.CancellationToken);
 
             // Then the line still opens with the timestamp, that test contributes no field - never a
             // zero that reads as a measurement - and the others are untouched, which the snapshot
@@ -129,7 +129,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await HostWith(service).RunAsync(["--minimal"]);
+            var result = await HostWith(service).RunAsync(["--minimal"], TestContext.Current.CancellationToken);
 
             // Then the Upload figure carries the speed and how many requests failed, and no other
             // figure does, which the snapshot carries.
@@ -147,7 +147,7 @@ public sealed partial class NetPaceConsoleTests
             };
 
             // When
-            var result = await HostWith(service).RunAsync(["--minimal"]);
+            var result = await HostWith(service).RunAsync(["--minimal"], TestContext.Current.CancellationToken);
 
             // Then the error stream carries the bare Error: message, with no timestamp in front of
             // it: this format is a quick shorthand, not a detailed log. A run that measured nothing
@@ -165,8 +165,8 @@ public sealed partial class NetPaceConsoleTests
             // Given the same run written in each one-line and line-per-figure format, under the same
             // unit switches - Kilo rather than Mega, so the stub's figures do not round to zero.
             string[] units = unitSwitches.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var minimal = await GetCommandLineTestHost(StubServices()).RunAsync(["--minimal", .. units]);
-            var simple = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple", .. units]);
+            var minimal = await GetCommandLineTestHost(StubServices()).RunAsync(["--minimal", .. units], TestContext.Current.CancellationToken);
+            var simple = await GetCommandLineTestHost(StubServices()).RunAsync(["--simple", .. units], TestContext.Current.CancellationToken);
 
             // Then every figure --simple reports reads the same inside the one --minimal line, so
             // neither format is formatting it alone. Each is checked non-empty first, so a label
@@ -196,7 +196,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When its transfers run
-            var result = await host.RunAsync(["--minimal"]);
+            var result = await host.RunAsync(["--minimal"], TestContext.Current.CancellationToken);
 
             // Then no under-load probe goes out: this format shows no under-load figure, so its
             // traffic is as it was before the probes existed.
@@ -217,7 +217,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When NetPace starts
-            var result = await host.RunAsync(["--minimal", otherFormat]);
+            var result = await host.RunAsync(["--minimal", otherFormat], TestContext.Current.CancellationToken);
 
             // Then
             Assert.NotEqual(0, result.ExitCode);
@@ -233,7 +233,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When the one-line format is combined with unit and scale selection
-            var result = await host.RunAsync(["--minimal", "--unit", "bytes", "--unit-scale", "Kilo", "--unit-system", "IEC"]);
+            var result = await host.RunAsync(["--minimal", "--unit", "bytes", "--unit-scale", "Kilo", "--unit-system", "IEC"], TestContext.Current.CancellationToken);
 
             // Then the one line still opens with the timestamp and carries the chosen units, which
             // the snapshot carries.
@@ -250,7 +250,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--minimal"]);
+            var result = await host.RunAsync(["--minimal"], TestContext.Current.CancellationToken);
 
             // Then the line carries the figures alone, which the snapshot carries.
             Assert.Equal(0, result.ExitCode);

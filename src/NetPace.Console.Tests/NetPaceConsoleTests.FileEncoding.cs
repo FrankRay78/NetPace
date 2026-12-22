@@ -146,7 +146,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                await System.IO.File.WriteAllBytesAsync(file, Utf8ByteOrderMark);
+                await System.IO.File.WriteAllBytesAsync(file, Utf8ByteOrderMark, TestContext.Current.CancellationToken);
 
                 // When a run appends its result
                 var (_, bytes) = await RunToFileAsync(file, ["--csv", "--file-mode", "Append"]);
@@ -171,7 +171,7 @@ public sealed partial class NetPaceConsoleTests
 
             try
             {
-                await System.IO.File.WriteAllBytesAsync(file, "EARLIER RUN\n"u8.ToArray());
+                await System.IO.File.WriteAllBytesAsync(file, "EARLIER RUN\n"u8.ToArray(), TestContext.Current.CancellationToken);
 
                 // When a run appends its result
                 var (_, bytes) = await RunToFileAsync(file, ["--csv", "--file-mode", "Append"]);

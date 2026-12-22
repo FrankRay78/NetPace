@@ -39,7 +39,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv", "--count", $"{count}"]);
+            var result = await host.RunAsync(["--csv", "--count", $"{count}"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -60,7 +60,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv", "--count", $"{count}", "--delay", $"{delay}"]);
+            var result = await host.RunAsync(["--csv", "--count", $"{count}", "--delay", $"{delay}"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(count - 1, waiter.CallCount);
@@ -83,7 +83,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv", "--count", "3", "--unit-scale", scale]);
+            var result = await host.RunAsync(["--csv", "--count", "3", "--unit-scale", scale], TestContext.Current.CancellationToken);
 
             // Then the run is accepted and every row carries bare numbers in the same fixed units.
             Assert.Equal(0, result.ExitCode);
@@ -98,7 +98,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv", "--no-download"]);
+            var result = await host.RunAsync(["--csv", "--no-download"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -113,7 +113,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv", "--no-upload"]);
+            var result = await host.RunAsync(["--csv", "--no-upload"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -128,7 +128,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv", "--no-latency"]);
+            var result = await host.RunAsync(["--csv", "--no-latency"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -144,7 +144,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -160,7 +160,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -176,7 +176,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -192,7 +192,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(0, result.ExitCode);
@@ -212,7 +212,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then a standard CSV reader sees one field per column and reads the hostname back whole.
             Assert.Equal(0, result.ExitCode);
@@ -234,7 +234,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then a standard CSV reader sees one field per column and reads the hostname back whole.
             Assert.Equal(0, result.ExitCode);
@@ -254,7 +254,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then both read back whole, and the row still lines up with its header.
             Assert.Equal(0, result.ExitCode);
@@ -278,7 +278,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the whole result is still one header and one data row, and the line break reads
             // back as a space.
@@ -303,7 +303,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--csv"]);
+            var result = await host.RunAsync(["--csv"], TestContext.Current.CancellationToken);
 
             // Then the columns are named for their fixed units and the cells hold bare numbers, as
             // the whole row shows.
@@ -315,8 +315,8 @@ public sealed partial class NetPaceConsoleTests
         public async Task Should_Report_The_Same_Csv_Numbers_As_Json_For_The_Same_Run()
         {
             // Given the same speed test reported in both machine-readable formats.
-            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"]);
+            var csv = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var json = await GetCommandLineTestHost(StubServices()).RunAsync(["--json"], TestContext.Current.CancellationToken);
 
             // Then every numeric measurement agrees between the two.
             Assert.Equal(0, csv.ExitCode);
@@ -337,9 +337,8 @@ public sealed partial class NetPaceConsoleTests
 
             // Given the same speed test run twice, once with the default units and once with every
             // unit switch set to something else.
-            var defaultUnits = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var switchedUnits = await GetCommandLineTestHost(StubServices()).RunAsync(
-                ["--csv", "--unit", "bytes", "--unit-scale", "Mega", "--unit-system", "IEC"]);
+            var defaultUnits = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var switchedUnits = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--unit", "bytes", "--unit-scale", "Mega", "--unit-system", "IEC"], TestContext.Current.CancellationToken);
 
             // Then the two outputs are the same.
             Assert.Equal(0, defaultUnits.ExitCode);
@@ -353,8 +352,8 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: CSV columns stay fixed when a test is skipped
 
             // Given a full run and a run that skips the upload test.
-            var full = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"]);
-            var skipped = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-upload"]);
+            var full = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv"], TestContext.Current.CancellationToken);
+            var skipped = await GetCommandLineTestHost(StubServices()).RunAsync(["--csv", "--no-upload"], TestContext.Current.CancellationToken);
 
             // Then both headers list the same columns in the same order.
             Assert.Equal(0, full.ExitCode);

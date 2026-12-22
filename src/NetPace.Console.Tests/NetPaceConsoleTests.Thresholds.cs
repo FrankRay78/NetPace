@@ -46,7 +46,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the run reports the miss on the error stream and exits with the threshold code.
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -63,8 +63,8 @@ public sealed partial class NetPaceConsoleTests
             var withoutThresholds = StubHost();
 
             // When
-            var gated = await withThresholds.RunAsync(["--simple", "--min-download", "1Kbps", "--min-upload", "1Kbps", "--max-latency", "500ms"]);
-            var plain = await withoutThresholds.RunAsync(["--simple"]);
+            var gated = await withThresholds.RunAsync(["--simple", "--min-download", "1Kbps", "--min-upload", "1Kbps", "--max-latency", "500ms"], TestContext.Current.CancellationToken);
+            var plain = await withoutThresholds.RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then nothing is added anywhere and the exit code is the one the same run reports
             // without the targets.
@@ -83,7 +83,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--max-latency", "40ms"]);
+            var result = await host.RunAsync(["--simple", "--max-latency", "40ms"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -99,7 +99,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps", "--min-upload", "10Mbps"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps", "--min-upload", "10Mbps"], TestContext.Current.CancellationToken);
 
             // Then one line names each.
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -126,7 +126,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([option, value]);
+            var result = await host.RunAsync([option, value], TestContext.Current.CancellationToken);
 
             // Then it is refused as a usage error before anything is measured.
             Assert.Equal(UsageExitCode, result.ExitCode);
@@ -169,7 +169,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--count", "1", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--count", "1", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -185,7 +185,7 @@ public sealed partial class NetPaceConsoleTests
             var (host, serviceCalls) = HostRecordingMeasurements();
 
             // When
-            var result = await host.RunAsync([option, value, switchedOff]);
+            var result = await host.RunAsync([option, value, switchedOff], TestContext.Current.CancellationToken);
 
             // Then it is refused before anything is measured.
             Assert.Equal(UsageExitCode, result.ExitCode);
@@ -203,7 +203,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the threshold is reported as missed.
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -221,7 +221,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps", "--max-latency", "40ms"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "50Mbps", "--max-latency", "40ms"], TestContext.Current.CancellationToken);
 
             // Then both targets are reported as missed.
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -236,7 +236,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "8Kbps", "--max-latency", "100ms"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "8Kbps", "--max-latency", "100ms"], TestContext.Current.CancellationToken);
 
             // Then neither is missed.
             Assert.Equal(0, result.ExitCode);
@@ -258,7 +258,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", threshold]);
+            var result = await host.RunAsync(["--simple", "--min-download", threshold], TestContext.Current.CancellationToken);
 
             // Then
             Assert.Equal(expectedExitCode, result.ExitCode);
@@ -303,7 +303,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", $"1{suffix}"]);
+            var result = await host.RunAsync(["--simple", "--min-download", $"1{suffix}"], TestContext.Current.CancellationToken);
 
             // Then the value is read rather than refused: whether the run then met the target or
             // missed it, it was never a usage error.
@@ -319,8 +319,8 @@ public sealed partial class NetPaceConsoleTests
             var reUnited = StubHost();
 
             // When
-            var expected = await plain.RunAsync(["--simple", "--min-download", "50Mbps"]);
-            var actual = await reUnited.RunAsync(["--simple", "--min-download", "50Mbps", "--unit", "bytes", "--unit-system", "IEC", "--unit-scale", "giga"]);
+            var expected = await plain.RunAsync(["--simple", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
+            var actual = await reUnited.RunAsync(["--simple", "--min-download", "50Mbps", "--unit", "bytes", "--unit-system", "IEC", "--unit-scale", "giga"], TestContext.Current.CancellationToken);
 
             // Then the target was read, missed and reported identically.
             Assert.Equal(expected.ExitCode, actual.ExitCode);
@@ -338,8 +338,8 @@ public sealed partial class NetPaceConsoleTests
             string[] mode = outputMode.Length == 0 ? [] : [outputMode];
 
             // When
-            var missed = await withThreshold.RunAsync([.. mode, "--min-download", "50Mbps"]);
-            var plain = await withoutThreshold.RunAsync(mode);
+            var missed = await withThreshold.RunAsync([.. mode, "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
+            var plain = await withoutThreshold.RunAsync(mode, TestContext.Current.CancellationToken);
 
             // Then the result is the same text in every output mode, and only the exit code and
             // the error stream differ.
@@ -354,7 +354,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--quiet", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--quiet", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the result is suppressed but the miss is not.
             Assert.Equal(string.Empty, result.Output);
@@ -371,7 +371,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetInteractiveCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--max-latency", "40ms"]);
+            var result = await host.RunAsync(["--max-latency", "40ms"], TestContext.Current.CancellationToken);
 
             // Then the miss names the latency the run measured, not an absent one.
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -386,7 +386,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetInteractiveCommandLineTestHost(StubServices());
 
             // When
-            var result = await host.RunAsync(["--max-latency", "200ms"]);
+            var result = await host.RunAsync(["--max-latency", "200ms"], TestContext.Current.CancellationToken);
 
             // Then the target is met: the measured latency reached the check, so nothing is
             // reported as missed.
@@ -406,7 +406,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple", "--min-download", "2.564Mbps"]);
+            var result = await host.RunAsync(["--simple", "--min-download", "2.564Mbps"], TestContext.Current.CancellationToken);
 
             // Then both figures carry the decimals it takes for the measured one to read below
             // the target it missed.
@@ -426,7 +426,7 @@ public sealed partial class NetPaceConsoleTests
             var host = GetCommandLineTestHost(services);
 
             // When
-            var result = await host.RunAsync(["--simple", "--diagnostics", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--diagnostics", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the stream reads what the test measured before what it fell short of: only the
             // record of how the run ended, which carries the exit code the miss decided, follows it.
@@ -448,7 +448,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--simple", option, value]);
+            var result = await host.RunAsync(["--simple", option, value], TestContext.Current.CancellationToken);
 
             // Then the figure is on the wrong side of the target the user typed, so it is missed.
             Assert.Equal(MissedExitCode, result.ExitCode);
@@ -463,7 +463,7 @@ public sealed partial class NetPaceConsoleTests
             var host = HostWith(service);
 
             // When
-            var result = await host.RunAsync(["--simple", "--fail-on", "total", "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--simple", "--fail-on", "total", "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then --fail-on decides the exit code, with its own, and the user still hears what
             // the line fell short of.
@@ -481,7 +481,7 @@ public sealed partial class NetPaceConsoleTests
             var host = StubHost();
 
             // When
-            var result = await host.RunAsync(["--file", unwritable, "--min-download", "50Mbps"]);
+            var result = await host.RunAsync(["--file", unwritable, "--min-download", "50Mbps"], TestContext.Current.CancellationToken);
 
             // Then the fault decides the exit code, as it does today.
             Assert.Equal(1, result.ExitCode);

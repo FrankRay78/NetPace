@@ -56,7 +56,7 @@ public sealed partial class OoklaSpeedtestTests
             var reports = new List<SpeedTestProgress>();
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(reports.Add));
+            var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             // Then the reported speed is those bytes over that second, exactly - and so is the live
             // figure a progress display computes its speed from.
@@ -105,7 +105,7 @@ public sealed partial class OoklaSpeedtestTests
             var reports = new List<SpeedTestProgress>();
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(reports.Add));
+            var result = await speedtest.GetDownloadSpeedAsync(server, new SynchronousProgress<SpeedTestProgress>(reports.Add), TestContext.Current.CancellationToken);
 
             // Then the report that announces the cap carries that second, exactly.
             result.ElapsedMilliseconds.ShouldBe(1000);
@@ -148,7 +148,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
             // When
-            var result = await speedtest.GetUploadSpeedAsync(server);
+            var result = await speedtest.GetUploadSpeedAsync(server, TestContext.Current.CancellationToken);
 
             // Then
             result.BytesProcessed.ShouldBe(payloadBytes);
@@ -191,7 +191,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics));
+            var result = await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then each request carries the half-second it took, and the test carries both.
             diagnostics.Select(d => d.ElapsedMilliseconds).ShouldBe([500, 500]);
@@ -223,7 +223,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Record.ExceptionAsync(
-                () => speedtest.GetFastestServerByLatencyAsync([silentServer]).WaitAsync(HangGuard));
+                () => speedtest.GetFastestServerByLatencyAsync([silentServer], TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken));
 
             // Then the pass reached its ceiling and reported no server, rather than hanging.
             exception.ShouldNotBeNull();
@@ -264,7 +264,7 @@ public sealed partial class OoklaSpeedtestTests
             var server = new Server { Url = "http://testserver.com/", Sponsor = "Sponsor", Location = "Location" };
 
             // When
-            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(server));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(server, TestContext.Current.CancellationToken));
 
             // Then the clock is named as the cause, rather than a negative speed reaching the caller.
             exception.ShouldBeOfType<InvalidOperationException>();
@@ -301,7 +301,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the failed request's record carries the time it took before failing.
             var record = diagnostics.ShouldHaveSingleItem();
@@ -337,7 +337,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, null, Collect(diagnostics)));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetServerLatencyAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken));
 
             // Then the measurement still fails, and the failed probe's record carries the time it took.
             exception.ShouldNotBeNull();
@@ -375,7 +375,7 @@ public sealed partial class OoklaSpeedtestTests
 
             // When
             var exception = await Record.ExceptionAsync(
-                () => speedtest.GetFastestServerByLatencyAsync([server], null, Collect(diagnostics)).WaitAsync(HangGuard));
+                () => speedtest.GetFastestServerByLatencyAsync([server], null, Collect(diagnostics), TestContext.Current.CancellationToken).WaitAsync(HangGuard, TestContext.Current.CancellationToken));
 
             // Then the candidate is ranked out, and its record carries the time the request took.
             exception.ShouldNotBeNull();
@@ -407,7 +407,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the probe's record carries its 200 ms, and the measured upload's its second.
             diagnostics.Select(d => (d.Sequence, d.Outcome, d.ElapsedMilliseconds))
@@ -441,7 +441,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics));
+            await speedtest.GetUploadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken);
 
             // Then the failed probe's record carries the time it took before failing.
             diagnostics.Select(d => (d.Sequence, d.Outcome, d.ElapsedMilliseconds))
@@ -507,7 +507,7 @@ public sealed partial class OoklaSpeedtestTests
             var diagnostics = new List<RequestDiagnostic>();
 
             // When
-            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics)));
+            var exception = await Record.ExceptionAsync(() => speedtest.GetDownloadSpeedAsync(server, null, Collect(diagnostics), TestContext.Current.CancellationToken));
 
             // Then the clock is still named as the run's fault, and the request's record names its own.
             exception.ShouldBeOfType<InvalidOperationException>();
