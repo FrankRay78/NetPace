@@ -344,10 +344,10 @@ public sealed partial class NetPaceConsoleTests
             // SCENARIO: Default output writes the simple lines on an interactive terminal without ANSI support
 
             // Given an interactive console that does not support ANSI escapes.
-            var defaultRun = await new CommandLineTestHost(Services(new SpeedTestStub()), CommandLineTestHost.InteractiveTerminalWidth, interactive: true, ansi: false).RunAsync([]);
+            var defaultRun = await new CommandLineTestHost(Services(new SpeedTestStub()), CommandLineTestHost.InteractiveTerminalWidth, interactive: true, ansi: false).RunAsync([], TestContext.Current.CancellationToken);
 
             // When the same run is asked for --simple instead.
-            var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"]);
+            var simpleRun = await RedirectedHost(Services(new SpeedTestStub())).RunAsync(["--simple"], TestContext.Current.CancellationToken);
 
             // Then default output is the simple lines, and no animated table.
             Assert.Equal(0, defaultRun.ExitCode);
