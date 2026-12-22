@@ -4,7 +4,7 @@ Press CTRL+C to exit.
 ┌────┬──────────────────┬─────────────────────┬────────────────────────────┬─────────┐
 │ Id │ Location         │ Sponsor             │ Url                        │ Latency │
 ├────┼──────────────────┼─────────────────────┼────────────────────────────┼─────────┤
-│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10ms    │
+│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10 ms   │
 │    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │         │
 │    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │         │
 │    │ Styling Town     │ [bold]              │ http://styling.example/    │         │
@@ -12,41 +12,41 @@ Press CTRL+C to exit.
 └────┴──────────────────┴─────────────────────┴────────────────────────────┴─────────┘┌────┬──────────────────┬─────────────────────┬────────────────────────────┬─────────┐
 │ Id │ Location         │ Sponsor             │ Url                        │ Latency │
 ├────┼──────────────────┼─────────────────────┼────────────────────────────┼─────────┤
-│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10ms    │
-│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10ms    │
+│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10 ms   │
+│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10 ms   │
 │    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │         │
 │    │ Styling Town     │ [bold]              │ http://styling.example/    │         │
 │    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │         │
 └────┴──────────────────┴─────────────────────┴────────────────────────────┴─────────┘┌────┬──────────────────┬─────────────────────┬────────────────────────────┬─────────┐
 │ Id │ Location         │ Sponsor             │ Url                        │ Latency │
 ├────┼──────────────────┼─────────────────────┼────────────────────────────┼─────────┤
-│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10ms    │
-│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10ms    │
-│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10ms    │
+│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10 ms   │
+│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10 ms   │
+│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10 ms   │
 │    │ Styling Town     │ [bold]              │ http://styling.example/    │         │
 │    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │         │
 └────┴──────────────────┴─────────────────────┴────────────────────────────┴─────────┘┌────┬──────────────────┬─────────────────────┬────────────────────────────┬─────────┐
 │ Id │ Location         │ Sponsor             │ Url                        │ Latency │
 ├────┼──────────────────┼─────────────────────┼────────────────────────────┼─────────┤
-│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10ms    │
-│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10ms    │
-│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10ms    │
-│    │ Styling Town     │ [bold]              │ http://styling.example/    │ 10ms    │
+│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10 ms   │
+│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10 ms   │
+│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10 ms   │
+│    │ Styling Town     │ [bold]              │ http://styling.example/    │ 10 ms   │
 │    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │         │
 └────┴──────────────────┴─────────────────────┴────────────────────────────┴─────────┘┌────┬──────────────────┬─────────────────────┬────────────────────────────┬─────────┐
 │ Id │ Location         │ Sponsor             │ Url                        │ Latency │
 ├────┼──────────────────┼─────────────────────┼────────────────────────────┼─────────┤
-│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10ms    │
-│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10ms    │
-│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10ms    │
-│    │ Styling Town     │ [bold]              │ http://styling.example/    │ 10ms    │
-│    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │ 10ms    │
+│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10 ms   │
+│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10 ms   │
+│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10 ms   │
+│    │ Styling Town     │ [bold]              │ http://styling.example/    │ 10 ms   │
+│    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │ 10 ms   │
 └────┴──────────────────┴─────────────────────┴────────────────────────────┴─────────┘┌────┬──────────────────┬─────────────────────┬────────────────────────────┬─────────┐
 │ Id │ Location         │ Sponsor             │ Url                        │ Latency │
 ├────┼──────────────────┼─────────────────────┼────────────────────────────┼─────────┤
-│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10ms    │
-│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10ms    │
-│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10ms    │
-│    │ Styling Town     │ [bold]              │ http://styling.example/    │ 10ms    │
-│    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │ 10ms    │
+│    │ Bracketed [Town] │ Example [Fibre]     │ http://[2001:db8::1]:8080/ │ 10 ms   │
+│    │ Doubled Town     │ Example [[Fibre]]   │ http://doubled.example/    │ 10 ms   │
+│    │ Emoji Town       │ :fire: Networks     │ http://emoji.example/      │ 10 ms   │
+│    │ Styling Town     │ [bold]              │ http://styling.example/    │ 10 ms   │
+│    │ Tagged Town      │ [bold]Fast[/] Fibre │ http://tagged.example/     │ 10 ms   │
 └────┴──────────────────┴─────────────────────┴────────────────────────────┴─────────┘

@@ -12,7 +12,8 @@ namespace NetPace.Console.ConsoleWriters;
 /// <remarks>
 /// <para>
 /// This output is for a person at a modern terminal, and wherever it cannot redraw — a pipe, a
-/// redirect, a <c>--file</c> target, a terminal Spectre.Console reports as not interactive — it
+/// redirect, a <c>--file</c> target, a terminal Spectre.Console reports as not interactive or as
+/// without ANSI support — it
 /// writes the <c>--simple</c> lines instead, so a log never holds control codes and a script never
 /// parses a half-drawn table. A run with <c>--file</c> at a terminal therefore has both at once:
 /// the table on screen and the simple lines in the file. Each destination is judged on its own.
@@ -280,10 +281,12 @@ public sealed class DefaultConsoleWriter(ILiveDisplayRefresh liveDisplayRefresh,
     }
 
     /// <summary>
-    /// Whether a destination can redraw. Interactivity alone decides it: "a terminal that cannot
-    /// redraw" means one Spectre.Console reports as not interactive.
+    /// Whether a destination can redraw: it is interactive and acts on ANSI escapes. Spectre.Console
+    /// reports a <c>TERM=dumb</c> pseudo-terminal as interactive while writing no escapes, so
+    /// interactivity alone would repeat the table header on every frame there.
     /// </summary>
-    internal static bool CanAnimate(IAnsiConsole console) => console.Profile.Capabilities.Interactive;
+    internal static bool CanAnimate(IAnsiConsole console) =>
+        console.Profile.Capabilities.Interactive && console.Profile.Capabilities.Ansi;
 
     private static IAnsiConsole? Wrap(IAnsiConsole[] destinations) => destinations.Length switch
     {
