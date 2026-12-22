@@ -11,7 +11,7 @@ name: netpace-server-librespeed
 services:
   librespeed:
     # The tag NetPace is checked against in CI. Dependabot proposes the bumps.
-    image: ghcr.io/librespeed/speedtest:6.3.1
+    image: ghcr.io/librespeed/speedtest:6.3.3
     restart: unless-stopped
     environment:
       # The test endpoints with no results database behind them, which is all NetPace uses.
