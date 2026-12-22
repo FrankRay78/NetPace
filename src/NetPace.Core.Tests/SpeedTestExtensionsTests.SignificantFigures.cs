@@ -171,5 +171,26 @@ public sealed partial class SpeedTestExtensionsTests
             // change precision when the measurement settles.
             Assert.Equal("18.7 Kbps", formatted);
         }
+
+        [InlineData(SpeedUnit.BitsPerSecond, SpeedUnitSystem.SI)]
+        [InlineData(SpeedUnit.BitsPerSecond, SpeedUnitSystem.IEC)]
+        [InlineData(SpeedUnit.BytesPerSecond, SpeedUnitSystem.SI)]
+        [InlineData(SpeedUnit.BytesPerSecond, SpeedUnitSystem.IEC)]
+        [Theory]
+        public void GetSpeedStringParts_ProgressWithoutScale_MatchesTheLongFormAtAutoScale(SpeedUnit unit, SpeedUnitSystem unitSystem)
+        {
+            // SCENARIO: The short progress overload of GetSpeedStringParts matches the long form at auto scale
+
+            // Given a running transfer fast enough that auto scaling picks a prefix other than the base unit.
+            var progress = new SpeedTestProgress { BytesProcessed = 7_000_000, ElapsedMilliseconds = 3000 };
+
+            // When the live figure is split into parts without naming a scale, and again naming auto.
+            var withoutScale = progress.GetSpeedStringParts(unit, unitSystem);
+            var atAutoScale = progress.GetSpeedStringParts(unit, unitSystem, SpeedScale.Auto);
+
+            // Then both give the same parts.
+            Assert.Equal(atAutoScale, withoutScale);
+            Assert.NotEqual(progress.GetSpeedStringParts(unit, unitSystem, SpeedScale.Base), withoutScale);
+        }
     }
 }

@@ -25,8 +25,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetUploadSpeedAsync_ShouldMeasureThroughput_WhenServerRedirectsUploadEndpoint()
         {
-            // SCENARIO: Upload endpoint answers with a redirect
-
             const string uploadUrl = "http://example.com/speedtest/upload.php";
             const string redirectedUrl = "https://migrated.example.com/speedtest/upload.php";
 
@@ -69,8 +67,6 @@ public sealed partial class OoklaSpeedtestTests
         [Fact]
         public async Task GetUploadSpeedAsync_ShouldMeasureThroughputAtTheConfiguredUrl_WhenResolvingTheEndpointFails()
         {
-            // SCENARIO: Endpoint resolution fails before the measured uploads
-
             const string uploadUrl = "http://example.com/speedtest/upload.php";
 
             // Given the first request - the one that resolves the endpoint - fails outright,

@@ -443,8 +443,14 @@ ok "…and an unmatched CRLF label is named without the \\r" 'failed && names "W
 echo ""
 echo "----------------------------------------"
 echo "cases: $cases   passed: $pass   failed: $fail"
-# A matrix that silently shrinks is the failure mode shell-tests.yml guards against in its own
-# discovery step: discovering nothing is a failure, not a pass. Without this floor, deleting a
-# whole block reports fewer cases, zero failures, and exit 0.
-[ "$cases" -ge 46 ] || { echo "FAIL: expected at least 46 cases, ran $cases — did a block get dropped?" >&2; exit 1; }
+# Declared exactly, never as a floor: a matrix that silently shrinks is the failure mode
+# shell-tests.yml guards against in its own discovery step, where discovering nothing is a failure
+# rather than a pass. Deleting a whole block reports fewer cases, zero failures and exit 0
+# (CONVENTIONS.md, Testing). `cases` counts fixtures and `pass + fail` counts assertions, so a
+# fixture that loses an assertion is caught as well as one that is dropped. Change both together
+# with the cases.
+declared_cases=46
+declared_assertions=53
+[ "$cases" -eq "$declared_cases" ] || { echo "FAIL: declared $declared_cases fixtures, ran $cases" >&2; exit 1; }
+[ "$((pass + fail))" -eq "$declared_assertions" ] || { echo "FAIL: declared $declared_assertions assertions, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" -eq 0 ] || exit 1

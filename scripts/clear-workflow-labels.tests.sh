@@ -162,4 +162,7 @@ ok "a non-numeric argument exits 1 with usage, changing nothing" \
 
 echo ""
 echo "RESULT: $pass passed, $fail failed"
+# Exact, never a floor: change it together with the cases (CONVENTIONS.md, Testing).
+declared=18
+[ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" = 0 ]

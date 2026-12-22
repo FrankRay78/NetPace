@@ -535,4 +535,12 @@ ok "a YAML file holding a NUL byte fails rather than passing with its citations 
 
 echo
 echo "cases: $cases  assertions passed: $pass  failed: $fail"
+# Declared exactly, never as a floor: deleting a block lowers the count with no failure to show for
+# it (CONVENTIONS.md, Testing). `cases` counts fixtures and `pass + fail` counts assertions, so a
+# fixture that loses an assertion is caught as well as one that is dropped. Change both together
+# with the cases.
+declared_cases=67
+declared_assertions=74
+[ "$cases" -eq "$declared_cases" ] || { echo "FAIL: declared $declared_cases fixtures, ran $cases" >&2; exit 1; }
+[ "$((pass + fail))" -eq "$declared_assertions" ] || { echo "FAIL: declared $declared_assertions assertions, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" -eq 0 ] || exit 1

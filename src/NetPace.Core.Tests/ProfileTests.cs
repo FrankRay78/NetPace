@@ -13,8 +13,6 @@ public sealed class ProfileTests
     [Fact]
     public void Profile_IsLocatedAtTopLevelOfNetPaceCore_NotUnderClients()
     {
-        // SCENARIO: Profile enum is provider-agnostic and at the root of NetPace.Core
-
         // Given
         var profileType = typeof(Profile);
 
@@ -28,8 +26,6 @@ public sealed class ProfileTests
     [Fact]
     public void Profile_HasNoExtensionMethodReturningProviderType()
     {
-        // SCENARIO: Profile enum is provider-agnostic and at the root of NetPace.Core
-
         // Given
         var assembly = typeof(Profile).Assembly;
 

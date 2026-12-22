@@ -310,7 +310,8 @@ done
 echo ""
 echo "RESULT: $cases cases, $pass passed, $fail failed"
 [ "$fail" = 0 ] || exit 1
-# A floor, as scripts/traceability-check.tests.sh carries for the same reason: twenty-four of these
-# cases come from three `for … in …` loops, and emptying any list drops the count while reporting
-# zero failures and exit 0 — a matrix that shrinks to nothing and still reads green.
-[ "$cases" -ge 69 ] || { echo "FAIL: expected at least 69 cases, ran $cases — did a block get dropped?" >&2; exit 1; }
+# Declared exactly, never as a floor: twenty-four of these cases come from three `for … in …` loops,
+# and emptying any list drops the count while reporting zero failures and exit 0 (CONVENTIONS.md,
+# Testing). Change it together with the cases.
+declared=69
+[ "$cases" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $cases" >&2; exit 1; }

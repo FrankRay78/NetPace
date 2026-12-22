@@ -52,4 +52,7 @@ ok "NETPACE_SKIP_GREEN_GATE=1 → no-op + warns" '[ -z "$OUTPUT" ] && grep -q BY
 
 echo ""
 echo "RESULT: $pass passed, $fail failed"
+# Exact, never a floor: change it together with the cases (CONVENTIONS.md, Testing).
+declared=12
+[ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" = 0 ]

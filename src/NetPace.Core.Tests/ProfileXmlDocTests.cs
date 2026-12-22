@@ -13,8 +13,6 @@ public sealed class ProfileXmlDocTests
     [Fact]
     public void Profile_Mega_XmlDoc_DocumentsBonusPayloadDependency()
     {
-        // SCENARIO: Mega's bonus-payload dependency is documented
-
         // Given
         var xmlPath = ResolveCoreXmlDocPath();
 

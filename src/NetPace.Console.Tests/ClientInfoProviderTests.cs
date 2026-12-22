@@ -7,8 +7,6 @@ public sealed class ClientInfoProviderTests
     [Fact]
     public void GetLocalIPAddress_ReturnsNonNullNonErrorString()
     {
-        // SCENARIO: First non-loopback IPv4 address is returned when device has IPv4 interfaces
-
         // Given
         var provider = new ClientInfoProvider();
 
@@ -64,8 +62,6 @@ public sealed class ClientInfoProviderTests
     [Fact]
     public void GetHostname_ReturnsNonNullNonErrorString()
     {
-        // SCENARIO: Device hostname is returned when the OS provides one
-
         // Given
         var provider = new ClientInfoProvider();
 

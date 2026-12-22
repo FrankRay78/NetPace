@@ -262,4 +262,7 @@ ok "the hook entry carries no 'if:' filter" '[ "$RC" = "0" ] && [ "$OUTPUT" = "[
 echo ""
 echo "----------------------------------------"
 echo "passed: $pass   failed: $fail"
+# Exact, never a floor: change it together with the cases (CONVENTIONS.md, Testing).
+declared=61
+[ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" -eq 0 ] || exit 1

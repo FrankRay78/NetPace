@@ -141,4 +141,7 @@ ok "is refused, reading nothing" '[ "$RC" != 0 ] && grep -qF GH_REPO <<<"$OUTPUT
 
 echo
 echo "RESULT: $pass passed, $fail failed"
+# Exact, never a floor: change it together with the cases (CONVENTIONS.md, Testing).
+declared=16
+[ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" = 0 ]

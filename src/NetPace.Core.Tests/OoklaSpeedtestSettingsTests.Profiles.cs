@@ -14,8 +14,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
         [Fact]
         public void Tiny_FieldsMatchDataModel()
         {
-            // SCENARIO: Tiny profile stays within IoT budget
-            //
             // Natural-transfer budget proxy: ≤ 1 MiB total per run, ≈ 245 KB down + 50 KB up ±10 %.
             // Proxy is recorded here for future readers; not asserted at runtime (there is no
             // Docker integration test that exercises real transfer sizes).
@@ -39,8 +37,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
         [Fact]
         public void Small_FieldsMatchDataModel()
         {
-            // SCENARIO: Small profile suits cellular
-            //
             // Natural-transfer budget proxy: ≤ 12 MiB total per run, ≈ 10 MiB down + 2 MiB up ±10 %.
 
             // Given / When
@@ -119,8 +115,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
         [Fact]
         public void DefaultConstructor_CombinedByteCap_Is125MiB()
         {
-            // SCENARIO: the default run (no --profile) caps total traffic at the reduced Medium budget.
-            //
             // The parameterless constructor resolves to Medium, whose download + upload caps sum to
             // 125 MiB (100 + 25) — a >= 65 % reduction from the pre-profile ~370 MiB default run.
             // This pins the headline figure so a later widening of either Medium cap fails a test.
@@ -137,8 +131,6 @@ public sealed partial class OoklaSpeedtestSettingsTests
         [Fact]
         public void Mega_DownloadSizes_ContainsBonusPayloads()
         {
-            // SCENARIO: Mega uses bonus payloads
-
             // Given / When
             var s = new OoklaSpeedtestSettings(Profile.Mega);
 
