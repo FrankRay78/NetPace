@@ -21,6 +21,15 @@
     <InformationalVersion>0.0.0</InformationalVersion>
   </PropertyGroup>
 
+  <!-- Verify 33 and later fail the build without a maintenance fee declaration. NetPace claims the
+       open source exemption, which expires: from the month after ExemptionUntil every build fails
+       with SC021 until the date is moved on, at most 12 months ahead. Rationale: CIR
+       docs/change-intent-records/2026-12-22-verify-open-source-fee-exemption.md. -->
+  <PropertyGroup Label="Verify maintenance fee">
+    <Verify_SponsorshipExemption>OpenSource</Verify_SponsorshipExemption>
+    <Verify_SponsorshipExemptionUntil>2027-12</Verify_SponsorshipExemptionUntil>
+  </PropertyGroup>
+
   <PropertyGroup Label="Source Link">
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
