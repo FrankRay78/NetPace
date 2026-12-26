@@ -4,7 +4,7 @@
 
 **Behaviour:** See [issue #711](https://github.com/FrankRay78/NetPace/issues/711).
 
-**Constraints:** The Claude GitHub App stays installed with its write access, so the three rulesets stay.
+**Constraints:** The three rulesets stay. They bound writers other than the removed workflow, including the Claude GitHub App, which is still installed with write access.
 
 **Decisions:**
 
