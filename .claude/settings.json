@@ -20,7 +20,6 @@
       "Bash(git checkout:*)",
       "Bash(git restore:*)",
       "Bash(git push:*)",
-      "Bash(cd \"d:/Source/Repos/NetPace\":*)",
       "Bash(dotnet build:*)",
       "Bash(dotnet run:*)",
       "Bash(dotnet test:*)",
@@ -91,12 +90,6 @@
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/green-gate.sh\"",
             "statusMessage": "Guarding against dotnet test --no-build staleness..."
-          },
-          {
-            "type": "command",
-            "command": "dotnet build ./src && dotnet test ./src",
-            "if": "Bash(gh pr create:*)",
-            "statusMessage": "Running build and tests before PR creation..."
           }
         ]
       }

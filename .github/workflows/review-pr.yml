@@ -29,17 +29,17 @@ on:
 
 jobs:
   review:
-    # Author-gated, as claude.yml is: the repository is public, and the review spends the
-    # maintainer's Claude subscription. A fork's PR is skipped outright — it gets no secrets
-    # on `pull_request` anyway. A draft waits for `ready_for_review`.
+    # Author-gated: the repository is public, and the review spends the maintainer's Claude
+    # subscription. A fork's PR is skipped outright — it gets no secrets on `pull_request`
+    # anyway. A draft waits for `ready_for_review`.
     if: >-
       github.event.pull_request.user.login == 'FrankRay78' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # review-followup.yml and refresh-prs.yml share this group name on purpose: a follow-up started
-    # while the review is still posting would find no round to follow up. `cancel-in-progress:
+    # review-followup.yml shares this group name on purpose: a follow-up started while the review
+    # is still posting would find no round to follow up. `cancel-in-progress:
     # false` keeps a running job from being cancelled, and `queue: max` keeps a *pending* one: by
     # default GitHub cancels a pending run when another joins the group, and a follow-up cancelled
     # before it starts never runs the step that removes its label.
