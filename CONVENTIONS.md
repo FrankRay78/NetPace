@@ -60,7 +60,7 @@ Every line of production code is written in response to a failing test, in the R
 ## Public API and breaking changes
 
 - **Protected public API** — the public surface of `NetPace.Core`, which is published to NuGet, so consumers depend on it.
-- **Versioning** — releases follow semantic versioning (MAJOR.MINOR.PATCH): MAJOR for breaking changes to the command line or the public API, MINOR for backward-compatible features, PATCH for backward-compatible fixes; breaking changes are documented in release notes, and public API changes are discussed before implementation.
+- **Versioning** — releases follow semantic versioning (MAJOR.MINOR.PATCH): MAJOR for breaking changes to the command line or the public API, MINOR for backward-compatible features, PATCH for backward-compatible fixes; breaking changes are documented in release notes, and public API changes are discussed before implementation. A new CSV column is backward-compatible wherever it is placed (CIR [`2026-12-27-csv-columns-are-read-by-name`](docs/change-intent-records/2026-12-27-csv-columns-are-read-by-name.md)).
 
 ## Commit messages
 

@@ -37,7 +37,7 @@ public sealed class CSVConsoleWriter : IConsoleWriter
         // The identity and server columns follow, then any custom columns, which are per
         // invocation, so only the built-in prefix keeps one shape across runs. A later release may
         // add a column anywhere in the row, so a script reading CSV across upgrades reads by header
-        // name.
+        // name: docs/change-intent-records/2026-12-27-csv-columns-are-read-by-name.md
         if (!headerWritten && !settings.NoCSVHeader)
         {
             string header = Record([
