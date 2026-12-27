@@ -21,18 +21,11 @@ public sealed partial class NetPaceConsoleTests
         }
 
         /// <summary>
-        /// The output's lines, with the byte-order mark and any blank line dropped, as a
-        /// line-based reader sees them.
-        /// </summary>
-        private static string[] Lines(string output) =>
-            output.TrimStart('﻿').Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
-
-        /// <summary>
         /// The one line holding <paramref name="label"/>, as a <c>grep</c> in a pipeline picks it
         /// out — named rather than taken by position, so a test says which figure it is reading.
         /// </summary>
         private static string LineHolding(string output, string label) =>
-            Lines(output).Single(line => line.Contains(label, StringComparison.Ordinal));
+            Lines(output.TrimStart('\uFEFF')).Single(line => line.Contains(label, StringComparison.Ordinal));
 
         /// <summary>
         /// What a <c>grep '^Download:' | awk '{print $2}'</c> pipeline reads out of the output: the
