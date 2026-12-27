@@ -50,7 +50,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          record="$RUNNER_TEMP/gaffer/chain/pr-record.sh"
+          record="$RUNNER_TEMP/gaffer/stats/pr-record.sh"
           bash "$record" close "$PR_URL" > "$RUNNER_TEMP/record.json"
           bash "$record" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
           bash "$record" check "$RUNNER_TEMP/bundle.json"

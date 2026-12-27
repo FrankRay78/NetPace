@@ -312,12 +312,12 @@ jobs:
         run: |
           set -euo pipefail
           read -ra flags <<< "$STAGE_FLAGS"
-          bash "$GAFFER_DIR/chain/pr-record.sh" make --follow-up "$PRIOR_ROUNDS" --result "$EXECUTION_FILE" \
+          bash "$GAFFER_DIR/stats/pr-record.sh" make --follow-up "$PRIOR_ROUNDS" --result "$EXECUTION_FILE" \
             --commit "$HEAD_SHA" --findings-from-report --review-from-report --without-notes --review-id "$REVIEW_ID" \
             "${flags[@]}" > "$RUNNER_TEMP/record.json"
-          bash "$GAFFER_DIR/chain/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
+          bash "$GAFFER_DIR/stats/pr-record.sh" bundle --repo "$GITHUB_REPOSITORY" "$PR_NUMBER" \
             "$RUNNER_TEMP/record.json" > "$RUNNER_TEMP/bundle.json"
-          bash "$GAFFER_DIR/chain/pr-record.sh" check "$RUNNER_TEMP/bundle.json"
+          bash "$GAFFER_DIR/stats/pr-record.sh" check "$RUNNER_TEMP/bundle.json"
           echo "record=$(jq -c . "$RUNNER_TEMP/bundle.json")" >> "$GITHUB_OUTPUT"
 
       - name: Say the record was not made
