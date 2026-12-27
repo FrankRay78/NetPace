@@ -61,11 +61,11 @@ public sealed partial class NetPaceConsoleTests
     private static int Occurrences(string text, string value) => text.Split(value).Length - 1;
 
     /// <summary>
-    /// The lines of <paramref name="output"/>, whichever way they end: the test console ends them
-    /// with <c>\n</c> on every platform, so splitting on <see cref="Environment.NewLine"/> finds
-    /// none on Windows. Blank lines are dropped, so a writer's trailing newline is not counted as a
-    /// record; the snapshots are what catch a stray blank line. Shared by the nested classes that
-    /// read output line by line.
+    /// The lines of <paramref name="output"/>, whichever way they end: the test console, unless it
+    /// records colour, ends them with <c>\n</c> on every platform, so splitting on
+    /// <see cref="Environment.NewLine"/> finds no break on Windows. Blank lines are dropped, so a
+    /// writer's trailing newline is not counted as a record; the snapshots are what catch a stray
+    /// blank line.
     /// </summary>
     private static string[] Lines(string output) =>
         output.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
