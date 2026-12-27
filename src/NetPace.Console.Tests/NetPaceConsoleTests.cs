@@ -61,6 +61,16 @@ public sealed partial class NetPaceConsoleTests
     private static int Occurrences(string text, string value) => text.Split(value).Length - 1;
 
     /// <summary>
+    /// The lines of <paramref name="output"/>, whichever way they end: the test console ends them
+    /// with <c>\n</c> on every platform, so splitting on <see cref="Environment.NewLine"/> finds
+    /// none on Windows. Blank lines are dropped, so a writer's trailing newline is not counted as a
+    /// record; the snapshots are what catch a stray blank line. Shared by the nested classes that
+    /// read output line by line.
+    /// </summary>
+    private static string[] Lines(string output) =>
+        output.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>
     /// A measured latency result for <paramref name="serverUrl"/>, the answer a probe gives when
     /// nothing is wrong with the line.
     /// </summary>
@@ -238,6 +248,21 @@ public sealed partial class NetPaceConsoleTests
                 document.RootElement.TryGetProperty(field, out _),
                 $"JSON carries a '{field}' field it should have left out: {jsonOutput}");
         }
+    }
+
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("\r\n")]
+    public void Lines_EitherLineEnding_FindsTheSameLines(string lineEnding)
+    {
+        // Given output ending its lines one way or the other.
+        var output = $"Ping: 1 ms{lineEnding}{lineEnding}Upload: 2 Mbps{lineEnding}";
+
+        // When it is read line by line.
+        var lines = Lines(output);
+
+        // Then the lines are the same ones, with nothing of the ending left on them.
+        Assert.Equal(["Ping: 1 ms", "Upload: 2 Mbps"], lines);
     }
 
     [Fact]

@@ -144,7 +144,7 @@ public sealed partial class NetPaceConsoleTests
             var output = await RunUnderCultureAsync("de-DE", ["--csv"]);
 
             // When the header and the data row are split on the delimiter.
-            var lines = output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            var lines = Lines(output);
             var headerFields = lines[0].Split(',');
             var rowFields = lines[1].Split(',');
 

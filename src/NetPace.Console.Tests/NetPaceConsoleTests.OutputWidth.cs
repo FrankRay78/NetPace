@@ -266,15 +266,6 @@ public sealed partial class NetPaceConsoleTests
         }
 
         /// <summary>
-        /// The lines of output, which for a machine-readable format means its records. Empty entries are
-        /// dropped so that the trailing newline every writer emits is not counted as a record; none of
-        /// the three machine-readable formats writes a blank line of its own, and the snapshots are what
-        /// catch a stray one.
-        /// </summary>
-        private static string[] Lines(string output) =>
-            output.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries);
-
-        /// <summary>
         /// Asserts the text is JSON a standard parser accepts. A line break landed inside a record
         /// leaves text no parser accepts, so the parse is the whole assertion and the document is
         /// discarded unread - what the output says is the snapshot's job.
