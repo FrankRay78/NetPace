@@ -35,9 +35,10 @@ public sealed class CSVConsoleWriter : IConsoleWriter
         // figure sits beside the measurement it belongs to: idle jitter after the idle latency, and
         // each direction's four under-load figures after that direction's speed and request counts.
         // The identity and server columns follow, then any custom columns, which are per
-        // invocation, so only the built-in prefix keeps one shape across runs. A later release may
-        // add a column anywhere in the row, so a script reading CSV across upgrades reads by header
-        // name: docs/change-intent-records/2026-12-27-csv-columns-are-read-by-name.md
+        // invocation, so only the built-in prefix keeps one shape across runs of one release. A
+        // later release may add a column anywhere in the row, so a script reading CSV across
+        // upgrades reads by header name:
+        // docs/change-intent-records/2026-12-27-csv-columns-are-read-by-name.md
         if (!headerWritten && !settings.NoCSVHeader)
         {
             string header = Record([

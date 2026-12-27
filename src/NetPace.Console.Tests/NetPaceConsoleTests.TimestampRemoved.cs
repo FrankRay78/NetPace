@@ -23,8 +23,7 @@ public sealed partial class NetPaceConsoleTests
             var result = await host.RunAsync([option], TestContext.Current.CancellationToken);
 
             // Then nothing was measured, the exit code reports the usage error, and the message is
-            // the parser's own unrecognised-option one. A message naming the switch as removed is a
-            // preference, never a requirement (CLAUDE.md → Product Principles).
+            // the parser's own unrecognised-option one.
             Assert.Empty(serviceCalls);
             Assert.NotEqual(0, result.ExitCode);
             await Verify(result.ErrorOutput).UseParameters(option);

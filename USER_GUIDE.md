@@ -229,7 +229,7 @@ Neither option reaches the default or simple output. Both describe the run for a
 
 #### When the columns change, start a new log
 
-`--file` appends by default, and NetPace writes the header only into a log that is still empty (see [Collecting CSV in a log](#collecting-csv-in-a-log)), so an appended log keeps the header its first run wrote. Changing the set of `--custom-field` pairs therefore leaves later rows sitting under a header that no longer describes them, with nothing in the file to mark where the columns changed. Changing `--device-id` alone changes a cell, not a column. **Start a new log whenever the columns change** — nothing stops you doing otherwise, and the result is a file no CSV reader can make sense of as a whole.
+`--file` appends by default, and NetPace writes the header only into a log that is still empty (see [Collecting CSV in a log](#collecting-csv-in-a-log)), so an appended log keeps the header its first run wrote. Changing the set of `--custom-field` pairs therefore leaves later rows sitting under a header that no longer describes them, with nothing in the file to mark where the columns changed. Upgrading to a release that adds columns does the same. Changing `--device-id` alone changes a cell, not a column. **Start a new log whenever the columns change** — nothing stops you doing otherwise, and the result is a file no CSV reader can make sense of as a whole.
 
 ### Numeric values in CSV
 
@@ -277,7 +277,7 @@ Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,Down
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,,,,,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
 
-**A later release may add columns, anywhere in the row.** A script that has to keep working across upgrades should find each column by its name in the header row, not by its position. A log you append to keeps its old header through an upgrade, so [start a new log](#when-the-columns-change-start-a-new-log) after one that adds columns.
+**A later release may add columns, anywhere in the row.** A script that has to keep working across upgrades should find each column by its name in the header row, not by its position. A log you append to keeps its old header through an upgrade, so [start a new log](#when-the-columns-change-start-a-new-log) when you upgrade.
 
 A download or upload test that ran but failed entirely reports the speed of whatever its requests moved before they failed, which is `0` only where nothing arrived, with its request counts and the bytes it moved beside it. See [Detecting failed measurements](#detecting-failed-measurements).
 
