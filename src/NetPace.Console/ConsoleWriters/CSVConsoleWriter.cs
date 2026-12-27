@@ -34,10 +34,10 @@ public sealed class CSVConsoleWriter : IConsoleWriter
         // whichever tests ran, so a script can read by name or by position within one run. Each
         // figure sits beside the measurement it belongs to: idle jitter after the idle latency, and
         // each direction's four under-load figures after that direction's speed and request counts.
-        // That placement moves every column from DownloadSpeedBitsPerSecond on, so while NetPace is
-        // below 1.0.0 no column keeps a fixed position across releases — a script reading CSV reads
-        // by header name. The identity and server columns follow, then any custom columns, which
-        // are per invocation, so only the built-in prefix keeps one shape across runs.
+        // The identity and server columns follow, then any custom columns, which are per
+        // invocation, so only the built-in prefix keeps one shape across runs. A later release may
+        // add a column anywhere in the row, so a script reading CSV across upgrades reads by header
+        // name.
         if (!headerWritten && !settings.NoCSVHeader)
         {
             string header = Record([

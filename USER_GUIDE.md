@@ -267,7 +267,7 @@ Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,Down
 
 **`--unit`, `--unit-scale` and `--unit-system` do not change CSV output at all.** They shape the default, minimal and simple output only. That is what makes a CSV log safe to append to: under the default automatic scale a formatted speed can be `Kbps` on one run and `Mbps` on the next, so a file collecting rows over weeks would mix units in one column. The numbers never shift, so `--csv` works with `--count` and `--loop` whatever the unit options say, and the numbers match [the numeric fields in JSON](#numeric-values-in-json) for the same run.
 
-The built-in columns are the same columns in the same order on every run, whichever tests ran, with one column per `--custom-field` pair after them — so two runs given different custom fields do not share a header. A test you skipped with `--no-latency`, `--no-download` or `--no-upload` leaves its cells empty rather than dropping its columns, so a script reading by position is not moved along by a skipped test:
+The built-in columns are the same columns in the same order on every run of one release, whichever tests ran, with one column per `--custom-field` pair after them — so two runs given different custom fields do not share a header. A test you skipped with `--no-latency`, `--no-download` or `--no-upload` leaves its cells empty rather than dropping its columns, so skipping a test moves nothing along:
 
 ```bash
 netpace --csv --no-upload
@@ -276,6 +276,8 @@ netpace --csv --no-upload
 Timestamp,LatencyMilliseconds,JitterMilliseconds,DownloadSpeedBitsPerSecond,DownloadSuccessCount,DownloadFailureCount,DownloadBytesProcessed,DownloadLatencyMilliseconds,DownloadLowestLatencyMilliseconds,DownloadHighestLatencyMilliseconds,DownloadJitterMilliseconds,UploadSpeedBitsPerSecond,UploadSuccessCount,UploadFailureCount,UploadBytesProcessed,UploadLatencyMilliseconds,UploadLowestLatencyMilliseconds,UploadHighestLatencyMilliseconds,UploadJitterMilliseconds,LocalIPAddress,Hostname,ServerId,ServerLocation,ServerSponsor,ServerUrl,DeviceId
 1980-01-01T10:05:00+01:00,12,3,512600000,150,0,106430464,48,31,96,9,,,,,,,,,192.168.1.1,test-host,1234,London,Foo Telecom,http://speedtest.foo.example:8080/speedtest/upload.php,
 ```
+
+**A later release may add columns, anywhere in the row.** A script that has to keep working across upgrades should find each column by its name in the header row, not by its position. A log you append to keeps its old header through an upgrade, so [start a new log](#when-the-columns-change-start-a-new-log) after one that adds columns.
 
 A download or upload test that ran but failed entirely reports the speed of whatever its requests moved before they failed, which is `0` only where nothing arrived, with its request counts and the bytes it moved beside it. See [Detecting failed measurements](#detecting-failed-measurements).
 

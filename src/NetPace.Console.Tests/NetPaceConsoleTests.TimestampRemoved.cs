@@ -23,9 +23,8 @@ public sealed partial class NetPaceConsoleTests
             var result = await host.RunAsync([option], TestContext.Current.CancellationToken);
 
             // Then nothing was measured, the exit code reports the usage error, and the message is
-            // the parser's own unrecognised-option one: nothing names the switch as removed or says
-            // where the time went, because NetPace keeps no backward-compatibility notes while it is
-            // below 1.0.0.
+            // the parser's own unrecognised-option one. A message naming the switch as removed is a
+            // preference, never a requirement (CLAUDE.md → Product Principles).
             Assert.Empty(serviceCalls);
             Assert.NotEqual(0, result.ExitCode);
             await Verify(result.ErrorOutput).UseParameters(option);

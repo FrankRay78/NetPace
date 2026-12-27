@@ -4,8 +4,6 @@ Cross-platform network speed test CLI and replacement for the archived speedtest
 
 Coming from speedtest-cli? Read the [migration guide](https://github.com/FrankRay78/NetPace/blob/main/MIGRATING_FROM_SPEEDTEST_CLI.md).
 
-> **NetPace is pre-1.0.** Any release may change or remove command-line options or output formats, without a deprecation period. Backward compatibility will be maintained from 1.0.0 onwards.
-
 Fan of NetPace? Consider giving the [repo](https://github.com/FrankRay78/NetPace) a star ⭐ - it helps others find it too.
 
 ## Install
