@@ -51,9 +51,6 @@ It is a single binary, with no runtime and no Docker dependency, for Windows, ma
 
 
 ## About The Project
-> [!IMPORTANT]\
-> **NetPace is pre-1.0.** Any release may change or remove command-line options, output formats or `NetPace.Core` library members, without a deprecation period. Backward compatibility will be maintained from 1.0.0 onwards.
-
 A cross-platform command-line application, built with .NET 10.0, for performing network speed tests, including server discovery, latency measurement, download and upload speed testing. The core speed test library, `NetPace.Core`, has been designed for developer use and can be installed via [NuGet](https://www.nuget.org/packages/NetPace.Core/).
 
 NetPace is not affiliated with or endorsed by Ookla or [Speedtest by Ookla](https://www.speedtest.net/) in any way, although their servers are used by the default speed test provider.

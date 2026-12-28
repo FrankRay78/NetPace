@@ -170,6 +170,8 @@ This shows the time, the latency in milliseconds, then the download speed and fa
 cut -d, -f1,2,4,6,12,14 ~/netpace/internet.csv | column -s, -t | less
 ```
 
+These numbers keep working when you upgrade, because the built-in columns keep their positions until a new major version. A later release may still add columns after them, so [start a new log](USER_GUIDE.md#when-the-columns-change-start-a-new-log) when you upgrade to one that does.
+
 Look for:
 
 - **A slow patch:** the download or upload figure drops for several rows, or at the same time each day.
