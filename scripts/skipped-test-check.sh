@@ -19,7 +19,6 @@
 
 set -uo pipefail
 
-# The project whose src/ is scanned: the one named, else the one this script sits in.
 ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 # Banned constructs: xUnit runtime skips (Skip.If/IfNot/Always/Unless, Assert.Skip), the
