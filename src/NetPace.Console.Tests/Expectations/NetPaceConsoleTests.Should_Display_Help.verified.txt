@@ -91,7 +91,7 @@ COMMANDS:
     servers    Show the nearest speed test servers.
 
 ENVIRONMENT:
-    NETPACE_THEME  Colour theme to draw in. <default, plain, green, halloween>
+    NETPACE_THEME  Colour theme to draw in. <default, plain, green, halloween, solar>
 
 EXIT CODES:
     0  Ran, and met every opt-in condition asked for.

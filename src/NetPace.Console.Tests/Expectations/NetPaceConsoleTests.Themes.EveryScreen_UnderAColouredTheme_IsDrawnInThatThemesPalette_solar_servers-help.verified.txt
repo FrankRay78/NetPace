@@ -1,0 +1,24 @@
+﻿
+\e[38;5;136m _  _       _   \e[0m\e[38;5;166m ___\e[0m
+\e[38;5;136m| \| | ___ | |_ \e[0m\e[38;5;166m| _ \ __ _  __  ___\e[0m
+\e[38;5;136m| .` |/ -_)|  _|\e[0m\e[38;5;166m|  _// _` |/ _|/ -_)\e[0m
+\e[38;5;136m|_|\_|\___| \__|\e[0m\e[38;5;166m|_|  \__,_|\__|\___|\e[0m
+
+\e[1;38;5;136mDESCRIPTION:\e[0m
+Show the nearest speed test servers.
+
+\e[1;38;5;136mUSAGE:\e[0m
+    netpace servers \e[38;5;94m[OPTIONS]\e[0m
+
+\e[1;38;5;136mOPTIONS:\e[0m
+    \e[38;5;166m-h, --help\e[0m               Prints help information.
+    \e[38;5;166m-l, --latency\e[0m            Include server latency in the results.
+    \e[38;5;166m    --fastest\e[0m            Show the fastest server details, selected by lowest
+                             latency.
+    \e[38;5;166m    --local-ipaddress\e[0m    Connect from this IP address, one of this machine's
+                             own, to use one uplink of several.
+                             The host still decides the route, and name lookups
+                             are not made from this address.
+
+\e[1;38;5;136mSEE ALSO:\e[0m
+    \e]8;id=0;https://github.com/FrankRay78/NetPace/blob/main/USER_GUIDE.md\e\https://github.com/FrankRay78/NetPace/blob/main/USER_GUIDE.md\e]8;;\e\

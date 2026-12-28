@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using NetPace.Console.Tests.Theming;
 using NetPace.Console.Theming;
 
@@ -158,6 +159,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // SCENARIO: Chosen theme applies to every command
             // SCENARIO: Halloween theme applies to every command
+            // SCENARIO: Solar theme applies to every command
 
             // Given
             var host = HostFor(screen, SpeedTestServices(FromEnvironment(("NETPACE_THEME", theme))));
@@ -181,6 +183,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // SCENARIO: Chosen theme applies to every command
             // SCENARIO: Halloween theme applies to every command
+            // SCENARIO: Solar theme applies to every command
 
             // Given
             string[] args = ArgumentsFor(screen);
@@ -257,6 +260,7 @@ public sealed partial class NetPaceConsoleTests
         {
             // SCENARIO: Chosen theme applies to every command
             // SCENARIO: Halloween theme applies to every command
+            // SCENARIO: Solar theme applies to every command
 
             // Given a run that ends with one row still measuring, and a partial failure above it
             using var cancellation = new CancellationTokenSource();
@@ -272,10 +276,13 @@ public sealed partial class NetPaceConsoleTests
             await Verify(AnsiSnapshot.Readable(result.Output)).UseTextForParameters(theme);
         }
 
-        [Fact]
-        public async Task HalloweenTheme_IsNamedWhereverTheValidThemesAreListed()
+        [InlineData("halloween")]
+        [InlineData("solar")]
+        [Theory]
+        public async Task ATheme_IsNamedWhereverTheValidThemesAreListed(string theme)
         {
             // SCENARIO: Halloween theme is listed among the valid themes
+            // SCENARIO: Solar theme is listed among the valid themes
 
             // Given, When the help screen is drawn, and a run names no theme NetPace carries
             var help = await StaticScreenHost(SpeedTestServices(FromEnvironment())).RunAsync(["--help"], TestContext.Current.CancellationToken);
@@ -283,9 +290,62 @@ public sealed partial class NetPaceConsoleTests
 
             // Then both places a user reads the theme names from offer this one.
             Assert.Equal(0, help.ExitCode);
-            Assert.Contains("halloween", AnsiSnapshot.WithoutStyling(help.Output), StringComparison.Ordinal);
+            Assert.Contains(theme, AnsiSnapshot.WithoutStyling(help.Output), StringComparison.Ordinal);
             Assert.Equal(0, typo.ExitCode);
-            Assert.Contains("halloween", typo.NoticeOutput, StringComparison.Ordinal);
+            Assert.Contains(theme, typo.NoticeOutput, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task LiveTable_UnderTheSolarTheme_MarksAFinishedRowInYellowAndAFailedOneInOrange()
+        {
+            // Given a run with a clean row, a partially failed one and one that failed outright
+            var host = SpeedTestHost(EveryOutcomeServices(FromEnvironment(("NETPACE_THEME", "solar"))));
+
+            // When
+            var result = await host.RunAsync([], TestContext.Current.CancellationToken);
+
+            // Then the finished mark takes the yellow the server name leads in, and both failure
+            // marks take the orange of the column headings.
+            Assert.Equal(0, result.ExitCode);
+            string screen = AnsiSnapshot.Readable(result.Output);
+            string yellow = ColourDrawn(screen, "Test Sponsor 1");
+            string orange = ColourDrawn(screen, "Test");
+
+            Assert.NotEqual(yellow, orange);
+            Assert.Equal(yellow, ColourDrawn(screen, "\u2713"));
+            Assert.Equal(orange, ColourDrawn(screen, "!"));
+            Assert.Equal(orange, ColourDrawn(screen, "\u2717"));
+        }
+
+        /// <summary>The one colour a run of text is drawn in across every frame of a screen.</summary>
+        private static string ColourDrawn(string screen, string text)
+        {
+            var colours = Regex.Matches(screen, $@"\\e\[(?:1;)?(38;5;\d+)m{Regex.Escape(text)}\\e\[0m")
+                .Select(match => match.Groups[1].Value)
+                .Distinct();
+
+            return Assert.Single(colours);
+        }
+
+        /// <summary>
+        /// A service collection whose run measures latency cleanly, loses some of its download
+        /// requests and all of its upload requests.
+        /// </summary>
+        private static ServiceCollection EveryOutcomeServices(IThemeProvider themeProvider)
+        {
+            var speedTester = new ScriptedSpeedTester
+            {
+                Server = new Server { Url = "http://test1.com", Sponsor = "Test Sponsor 1", Location = "Location 1" },
+                DownloadFactory = _ => ScriptedSpeedTester.Partial(attempts: 10, failed: 1),
+                UploadFactory = _ => ScriptedSpeedTester.AllFailed(attempts: 10)
+            };
+
+            var services = new ServiceCollection();
+            services.AddSingleton<ISpeedTestService>(speedTester);
+            services.AddSingleton<IClock, ClockStub>();
+            services.AddSingleton<IWaiter, NoDelayStub>();
+            services.AddSingleton(themeProvider);
+            return services;
         }
 
         [Fact]

@@ -201,7 +201,8 @@ and upload speed testing.
     \e[38;5;29mservers    \e[0mShow the nearest speed test servers.
 
 \e[1;38;5;28mENVIRONMENT:\e[0m
-    \e[38;5;65mNETPACE_THEME\e[0m  Colour theme to draw in. <default, plain, green, halloween>
+    \e[38;5;65mNETPACE_THEME\e[0m  Colour theme to draw in. <default, plain, green, halloween,
+                   solar>
 
 \e[1;38;5;28mEXIT CODES:\e[0m
     \e[38;5;65m0\e[0m  Ran, and met every opt-in condition asked for.

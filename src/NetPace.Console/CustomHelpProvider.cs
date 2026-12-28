@@ -287,10 +287,15 @@ internal static class CustomHelpProvider
     private static void RenderEnvironment(IAnsiConsole console, Theme theme)
     {
         console.WriteLine("ENVIRONMENT:", theme.Heading);
-        console.WriteStyledLine(
-            ("    ", Style.Plain),
-            (EnvironmentThemeProvider.ThemeVariable, theme.OptionName),
-            ($"  Colour theme to draw in. {Theme.NameList}", Style.Plain));
+
+        var grid = new Grid();
+        grid.AddColumn(new GridColumn { Padding = new Padding(4, 0, 2, 0), NoWrap = true });
+        grid.AddColumn(new GridColumn { Padding = new Padding(0, 0) });
+        grid.AddRow(
+            new Text(EnvironmentThemeProvider.ThemeVariable, theme.OptionName),
+            new Text($"Colour theme to draw in. {Theme.NameList}"));
+
+        console.Write(grid);
         console.WriteLine();
     }
 
