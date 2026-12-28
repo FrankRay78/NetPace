@@ -202,7 +202,7 @@ and upload speed testing.
 
 \e[1;38;5;11mENVIRONMENT:\e[0m
     \e[38;5;7mNETPACE_THEME\e[0m  Colour theme to draw in. <default, plain, green, halloween,
-solar>
+                   solar>
 
 \e[1;38;5;11mEXIT CODES:\e[0m
     \e[38;5;7m0\e[0m  Ran, and met every opt-in condition asked for.

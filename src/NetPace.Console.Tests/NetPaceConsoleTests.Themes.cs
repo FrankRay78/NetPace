@@ -333,22 +333,11 @@ public sealed partial class NetPaceConsoleTests
         /// </summary>
         private static ServiceCollection EveryOutcomeServices(IThemeProvider themeProvider)
         {
-            static SpeedTestResult Requests(int succeeded, int failed) => new()
+            var speedTester = new ScriptedSpeedTester
             {
-                BytesProcessed = succeeded * 100,
-                ElapsedMilliseconds = 1000,
-                RequestsSucceeded = succeeded,
-                RequestsFailed = failed,
-                Latency = null
-            };
-
-            var speedTester = new SpeedTestMock
-            {
-                GetServersAsyncFunc = _ => Task.FromResult<IServer[]>([new Server { Url = "http://test1.com", Sponsor = "Test Sponsor 1", Location = "Location 1" }]),
-                GetFastestServerByLatencyAsyncFunc = (servers, _, _) => Task.FromResult(new LatencyTestResult { Server = servers[0], LatencyMilliseconds = 100, MinimumLatencyMilliseconds = null, MaximumLatencyMilliseconds = null, JitterMilliseconds = 0 }),
-                GetServerLatencyAsyncFunc = (server, _, _) => Task.FromResult(new LatencyTestResult { Server = server, LatencyMilliseconds = 100, MinimumLatencyMilliseconds = null, MaximumLatencyMilliseconds = null, JitterMilliseconds = 0 }),
-                GetDownloadSpeedAsyncFunc = (_, _, _) => Task.FromResult(Requests(succeeded: 9, failed: 1)),
-                GetUploadSpeedAsyncFunc = (_, _, _) => Task.FromResult(Requests(succeeded: 0, failed: 10))
+                Server = new Server { Url = "http://test1.com", Sponsor = "Test Sponsor 1", Location = "Location 1" },
+                DownloadFactory = _ => ScriptedSpeedTester.Partial(attempts: 10, failed: 1),
+                UploadFactory = _ => ScriptedSpeedTester.AllFailed(attempts: 10)
             };
 
             var services = new ServiceCollection();

@@ -245,7 +245,7 @@ public sealed class ThemeTests
         Assert.All(supporting, style => Assert.True(Hue(style.Foreground) < OrangeToYellowHue, $"#{style.Foreground.ToHex()} is no orange"));
     }
 
-    /// <summary>The hue, in degrees, above which a warm colour reads as yellow rather than orange.</summary>
+    /// <summary>The hue, in degrees, from which a warm colour reads as yellow rather than orange.</summary>
     private const double OrangeToYellowHue = 40;
 
     /// <summary>
@@ -254,7 +254,10 @@ public sealed class ThemeTests
     /// </summary>
     private static bool IsYellowOrOrange(Color colour)
     {
-        if (colour.R <= colour.B) return false;
+        if (colour.R <= colour.B)
+        {
+            return false;
+        }
 
         double hue = Hue(colour);
 
