@@ -168,6 +168,7 @@ jobs:
           # the agent step allows can lift the mode back.
           chmod -R a-w "$RUNNER_TEMP/gaffer"
           echo "dir=$RUNNER_TEMP/gaffer" >> "$GITHUB_OUTPUT"
+          echo "plugin=$RUNNER_TEMP/gaffer/plugin" >> "$GITHUB_OUTPUT"
 
       # The model and effort come from gaffer's lookup, run from the clone of gaffer's main above
       # (gaffer's docs/chain.md → *Workflow stages*). It reads main's .gaffer/chain.json, never the
@@ -228,11 +229,11 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
-          claude_args: '${{ steps.model.outputs.args }} --permission-mode default --setting-sources user --plugin-dir ${{ steps.gaffer.outputs.dir }} --add-dir ${{ steps.gaffer.outputs.dir }} --allowedTools "Read,Glob,Grep,Edit(./ci-scratch/*.json),Edit(./ci-scratch/*.md),Agent,Bash(mkdir:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git remote get-url:*),Bash(gh repo view:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*)" --disallowedTools "Bash(git *--output*),Read(//proc/**)"'
+          claude_args: '${{ steps.model.outputs.args }} --permission-mode default --setting-sources user --plugin-dir ${{ steps.gaffer.outputs.plugin }} --add-dir ${{ steps.gaffer.outputs.dir }} --allowedTools "Read,Glob,Grep,Edit(./ci-scratch/*.json),Edit(./ci-scratch/*.md),Agent,Bash(mkdir:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git remote get-url:*),Bash(gh repo view:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh issue view:*),Bash(gh api:*)" --disallowedTools "Bash(git *--output*),Read(//proc/**)"'
           prompt: |
             Run a follow-up review round on pull request #${{ env.PR_NUMBER }} in repository ${{ github.repository }}. The default branch is `main`.
 
-            Read `${{ steps.gaffer.outputs.dir }}/commands/review-followup.md` — the gaffer plugin's `/gaffer:review-followup` command — and apply it to this PR as written. Do not restate, summarise or reinvent the round logic — that file is the single source of truth for it. The `/gaffer:review-pr` steps it invokes are in `${{ steps.gaffer.outputs.dir }}/commands/review-pr.md`, and where either file says `${CLAUDE_PLUGIN_ROOT}`, it means `${{ steps.gaffer.outputs.dir }}`. Exactly three deltas apply, and nothing else changes:
+            Read `${{ steps.gaffer.outputs.plugin }}/commands/review-followup.md` — the gaffer plugin's `/gaffer:review-followup` command — and apply it to this PR as written. Do not restate, summarise or reinvent the round logic — that file is the single source of truth for it. The `/gaffer:review-pr` steps it invokes are in `${{ steps.gaffer.outputs.plugin }}/commands/review-pr.md`, and where either file says `${CLAUDE_PLUGIN_ROOT}`, it means `${{ steps.gaffer.outputs.plugin }}`. Exactly three deltas apply, and nothing else changes:
 
             1. The round cap in step 2 has already been checked: this PR carries ${{ steps.guard.outputs.prior }} prior marked rounds, so this run is round ${{ steps.guard.outputs.prior }} plus one and is within the cap. Do not stop on step 2. Still do the rest of step 1 — find the prior rounds and their commits, which step 3 and step 4 both read.
             2. The checkout is already at the PR head (`${{ steps.pr.outputs.head }}`), so step 4 reviews in place. Do not create a worktree.
