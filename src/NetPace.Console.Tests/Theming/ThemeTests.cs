@@ -22,6 +22,8 @@ public sealed class ThemeTests
     [InlineData("GrEeN")]
     [InlineData("halloween")]
     [InlineData("HALLOWEEN")]
+    [InlineData("solar")]
+    [InlineData("SoLaR")]
     [Theory]
     public void TryParse_ANameInAnyCase_SelectsThatTheme(string requested)
     {
@@ -67,14 +69,14 @@ public sealed class ThemeTests
         var names = Theme.All.Select(theme => theme.Name).ToArray();
 
         // Then every name offered to the user is one TryParse accepts, and none is missing.
-        Assert.Equal(["default", "plain", "green", "halloween"], names);
+        Assert.Equal(["default", "plain", "green", "halloween", "solar"], names);
         foreach (string name in names)
         {
             Assert.True(Theme.TryParse(name, out _));
             Assert.Equal(name.ToLowerInvariant(), name);
         }
         Assert.Equal(names.Length, names.Distinct().Count());
-        Assert.Equal("<default, plain, green, halloween>", Theme.NameList);
+        Assert.Equal("<default, plain, green, halloween, solar>", Theme.NameList);
     }
 
     [Fact]
@@ -210,6 +212,57 @@ public sealed class ThemeTests
         // quietly outliving the colour it was granted for.
         Assert.True(ContrastRatio(colour, Color.White) < ContrastFloor, $"#{colour.ToHex()} no longer needs its exemption");
     }
+
+    [Fact]
+    public void TheSolarTheme_DrawsInYellowsAndOrangesAlone()
+    {
+        // Given every colour the theme draws in
+        var theme = ThemeRows.Named("solar");
+        var colours = theme.Styles
+            .Select(style => style.Foreground)
+            .Append(theme.BannerNet)
+            .Append(theme.BannerPace)
+            .Distinct();
+
+        // Then each is a yellow or an orange, brown and tan among them, and none is olive or grey,
+        // and nothing is painted behind the text.
+        Assert.All(colours, colour => Assert.True(IsYellowOrOrange(colour), $"#{colour.ToHex()} is no yellow or orange"));
+        Assert.All(theme.Styles, style => Assert.Equal(Color.Default, style.Background));
+    }
+
+    [Fact]
+    public void TheSolarTheme_LeadsWithYellowAndSupportsWithOrange()
+    {
+        // Given
+        var theme = ThemeRows.Named("solar");
+
+        // Then what the eye should land on is yellow,
+        Style[] leading = [theme.ServerName, theme.Heading, theme.Figure];
+        Assert.All(leading, style => Assert.True(Hue(style.Foreground) >= OrangeToYellowHue, $"#{style.Foreground.ToHex()} is no yellow"));
+
+        // and what sits beside it is orange.
+        Style[] supporting = [theme.ColumnHeading, theme.DefaultColumnHeading, theme.OptionName, theme.TableBorder];
+        Assert.All(supporting, style => Assert.True(Hue(style.Foreground) < OrangeToYellowHue, $"#{style.Foreground.ToHex()} is no orange"));
+    }
+
+    /// <summary>The hue, in degrees, above which a warm colour reads as yellow rather than orange.</summary>
+    private const double OrangeToYellowHue = 40;
+
+    /// <summary>
+    /// Whether a colour sits between red-orange and yellow. A pure yellow hue counts only at full
+    /// strength, since a dimmed one is olive.
+    /// </summary>
+    private static bool IsYellowOrOrange(Color colour)
+    {
+        if (colour.R <= colour.B) return false;
+
+        double hue = Hue(colour);
+
+        return hue >= 20 && (hue < 55 || (hue <= 60 && colour.R == byte.MaxValue));
+    }
+
+    /// <summary>The hue of a colour whose red channel is its strongest and blue its weakest.</summary>
+    private static double Hue(Color colour) => 60.0 * (colour.G - colour.B) / (colour.R - colour.B);
 
     [Fact]
     public void ApplyTo_ThePlainTheme_LeavesTheConsoleUnableToDrawColour()

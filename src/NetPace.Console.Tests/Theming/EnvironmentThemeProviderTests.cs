@@ -27,6 +27,8 @@ public sealed class EnvironmentThemeProviderTests
     [InlineData("plain", "plain")]
     [InlineData("halloween", "halloween")]
     [InlineData("HALLOWEEN", "halloween")]
+    [InlineData("solar", "solar")]
+    [InlineData("SOLAR", "solar")]
     [InlineData("", "default")]
     [Theory]
     public void Resolve_ThemeVariableNamesATheme_SelectsIt(string requested, string expected)
@@ -52,6 +54,7 @@ public sealed class EnvironmentThemeProviderTests
 
     [InlineData("green")]
     [InlineData("halloween")]
+    [InlineData("solar")]
     [InlineData("default")]
     [InlineData("")]
     [Theory]

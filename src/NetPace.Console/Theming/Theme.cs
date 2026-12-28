@@ -301,9 +301,42 @@ public sealed record Theme
     };
 
     /// <summary>
+    /// A warm look in yellows and oranges.
+    /// </summary>
+    /// <remarks>
+    /// Every colour is a yellow or an orange, from the 256-colour palette, that clears a 3:1
+    /// contrast ratio against pure black and pure white alike. That rules out a bright yellow,
+    /// which washes out on white, and a dimmed pure yellow, which reads as olive.
+    /// </remarks>
+    public static Theme Solar { get; } = new()
+    {
+        Name = "solar",
+        BannerNet = Color.DarkGoldenrod,
+        BannerPace = Color.DarkOrange3_1,
+        Heading = new Style(foreground: Color.DarkGoldenrod, decoration: Decoration.Bold),
+        Placeholder = new Style(foreground: Color.Orange4_1),
+        CommandName = new Style(foreground: Color.DarkOrange3_1),
+        DefaultColumnHeading = new Style(foreground: Color.DarkOrange3_1),
+        OptionName = new Style(foreground: Color.DarkOrange3_1),
+        DefaultValue = new Style(foreground: Color.DarkGoldenrod, decoration: Decoration.Bold),
+        Hint = new Style(foreground: Color.LightSalmon3),
+        Error = new Style(foreground: Color.DarkOrange3_1, decoration: Decoration.Bold),
+        ServerName = new Style(foreground: Color.DarkGoldenrod, decoration: Decoration.Bold),
+        ServerUrl = new Style(foreground: Color.LightSalmon3),
+        ColumnHeading = new Style(foreground: Color.DarkOrange3_1),
+        Figure = new Style(foreground: Color.DarkGoldenrod, decoration: Decoration.Bold),
+        TableBorder = new Style(foreground: Color.DarkOrange3_1),
+        Success = new Style(foreground: Color.DarkGoldenrod),
+        PartialFailure = new Style(foreground: Color.DarkOrange3_1, decoration: Decoration.Bold),
+        Percentage = new Style(foreground: Color.LightSalmon3),
+        PercentageComplete = new Style(foreground: Color.DarkGoldenrod),
+        Spinner = new Style(foreground: Color.DarkGoldenrod)
+    };
+
+    /// <summary>
     /// Every theme a user can choose, in the order the help screen lists them.
     /// </summary>
-    public static IReadOnlyList<Theme> All { get; } = [Default, Plain, Green, Halloween];
+    public static IReadOnlyList<Theme> All { get; } = [Default, Plain, Green, Halloween, Solar];
 
     /// <summary>
     /// The theme names as the help screen spells them, in the notation the options table uses for a

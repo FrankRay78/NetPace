@@ -1,0 +1,12 @@
+﻿\e[?25l
+  Choosing server
+
+\e[2K\e[1A\e[2K\e[1A\e[2K\e[?25h
+\e[1;38;5;136mTest Sponsor 1\e[0m
+\e[38;5;137mhttp://test1.com\e[0m
+
+\e[?25l    \e[38;5;166mTest\e[0m          \e[38;5;166mDone\e[0m       \e[38;5;166mSpeed\e[0m   \e[38;5;166mLatency\e[0m   \e[38;5;166mJitter\e[0m
+\e[38;5;136m✓\e[0m   \e[1;38;5;136mPinging\e[0m       \e[38;5;136m100%\e[0m   \e[1;38;5;136m         \e[0m    \e[1;38;5;136m100 ms\e[0m   \e[1;38;5;136m 10 ms\e[0m
+\e[38;5;136m✓\e[0m   \e[1;38;5;136mDownloading\e[0m   \e[38;5;136m100%\e[0m   \e[1;38;5;136m8.00 Kbps\e[0m    \e[1;38;5;136m150 ms\e[0m   \e[1;38;5;136m 20 ms\e[0m
+\e[38;5;136m✓\e[0m   \e[1;38;5;136mUploading\e[0m     \e[38;5;136m100%\e[0m   \e[1;38;5;136m18.7 Kbps\e[0m    \e[1;38;5;136m150 ms\e[0m   \e[1;38;5;136m 20 ms\e[0m
+\e[?25h
