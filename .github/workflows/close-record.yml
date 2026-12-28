@@ -3,7 +3,7 @@ name: Close Record
 # When a pull request from a branch of this repository closes, merged or not, makes its Closed
 # record (its title, whether it merged, when it closed, and its lines as code, tests and docs, split
 # by main's .gaffer/chain.json) and ships it to the stats repository main names there, through
-# gaffer's ship-record.yml, as the review workflows ship theirs.
+# gaffer's ship-record.yml, as review-pr.yml ships its own.
 #
 # `pull_request`, not `pull_request_target`, which GitHub refuses to start on a public repository
 # without an Actions policy. The cost is that GitHub starts no `pull_request` run on a pull request

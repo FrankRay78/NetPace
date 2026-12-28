@@ -5,8 +5,8 @@ name: Review PR
 # single-sourced in the gaffer plugin's review-pr command, loaded from gaffer's main by a step
 # below; this workflow adds only the environmental deltas in the prompt. One review per PR: later
 # pushes are not re-reviewed here, and a follow-up round is run by hand (REVIEW.md → *Where it
-# runs*). It makes a record of each posted review, its cost, findings counts, risk tier and
-# human-review level, and ships it from a job of its own to the stats repository main's
+# runs*). This workflow makes a record of each posted review, its cost, findings counts, risk
+# tier and human-review level, and ships it from a job of its own to the stats repository main's
 # .gaffer/chain.json names, through gaffer's ship-record.yml.
 # The action restores `.claude/` and CLAUDE.md from the PR's base branch before the agent runs
 # (the PR head is untrusted), and a step below puts main's REVIEW.md and CONVENTIONS.md in place
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # One review of a pull request at a time: the check after the agent counts the reviews at this
-    # commit, so a second run posting meanwhile would pass for this one's. A running job is not
+    # commit, so a second run posting meanwhile would pass for this one. A running job is not
     # cancelled, so none dies between its post and its record.
     concurrency:
       group: review-pr-${{ github.event.pull_request.number }}

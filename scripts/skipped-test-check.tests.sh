@@ -40,7 +40,7 @@ sandbox() {
 }
 
 # empty_sandbox — a project root with NO src/ tree.
-empty_sandbox() { local t; t="$(mktemp -d -p "$ROOT")" || return 1; printf '%s' "$t"; }
+empty_sandbox() { mktemp -d -p "$ROOT"; }
 
 # run_check SANDBOX — run the check on that project root.
 run_check() {
@@ -75,6 +75,11 @@ run_check "$(sandbox 'class T { [Fact(SkipUnless = nameof(StackIsUp))] void M(){
 run_check "$(sandbox 'class T { [Fact(SkipWhen = nameof(IsCi))] void M(){} }')";       ok "[Fact(SkipWhen=…)] (xUnit v3)"   'found'
 run_check "$(sandbox 'class T { void M(){ Assert.Skip("why"); } }')"
 ok "the offending file, line number and text are named" 'names "src/Sample.Tests/SampleTests.cs:1:" && names "Assert.Skip(\"why\")"'
+_sb="$(sandbox $'class A { void M(){ Skip.If(x); } }\nclass B { void M(){ Assert.Skip("y"); } }')"; printf '%s\n' "$DIRTY" > "$_sb/src/Sample.Tests/Other.cs"
+run_check "$_sb"
+ok "every offending line is named" 'found && names "SampleTests.cs:1:" && names "SampleTests.cs:2:" && names "Other.cs:1:"'
+run_check "$(sandbox $'class T { void M(){ Assert.Skip("caf\xe9"); } }')"
+ok "a line that is not valid UTF-8 is named" 'found && names "SampleTests.cs:1:"'
 
 echo ""
 echo "Exclusion by PATH, not by line content:"
@@ -140,6 +145,6 @@ echo ""
 echo "----------------------------------------"
 echo "passed: $pass   failed: $fail"
 # Exact, never a floor: change it together with the cases (CONVENTIONS.md, Testing).
-declared=31
+declared=33
 [ "$((pass + fail))" -eq "$declared" ] || { echo "FAIL: declared $declared cases, ran $((pass + fail))" >&2; exit 1; }
 [ "$fail" -eq 0 ] || exit 1

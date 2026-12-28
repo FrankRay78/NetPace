@@ -4,7 +4,7 @@
 #
 # A skipped test reports "green" while checking nothing, so it is silent non-coverage.
 # CONVENTIONS.md (Testing, "No skipped tests") states the ban and what to do instead. The `build`
-# job in .github/workflows/dotnet.yml runs this on every pull request.
+# job in .github/workflows/dotnet.yml runs this on every pull request to main.
 #
 # It covers the skip FAMILY only (the constructs in BANNED_RE below). The adjacent non-coverage
 # patterns, NotImplementedException test stubs and Decision=Pending placeholder traits, are out of
@@ -40,7 +40,7 @@ fi
 # output afterwards. An output filter tests the whole `path:lineno:content` line, so a banned
 # construct whose SOURCE TEXT mentions /bin/ or /obj/ would filter itself out and pass —
 # e.g. `Skip.If(!File.Exists("/bin/bash"), …)`, a runtime skip guarding a missing dependency.
-hits="$(grep -rnE --include='*.cs' --exclude-dir=bin --exclude-dir=obj "$BANNED_RE" "$ROOT/src")"
+hits="$(grep -rnaE --include='*.cs' --exclude-dir=bin --exclude-dir=obj "$BANNED_RE" "$ROOT/src")"
 status=$?
 
 # grep: 0 = match, 1 = no match, anything else = error, which it has already described on stderr.
