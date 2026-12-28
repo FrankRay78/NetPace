@@ -1,6 +1,6 @@
 # NetPace runs on gaffer's stage models
 
-**Intent:** Every unattended stage, workflows and chain alike, runs on the model and effort gaffer's `defaults/chain.json` gives it, so NetPace writes no model of its own that can drift, as its table and settings file had.
+**Intent:** Every unattended stage, workflows and chain alike, runs on the model and effort gaffer's `chain/chain.json` gives it, so NetPace writes no model of its own that can drift, as its table and settings file had.
 
 **Behaviour:** [`.gaffer/chain.json`](../../.gaffer/chain.json) has no `stages`; each workflow runs gaffer's lookup (gaffer's `docs/chain.md` → *Workflow stages*), guarded by [`scripts/workflow-models.tests.sh`](../../scripts/workflow-models.tests.sh).
 

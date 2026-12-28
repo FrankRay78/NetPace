@@ -119,6 +119,10 @@ jobs:
           set -euo pipefail
           git clone -q --depth 1 --branch main https://github.com/FrankRay78/gaffer-claude.git "$RUNNER_TEMP/gaffer"
           echo "gaffer $(git -C "$RUNNER_TEMP/gaffer" rev-parse HEAD)"
+          # gaffer's main can move these, and a review could still post without them.
+          for f in plugin/.claude-plugin/plugin.json plugin/commands/review-pr.md; do
+            [ -f "$RUNNER_TEMP/gaffer/$f" ] || { echo "::error::gaffer's main has no $f."; exit 1; }
+          done
           # Read-only before the agent starts: --add-dir makes the clone one of the agent's working
           # directories, and the plugin's hook runs from it on every Bash call, so a writable clone
           # would let text the agent was handed get a script run with this job's token. Nothing

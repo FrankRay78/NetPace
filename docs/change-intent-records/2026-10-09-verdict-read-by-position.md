@@ -2,7 +2,7 @@
 
 **Intent:** Stop the chain mistaking what a stage's report *quotes* for what the stage *decided* — in both directions (#345).
 
-**Behaviour:** gaffer's [`docs/verdict-schema.md`](https://github.com/FrankRay78/gaffer-claude/blob/main/plugin/contracts/verdict-schema.md), where the verdict reading now lives.
+**Behaviour:** gaffer's [`plugin/contracts/verdict-schema.md`](https://github.com/FrankRay78/gaffer-claude/blob/main/plugin/contracts/verdict-schema.md), where the verdict reading now lives.
 
 **Constraints:** The two failure directions cost differently — a false stop costs the rest of one run done by hand, a false success opens a pull request off unverified work.
 
