@@ -40,6 +40,9 @@ for f in $workflows; do
   if grep -qF 'steps.gaffer.outputs.dir' "$REPO/$f"; then
     grep -qE '^[[:space:]]*echo "dir=\$RUNNER_TEMP/gaffer" >> "\$GITHUB_OUTPUT"$' "$REPO/$f" || uncloned="$uncloned $f:dir"
   fi
+  if grep -qF 'steps.gaffer.outputs.plugin' "$REPO/$f"; then
+    grep -qE '^[[:space:]]*echo "plugin=\$RUNNER_TEMP/gaffer/plugin" >> "\$GITHUB_OUTPUT"$' "$REPO/$f" || uncloned="$uncloned $f:plugin"
+  fi
 done
 OUTPUT=$uncloned
 ok "every workflow that starts claude clones gaffer's main" '[ -z "$uncloned" ]'
