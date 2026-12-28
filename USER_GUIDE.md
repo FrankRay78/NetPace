@@ -820,6 +820,7 @@ export NETPACE_THEME=green
 | `plain` | No colour and no bold anywhere. The live table still says how each test went, by its mark and its failed count. |
 | `green` | A green-led look, in mid-tone greens chosen to read on a light terminal as well as a dark one. The brighter green of the pair the `--help` lettering is drawn in is the one exception: it reads on a dark terminal and washes out on a light one, which costs you nothing, because the lettering says the product name and no more. |
 | `halloween` | An orange-led look for Halloween, with purple beside it and green for what has finished. Chosen by name, never by the date. |
+| `solar` | A warm look in yellows and oranges, with tan and brown for what is quiet, in tones chosen to read on a light terminal as well as a dark one. A finished test is marked in yellow, and a partly or wholly failed one in orange. |
 
 Names are matched without regard to case, so `GREEN` and `green` are the same request. Set the variable to something that is not a theme and NetPace says so on the error stream, naming the theme it is drawing in instead — the run is never stopped by a typo. `--quiet` suppresses that notice along with the result. Errors are not suppressed (see [Where errors are written](#where-errors-are-written)).
 
