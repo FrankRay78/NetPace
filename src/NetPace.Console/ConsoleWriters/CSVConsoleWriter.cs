@@ -31,14 +31,14 @@ public sealed class CSVConsoleWriter : IConsoleWriter
         // --no-csv-header asks for rows only. Which destinations receive it is settled below: one
         // that already holds content is not sent the header, so a log appended to across runs does
         // not gain a header line between every pair of rows. Every built-in column is present
-        // whichever tests ran, so a script can read by name or by position within one run. Each
+        // whichever tests ran, so a script can read by name or by position. Each
         // figure sits beside the measurement it belongs to: idle jitter after the idle latency, and
         // each direction's four under-load figures after that direction's speed and request counts.
         // The identity and server columns follow, then any custom columns, which are per
-        // invocation, so only the built-in prefix keeps one shape across runs of one release. A
-        // later release may add a column anywhere in the row, so a script reading CSV across
-        // upgrades reads by header name:
-        // docs/change-intent-records/2026-12-27-csv-columns-are-read-by-name.md
+        // invocation, so only the built-in prefix keeps one shape across runs. A new built-in column
+        // goes after the last one here, before the custom columns, even where it belongs to an
+        // earlier measurement: anywhere else moves a column a script may read by position.
+        // docs/change-intent-records/2026-12-28-csv-columns-keep-their-positions.md
         if (!headerWritten && !settings.NoCSVHeader)
         {
             string header = Record([

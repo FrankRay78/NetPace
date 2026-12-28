@@ -16,9 +16,9 @@ public sealed partial class NetPaceConsoleTests
         /// <summary>
         /// Every built-in CSV column, in the order the header names them: each measurement followed
         /// by what was measured about it, then the identity of the machine, then the server, then
-        /// the device label, with any custom columns after those. The names are an interface
-        /// contract — a script reads by header name — so a column added, renamed or moved fails here
-        /// before it reaches a user.
+        /// the device label, with any custom columns after those. The names and the order are an
+        /// interface contract, because a script may read by name or by position, so a new column goes
+        /// at the end of this list and one inserted, renamed or moved is a breaking change.
         /// </summary>
         private static readonly string[] BuiltInCsvColumns =
         [
