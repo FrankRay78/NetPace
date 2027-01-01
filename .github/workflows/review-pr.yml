@@ -253,18 +253,6 @@ jobs:
           jq -rs 'flatten | map(select(.type == "result")) | last | (.permission_denials // [])[] | "::warning::Agent was refused \(.tool_name)"' "$EXECUTION_FILE" \
             || echo "::warning::Could not read the agent's execution file, so a refused tool would go unreported here."
 
-      # The action prints no message when the agent fails, and runner debug logging does not change
-      # that, so a run that died on its first model request — a rejected token, a model the account
-      # cannot use, a usage limit — showed only `is_error: true`. Print the result's text from the
-      # execution file the action keeps, and nothing else from the transcript.
-      - name: Print the agent's error
-        if: failure() && steps.review.outputs.execution_file != ''
-        env:
-          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
-        run: |
-          jq -rs 'flatten | map(select(.type == "result")) | last | "::error::Agent result: \(.result // "(no text)")"' "$EXECUTION_FILE" \
-            || echo "::error::Could not read the agent's execution file, so its own error cannot be shown."
-
       # The action exits successfully whenever the model finishes its turn, so a review that never
       # posted would otherwise be a green run. One count is asserted: the marked reviews standing
       # against the commit this run checked out — read once, before the agent started, and not
@@ -295,6 +283,19 @@ jobs:
           echo "Review posted on PR #$PR_NUMBER at $HEAD_SHA."
           # The newest marked review at this commit is the one this run posted; its id goes in the record.
           echo "review_id=$(sort -n "$RUNNER_TEMP/review-pr-after.txt" | tail -n 1)" >> "$GITHUB_OUTPUT"
+
+      # The action prints no message when the agent fails, and runner debug logging does not change
+      # that, so a run that died on its first model request — a rejected token, a model the account
+      # cannot use, a usage limit — showed only `is_error: true`. Print the result's text from the
+      # execution file the action keeps, and nothing else from the transcript. It comes after
+      # the check above, so a run that finished without posting says why too.
+      - name: Print the agent's error
+        if: failure() && steps.review.outputs.execution_file != ''
+        env:
+          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
+        run: |
+          jq -rs 'flatten | map(select(.type == "result")) | last | "::error::Agent result: \(.result // "(no text)")"' "$EXECUTION_FILE" \
+            || echo "::error::Could not read the agent's execution file, so its own error cannot be shown."
 
       # The round is recorded only once it is confirmed posted: a failed check above skips this,
       # since gaffer's script makes a record of whatever it is handed. The record is handed to the
